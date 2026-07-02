@@ -1,0 +1,115 @@
+@using ITStockM.Application.Common.DTOs.LifecycleDashboard
+@using MudBlazor
+
+<MudCard Elevation="2" Class="recommendation-card">
+    <MudCardHeader>
+        <CardHeaderContent>
+            <MudStack Spacing="1">
+                <MudText Typo="Typo.subtitle2" Class="font-weight-bold">
+                    @Recommendation.AssetName
+                </MudText>
+                <MudChip T="string" Size="Size.Small" Color="@GetPriorityColor()" Variant="Variant.Outlined">
+                    @Recommendation.Priority
+                </MudChip>
+            </MudStack>
+        </CardHeaderContent>
+    </MudCardHeader>
+
+    <MudCardContent>
+        <MudStack Spacing="2">
+            <!-- Main Recommendation -->
+            <MudAlert Severity="@GetSeverity()" Variant="Variant.Outlined" Dense="true">
+                <MudText Typo="Typo.body2" Class="font-weight-bold">
+                    @Recommendation.Recommendation
+                </MudText>
+            </MudAlert>
+
+            <!-- Reasons -->
+            @if (Recommendation.Reasons != null && Recommendation.Reasons.Count > 0)
+            {
+                <MudStack Spacing="1">
+                    <MudText Typo="Typo.caption" Class="font-weight-bold mud-text-secondary">
+                        Reasons:
+                    </MudText>
+                    <MudStack Spacing="1">
+                        @foreach (var reason in Recommendation.Reasons)
+                        {
+                            <MudStack Row="true" Spacing="1" AlignItems="AlignItems.Start">
+                                <MudIcon Icon="@Icons.Material.Filled.Check" Size="Size.Small" />
+                                <MudText Typo="Typo.caption">@reason</MudText>
+                            </MudStack>
+                        }
+                    </MudStack>
+                </MudStack>
+            }
+
+            <!-- Target Date -->
+            <MudStack Row="true" Spacing="2" AlignItems="AlignItems.Center">
+                <MudIcon Icon="@Icons.Material.Filled.DateRange" Size="Size.Small" />
+                <MudText Typo="Typo.caption">
+                    Target: <strong>@Recommendation.TargetDate.ToString("MMM dd, yyyy")</strong>
+                </MudText>
+            </MudStack>
+
+            <!-- Estimated Cost -->
+            @if (Recommendation.EstimatedCost.HasValue)
+            {
+                <MudStack Row="true" Spacing="2" AlignItems="AlignItems.Center">
+                    <MudIcon Icon="@Icons.Material.Filled.AttachMoney" Size="Size.Small" />
+                    <MudText Typo="Typo.caption">
+                        Est. Cost: <strong>@Recommendation.EstimatedCost.Value.ToString("C0")</strong>
+                    </MudText>
+                </MudStack>
+            }
+        </MudStack>
+    </MudCardContent>
+
+    <MudCardActions>
+        <MudButton Variant="Variant.Text" Color="Color.Primary" Size="Size.Small">
+            Action Plan
+        </MudButton>
+        <MudButton Variant="Variant.Text" Color="Color.Default" Size="Size.Small">
+            Details
+        </MudButton>
+    </MudCardActions>
+</MudCard>
+
+<style scoped>
+    .recommendation-card {
+        transition: all 0.3s ease;
+        border-left: 4px solid;
+        border-left-color: var(--mud-palette-primary);
+    }
+
+    .recommendation-card:hover {
+        box-shadow: 0 8px 16px rgba(0, 0, 0, 0.1) !important;
+        transform: translateY(-2px);
+    }
+</style>
+
+@code {
+    [Parameter]
+    public required RecommendationDto Recommendation { get; set; }
+
+    private Color GetPriorityColor()
+    {
+        return Recommendation.Priority switch
+        {
+            "Critical" => Color.Error,
+            "High" => Color.Warning,
+            "Medium" => Color.Info,
+            _ => Color.Success
+        };
+    }
+
+    private Severity GetSeverity()
+    {
+        return Recommendation.Priority switch
+        {
+            "Critical" => Severity.Error,
+            "High" => Severity.Warning,
+            "Medium" => Severity.Info,
+            _ => Severity.Success
+        };
+    }
+}

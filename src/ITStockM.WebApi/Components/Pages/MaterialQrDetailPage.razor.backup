@@ -1,0 +1,395 @@
+@page "/materiel/qr/{Id:int}"
+@using System.Globalization
+@using ITStockM.Application.Common.Interfaces
+@using ITStockM.Domain.Entities
+@using ITStockM.Domain.Enums
+@using ITStockM.Services.Materiels
+@using Microsoft.EntityFrameworkCore
+@using Microsoft.AspNetCore.Authorization
+@attribute [AllowAnonymous]
+@inject IApplicationDbContext DbContext
+@inject IMaterielService MaterielService
+@inject IQrCodeService QrCodeService
+@inject NavigationManager Navigation
+@inject IJSRuntime JS
+@inject ILogger<MaterialQrDetailPage> Logger
+
+<PageTitle>@(materiel?.MaterielName ?? "Material") — QR Detail</PageTitle>
+
+<div class="qr-detail-print-container">
+    @if (isLoading)
+    {
+        <div class="loading-container">
+            <div class="spinner"></div>
+            <span>Loading material details...</span>
+        </div>
+    }
+    else if (materiel == null)
+    {
+        <div class="content-placeholder">
+            <Icon Icon="search_off" Style="font-size: 42px;" />
+            <h2>Material not found</h2>
+            <p>The requested material does not exist or has been removed.</p>
+            <Button Text="Back to Inventory" ButtonStyle="ButtonStyle.Primary" Click="@(() => Navigation.NavigateTo("/materials-view-interface"))" />
+        </div>
+    }
+    else
+    {
+        <div class="page-header no-print">
+            <div class="flex-between page-header-wrap">
+                <div class="header-left-detail">
+                    <a href="javascript:history.back()" class="back-link">
+                        <Icon Icon="arrow_back" /> Back
+                    </a>
+                    <h1>@materiel.MaterielName</h1>
+                    <p class="page-subtitle">
+                        @materiel.Type · Serial: @(materiel.SerialNumber ?? "—")
+                        @if (materiel.CurrentHealthScore.HasValue)
+                        {
+                            <span class="health-indicator health-@HealthStatus.FromScore(materiel.CurrentHealthScore.Value).ToLowerInvariant()">
+                                @HealthInterpretation(materiel.CurrentHealthScore.Value)
+                            </span>
+                        }
+                    </p>
+                </div>
+                <div class="header-actions no-print">
+                    <Button Icon="print" Text="Print" ButtonStyle="ButtonStyle.Light"
+                                  Shade="Shade.Lighter" Click="@(() => JS.InvokeVoidAsync("window.print"))" />
+                </div>
+            </div>
+        </div>
+
+        <div class="qr-detail-badge no-print">
+            <span class="badge badge-info">Scanned from QR Code</span>
+        </div>
+
+        @if (!string.IsNullOrWhiteSpace(loadError))
+        {
+            <Alert AlertStyle="AlertStyle.Danger" Variant="Variant.Flat" Closable="false">@loadError</Alert>
+        }
+
+        <div class="grid-4">
+            <div class="content-section metric-card">
+                <span class="metric-label">Type</span>
+                <span class="metric-value">@materiel.Type</span>
+            </div>
+            <div class="content-section metric-card">
+                <span class="metric-label">Lifecycle Status</span>
+                <span class="metric-value">
+                    <span class="lifecycle-badge lifecycle-@(materiel.LifecycleStatus?.Replace(" ", "") ?? "unknown")">
+                        @(materiel.LifecycleStatus ?? "—")
+                    </span>
+                </span>
+            </div>
+            <div class="content-section metric-card">
+                <span class="metric-label">Health Score</span>
+                <span class="metric-value health-@HealthStatus.FromScore(materiel.CurrentHealthScore ?? 0).ToLowerInvariant()">
+                    @(materiel.CurrentHealthScore?.ToString("F0") ?? "—")%
+                </span>
+            </div>
+            <div class="content-section metric-card">
+                <span class="metric-label">Warranty</span>
+                <span class="metric-value @WarrantyClass(materiel)">@materiel.Warranty.ToString("dd/MM/yyyy")</span>
+                <span class="metric-detail">@WarrantyStatus(materiel)</span>
+            </div>
+        </div>
+
+        <div class="content-section">
+            <h2 class="section-title">General Information</h2>
+            <div class="info-grid-2col">
+                <div class="info-row">
+                    <span class="info-label">Asset Tag</span>
+                    <span class="info-value asset-tag">AST-@materiel.Id.ToString("D5")</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">Name</span>
+                    <span class="info-value">@materiel.MaterielName</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">Category</span>
+                    <span class="info-value">@materiel.Type</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">Serial Number</span>
+                    <span class="info-value">@(materiel.SerialNumber ?? "—")</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">Brand / Supplier</span>
+                    <span class="info-value">@(materiel.Supplier?.SupplierName ?? "—")</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="content-section">
+            <h2 class="section-title">Management</h2>
+            <div class="info-grid-2col">
+                <div class="info-row">
+                    <span class="info-label">Status</span>
+                    <span class="info-value">
+                        <span class="lifecycle-badge lifecycle-@(materiel.LifecycleStatus?.Replace(" ", "") ?? "unknown")">
+                            @(materiel.LifecycleStatus ?? "—")
+                        </span>
+                    </span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">Assigned To</span>
+                    <span class="info-value">@GetAssignedEmployeeDisplay()</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">IT Stock</span>
+                    <span class="info-value">@materiel.QuantityITStock</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">PDR Stock</span>
+                    <span class="info-value">@materiel.QuantityPDRStock</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">Repairing</span>
+                    <span class="info-value">@materiel.Repairing_Quantity</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">Irreparable</span>
+                    <span class="info-value">@materiel.IrreparableQuantity</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="content-section">
+            <h2 class="section-title">Dates</h2>
+            <div class="info-grid-2col">
+                <div class="info-row">
+                    <span class="info-label">Purchase Date</span>
+                    <span class="info-value">@(materiel.PurchaseDate?.ToString("dd/MM/yyyy") ?? "—")</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">Warranty Expiry</span>
+                    <span class="info-value @WarrantyClass(materiel)">@materiel.Warranty.ToString("dd/MM/yyyy")</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">Warranty Status</span>
+                    <span class="info-value">@WarrantyStatus(materiel)</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">Expected Lifetime</span>
+                    <span class="info-value">@(materiel.ExpectedLifetimeMonths?.ToString() ?? "—") months</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">Health Score</span>
+                    <span class="info-value health-@HealthStatus.FromScore(materiel.CurrentHealthScore ?? 0).ToLowerInvariant()">
+                        @(materiel.CurrentHealthScore?.ToString("F0") ?? "—")%
+                    </span>
+                </div>
+            </div>
+        </div>
+
+        @if (assignments.Count != 0)
+        {
+            <div class="content-section">
+                <h2 class="section-title">Assignment History</h2>
+                <DataGrid Data="@assignments" AllowFiltering="false" AllowPaging="true" PageSize="5"
+                                AllowSorting="true" class="rz-grid-full">
+                    <DataGridColumn Property="Date" Title="Date" Sortable="true" Width="110px">
+                        <Template Context="a">@a.Date.ToString("dd/MM/yyyy")</Template>
+                    </DataGridColumn>
+                    <DataGridColumn Property="AssignedTo" Title="Assigned To" Sortable="true">
+                        <Template Context="a">@(a.AssignedEmployee?.FullName ?? "—")</Template>
+                    </DataGridColumn>
+                    <DataGridColumn Property="Descipriton" Title="Description" Sortable="false" />
+                    <DataGridColumn Property="RestoreDate" Title="Return Date" Sortable="true" Width="110px">
+                        <Template Context="a">@(a.RestoreDate?.ToString("dd/MM/yyyy") ?? "—")</Template>
+                    </DataGridColumn>
+                    <DataGridColumn Property="OnMission" Title="Status" Sortable="true" Width="80px">
+                        <Template Context="a">
+                            <span class="badge @(a.OnMission ? "badge-warning" : "badge-success")">
+                                @(a.OnMission ? "On Mission" : "Returned")
+                            </span>
+                        </Template>
+                    </DataGridColumn>
+                </DataGrid>
+            </div>
+        }
+
+        @if (maintenanceTickets.Count != 0)
+        {
+            <div class="content-section">
+                <h2 class="section-title">Maintenance History</h2>
+                <DataGrid Data="@maintenanceTickets" AllowFiltering="false" AllowPaging="true" PageSize="5"
+                                AllowSorting="true" class="rz-grid-full">
+                    <DataGridColumn Property="ReportedAt" Title="Date" Sortable="true" Width="110px">
+                        <Template Context="t">@t.ReportedAt.ToString("dd/MM/yyyy")</Template>
+                    </DataGridColumn>
+                    <DataGridColumn Property="Status" Title="Status" Sortable="true" Width="90px">
+                        <Template Context="t"><span class="badge badge-@t.Status.ToLowerInvariant()">@t.Status</span></Template>
+                    </DataGridColumn>
+                    <DataGridColumn Property="ProblemDescription" Title="Issue" Sortable="false" />
+                    <DataGridColumn Property="Cost" Title="Cost" Sortable="true" Width="90px">
+                        <Template Context="t">@(t.Cost?.ToString("C0") ?? "—")</Template>
+                    </DataGridColumn>
+                </DataGrid>
+            </div>
+        }
+
+        @if (!string.IsNullOrEmpty(qrCodeBase64))
+        {
+            <div class="content-section print-only">
+                <h2 class="section-title">QR Code</h2>
+                <div class="qr-section">
+                    <div class="qr-code-wrapper">
+                        <img src="data:image/png;base64,@qrCodeBase64" alt="QR Code" class="qr-code-img" />
+                    </div>
+                </div>
+            </div>
+        }
+
+        @if (isAuthenticated)
+        {
+            <div class="content-section action-card no-print">
+                <h2 class="section-title">Actions</h2>
+                <div class="action-button-row">
+                    @if (canEdit)
+                    {
+                        <Button Icon="edit" Text="Edit Material"
+                                      ButtonStyle="ButtonStyle.Primary" Shade="Shade.Lighter"
+                                      Click="@(() => Navigation.NavigateTo($"/materiel/{Id}"))" />
+                        <Button Icon="sync_alt" Text="Change Lifecycle"
+                                      ButtonStyle="ButtonStyle.Light" Shade="Shade.Lighter"
+                                      Click="@(() => Navigation.NavigateTo($"/materiel/{Id}"))" />
+                    }
+                    @if (canAssign)
+                    {
+                        <Button Icon="assignment" Text="Assign to User"
+                                      ButtonStyle="ButtonStyle.Info" Shade="Shade.Lighter"
+                                      Click="@(() => Navigation.NavigateTo($"/assignments-interface"))" />
+                    }
+                    @if (canMaintain)
+                    {
+                        <Button Icon="handyman" Text="Report Maintenance"
+                                      ButtonStyle="ButtonStyle.Warning" Shade="Shade.Lighter"
+                                      Click="@(() => Navigation.NavigateTo($"/maintenance"))" />
+                    }
+                </div>
+            </div>
+        }
+        else
+        {
+            <div class="form-actions no-print" style="margin-top:1.5rem;">
+                <Button Icon="lock" Text="Sign in for full access"
+                              ButtonStyle="ButtonStyle.Primary" Shade="Shade.Lighter"
+                              Click="@(() => Navigation.NavigateTo("/login"))" />
+            </div>
+        }
+    }
+</div>
+
+@code {
+    [Parameter] public int Id { get; set; }
+
+    private Materiel? materiel;
+    private List<Assignment> assignments = [];
+    private List<MaintenanceTicket> maintenanceTickets = [];
+    private string loadError = "";
+    private bool isLoading;
+    private bool isAuthenticated;
+    private bool canEdit;
+    private bool canAssign;
+    private bool canMaintain;
+    private string qrCodeBase64 = "";
+
+    [CascadingParameter] private Task<AuthenticationState>? AuthState { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadDataAsync();
+    }
+
+    private async Task LoadDataAsync()
+    {
+        isLoading = true;
+        loadError = "";
+        try
+        {
+            var allMateriels = (await MaterielService.GetMateriels()).ToList();
+            materiel = allMateriels.FirstOrDefault(m => m.Id == Id);
+
+            if (materiel == null) return;
+
+            var ams = await DbContext.AssignmentMateriels
+                .Where(am => am.MaterielId == Id && !am.IsDeleted)
+                .Include(am => am.Assignment)
+                    .ThenInclude(a => a.AssignedEmployee)
+                .ToListAsync();
+
+            assignments = ams
+                .Select(am => am.Assignment)
+                .Where(a => a != null && !a.IsDeleted)
+                .Cast<Assignment>()
+                .OrderByDescending(a => a.Date)
+                .ToList();
+
+            maintenanceTickets = await DbContext.MaintenanceTickets
+                .Where(t => t.MaterielId == Id && !t.IsDeleted)
+                .OrderByDescending(t => t.ReportedAt)
+                .ToListAsync();
+
+            var baseUri = Navigation.BaseUri.TrimEnd('/');
+            qrCodeBase64 = QrCodeService.GenerateMaterielQrCodeBase64(materiel, baseUri, 200);
+
+            if (AuthState is not null)
+            {
+                var auth = await AuthState;
+                var user = auth.User;
+                isAuthenticated = user.Identity?.IsAuthenticated == true;
+                var roles = new List<string>();
+                if (isAuthenticated)
+                {
+                    roles = user.Claims
+                        .Where(c => c.Type == System.Security.Claims.ClaimTypes.Role)
+                        .Select(c => c.Value)
+                        .ToList();
+                }
+                canEdit = roles.Any(r => r is "Admin" or "IT" or "Purchasing");
+                canAssign = roles.Any(r => r is "Admin" or "IT" or "Infrastructure");
+                canMaintain = roles.Any(r => r is "Admin" or "IT" or "Infrastructure");
+            }
+        }
+        catch (Exception ex)
+        {
+            loadError = $"Failed to load data: {ex.Message}";
+            Logger.LogError(ex, "Error loading QR detail for material {Id}", Id);
+        }
+        finally
+        {
+            isLoading = false;
+        }
+    }
+
+    private string GetAssignedEmployeeDisplay()
+    {
+        var active = assignments
+            .FirstOrDefault(a => a.RestoreDate == null || a.OnMission);
+        return active?.AssignedEmployee?.FullName ?? "—";
+    }
+
+    private static string HealthInterpretation(decimal? score) => score switch
+    {
+        >= 75 => "Excellent",
+        >= 45 => "Bon",
+        >= 20 => "À surveiller",
+        >= 0 => "Critique",
+        _ => "—"
+    };
+
+    private static string WarrantyClass(Materiel m)
+    {
+        if (m.Warranty < DateTime.UtcNow) return "text-danger";
+        if (m.Warranty < DateTime.UtcNow.AddMonths(3)) return "text-warning";
+        return "";
+    }
+
+    private static string WarrantyStatus(Materiel m)
+    {
+        if (m.Warranty < DateTime.UtcNow) return "Expired";
+        var daysLeft = (m.Warranty - DateTime.UtcNow).Days;
+        return $"{daysLeft} days remaining";
+    }
+}

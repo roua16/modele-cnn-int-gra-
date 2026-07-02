@@ -1,0 +1,566 @@
+@page "/materiel/{Id:int}"
+@using System.Globalization
+@using ITStockM.Application.Common.Interfaces
+@using ITStockM.Domain.Entities
+@using ITStockM.Domain.Enums
+@using ITStockM.Services.Materiels
+@using Microsoft.EntityFrameworkCore
+@using Microsoft.AspNetCore.Authorization
+@inject IQrCodeService QrCodeService
+@attribute [Authorize(Roles = "Admin,IT,Infrastructure,Purchasing")]
+@inject IApplicationDbContext DbContext
+@inject IMaterielService MaterielService
+@inject IAnomalyDetectionService AnomalyService
+@inject IRecommendationEngine RecommendationEngine
+@inject NotificationService ISnackbar
+@inject NotificationService Notification
+@inject NavigationManager Navigation
+@inject ILogger<MaterielDetailPage> Logger
+
+<PageTitle>@(materiel?.MaterielName ?? "Equipment") — IT Stock Management</PageTitle>
+
+<div class="page-container">
+    @if (isLoading)
+    {
+        <div class="loading-container">
+            <div class="spinner"></div>
+            <span>Loading equipment data...</span>
+        </div>
+    }
+    else if (materiel == null)
+    {
+        <div class="content-placeholder">
+            <Icon Icon="search_off" Style="font-size: 42px;" />
+            <h2>Equipment not found</h2>
+            <p>The requested equipment does not exist or has been removed.</p>
+            <Button Text="Back to Inventory" ButtonStyle="ButtonStyle.Primary" Click="@(() => Navigation.NavigateTo("/materials-view-interface"))" />
+        </div>
+    }
+    else
+    {
+        <div class="page-header">
+            <div class="flex-between page-header-wrap">
+                <div class="header-left-detail">
+                    <a href="/materials-view-interface" class="back-link">
+                        <Icon Icon="arrow_back" /> Back to Inventory
+                    </a>
+                    <h1>@materiel.MaterielName</h1>
+                    <p class="page-subtitle">
+                        @materiel.Type · Serial: @(materiel.SerialNumber ?? "—")
+                        @if (materiel.CurrentHealthScore.HasValue)
+                        {
+                            <span class="health-indicator health-@HealthStatus.FromScore(materiel.CurrentHealthScore.Value).ToLowerInvariant()">
+                                @HealthInterpretation(materiel.CurrentHealthScore.Value)
+                            </span>
+                        }
+                    </p>
+                </div>
+                <div class="header-actions">
+                    <Button Icon="refresh" Text="Refresh" ButtonStyle="ButtonStyle.Primary" Click="@LoadDataAsync" />
+                </div>
+            </div>
+        </div>
+
+        @if (!string.IsNullOrWhiteSpace(loadError))
+        {
+            <Alert AlertStyle="AlertStyle.Danger" Variant="Variant.Flat" Closable="false">@loadError</Alert>
+        }
+
+        <div class="grid-4">
+            <div class="content-section metric-card">
+                <span class="metric-label">Health Score</span>
+                <span class="metric-value health-@HealthStatus.FromScore(materiel.CurrentHealthScore ?? 0).ToLowerInvariant()">
+                    @(materiel.CurrentHealthScore?.ToString("F0") ?? "—")%
+                </span>
+                <span class="metric-detail">@HealthInterpretation(materiel.CurrentHealthScore)</span>
+            </div>
+            <div class="content-section metric-card">
+                <span class="metric-label">Lifecycle Stage</span>
+                <span class="metric-value">@(materiel.LifecycleStatus ?? "—")</span>
+                <span class="metric-detail">@AgeDescription(materiel)</span>
+            </div>
+            <div class="content-section metric-card">
+                <span class="metric-label">Warranty</span>
+                <span class="metric-value @WarrantyClass(materiel)">@materiel.Warranty.ToString("dd/MM/yyyy")</span>
+                <span class="metric-detail">@WarrantyStatus(materiel)</span>
+            </div>
+            <div class="content-section metric-card">
+                <span class="metric-label">Maintenance Tickets</span>
+                <span class="metric-value">@maintenanceTickets.Count</span>
+                <span class="metric-detail">@(maintenanceTickets.Count(t => t.Status == "Open" || t.Status == "InProgress")) open</span>
+            </div>
+        </div>
+
+        <div class="page-content">
+            <div class="grid-2">
+                <div class="content-section">
+                    <h2 class="section-title">Health Score & AI Predictions</h2>
+                    <p class="section-subtitle">Computed from age, maintenance history, warranty status, and usage.</p>
+
+                    @if (latestPrediction != null)
+                    {
+                        <div class="health-score-card">
+                            <div class="health-score-value @HealthStatus.FromScore(latestPrediction.HealthScore).ToLowerInvariant()">
+                                @latestPrediction.HealthScore.ToString("F1")
+                                <span class="health-score-unit">/ 100</span>
+                            </div>
+                            <div class="health-score-bar-wrapper">
+                                <div class="health-score-bar">
+                                    <div class="health-score-fill @HealthStatus.FromScore(latestPrediction.HealthScore).ToLowerInvariant()"
+                                         style="width: @((double)latestPrediction.HealthScore)%"></div>
+                                </div>
+                                <div class="health-score-labels">
+                                    <span>0</span>
+                                    <span class="@(latestPrediction.HealthScore >= 75 ? "label-active" : "")">Excellent</span>
+                                    <span class="@(latestPrediction.HealthScore >= 45 && latestPrediction.HealthScore < 75 ? "label-active" : "")">Bon</span>
+                                    <span class="@(latestPrediction.HealthScore >= 20 && latestPrediction.HealthScore < 45 ? "label-active" : "")">À surveiller</span>
+                                    <span class="@(latestPrediction.HealthScore < 20 ? "label-active" : "")">Critique</span>
+                                    <span>100</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="prediction-details">
+                            @if (latestPrediction.PredictedFailureDate.HasValue)
+                            {
+                                <div class="prediction-row">
+                                    <span class="prediction-label">Predicted Failure</span>
+                                    <span class="prediction-value text-warning">@latestPrediction.PredictedFailureDate.Value.ToString("dd/MM/yyyy")</span>
+                                </div>
+                            }
+                            @if (latestPrediction.RecommendedReplacementDate.HasValue)
+                            {
+                                <div class="prediction-row">
+                                    <span class="prediction-label">Replace By</span>
+                                    <span class="prediction-value text-danger">@latestPrediction.RecommendedReplacementDate.Value.ToString("dd/MM/yyyy")</span>
+                                </div>
+                            }
+                            @if (latestPrediction.EstimatedReplacementCost.HasValue)
+                            {
+                                <div class="prediction-row">
+                                    <span class="prediction-label">Est. Replacement Cost</span>
+                                    <span class="prediction-value">@latestPrediction.EstimatedReplacementCost.Value.ToString("C0")</span>
+                                </div>
+                            }
+                            @if (!string.IsNullOrEmpty(latestPrediction.RecommendationReason))
+                            {
+                                <div class="prediction-row prediction-reason">
+                                    <span class="prediction-label">Analysis</span>
+                                    <span class="prediction-value">@latestPrediction.RecommendationReason</span>
+                                </div>
+                            }
+                        </div>
+                    }
+                    else
+                    {
+                        <Alert AlertStyle="AlertStyle.Info" Variant="Variant.Flat">
+                            No health prediction available yet. The system will generate one within 24 hours.
+                        </Alert>
+                    }
+
+                    @if (allPredictions.Count > 1)
+                    {
+                        <h3 class="section-title-sm">Prediction History</h3>
+                        <DataGrid Data="@allPredictions.Take(5).ToList()" AllowFiltering="false" AllowPaging="false"
+                                        AllowSorting="true" class="rz-grid-full">
+                            <DataGridColumn Property="CalculatedAt" Title="Date" Sortable="true" Width="120px">
+                                <Template Context="p">@p.CalculatedAt.ToString("dd/MM/yyyy")</Template>
+                            </DataGridColumn>
+                            <DataGridColumn Property="HealthScore" Title="Score" Sortable="true" Width="80px" />
+                            <DataGridColumn Property="HealthStatus" Title="Status" Sortable="true" Width="100px">
+                                <Template Context="p">
+                                    <span class="badge badge-@p.HealthStatus.ToLowerInvariant()">@p.HealthStatus</span>
+                                </Template>
+                            </DataGridColumn>
+                        </DataGrid>
+                    }
+                </div>
+
+                <div class="content-section">
+                    <h2 class="section-title">General Information</h2>
+                    <div class="info-grid">
+                        <div class="info-row">
+                            <span class="info-label">Asset Tag</span>
+                            <span class="info-value asset-tag">AST-@materiel.Id.ToString("D5")</span>
+                        </div>
+                        <div class="info-row">
+                            <span class="info-label">Name</span>
+                            <span class="info-value">@materiel.MaterielName</span>
+                        </div>
+                        <div class="info-row">
+                            <span class="info-label">Category</span>
+                            <span class="info-value">@materiel.Type</span>
+                        </div>
+                        <div class="info-row">
+                            <span class="info-label">Serial Number</span>
+                            <span class="info-value">@(materiel.SerialNumber ?? "—")</span>
+                        </div>
+                        <div class="info-row">
+                            <span class="info-label">Brand / Supplier</span>
+                            <span class="info-value">@(materiel.Supplier?.SupplierName ?? "—")</span>
+                        </div>
+                    </div>
+
+                    <h3 class="section-title-sm" style="margin-top:1rem;">Management</h3>
+                    <div class="info-grid">
+                        <div class="info-row">
+                            <span class="info-label">Status</span>
+                            <span class="info-value">
+                                <span class="lifecycle-badge lifecycle-@(materiel.LifecycleStatus?.Replace(" ", "") ?? "unknown")">
+                                    @(materiel.LifecycleStatus ?? "—")
+                                </span>
+                            </span>
+                        </div>
+                        <div class="info-row">
+                            <span class="info-label">Assigned To</span>
+                            <span class="info-value">@GetCurrentAssignedEmployee()</span>
+                        </div>
+                        <div class="info-row">
+                            <span class="info-label">IT Stock</span>
+                            <span class="info-value">@materiel.QuantityITStock</span>
+                        </div>
+                        <div class="info-row">
+                            <span class="info-label">PDR Stock</span>
+                            <span class="info-value">@materiel.QuantityPDRStock</span>
+                        </div>
+                    </div>
+
+                    <h3 class="section-title-sm" style="margin-top:1rem;">Dates</h3>
+                    <div class="info-grid">
+                        <div class="info-row">
+                            <span class="info-label">Purchase Date</span>
+                            <span class="info-value">@(materiel.PurchaseDate?.ToString("dd/MM/yyyy") ?? "—")</span>
+                        </div>
+                        <div class="info-row">
+                            <span class="info-label">Warranty Date</span>
+                            <span class="info-value @WarrantyClass(materiel)">@materiel.Warranty.ToString("dd/MM/yyyy")</span>
+                        </div>
+                        <div class="info-row">
+                            <span class="info-label">Warranty Status</span>
+                            <span class="info-value">@WarrantyStatus(materiel)</span>
+                        </div>
+                        <div class="info-row">
+                            <span class="info-label">Expected Lifetime</span>
+                            <span class="info-value">@(materiel.ExpectedLifetimeMonths?.ToString() ?? "—") months</span>
+                        </div>
+                        <div class="info-row">
+                            <span class="info-label">Health Score</span>
+                            <span class="info-value health-@HealthStatus.FromScore(materiel.CurrentHealthScore ?? 0).ToLowerInvariant()">
+                                @(materiel.CurrentHealthScore?.ToString("F0") ?? "—")%
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        @if (assignments.Count != 0)
+        {
+            <div class="content-section" style="margin-top:1.5rem;">
+                <h2 class="section-title">Assignment History</h2>
+                <DataGrid Data="@assignments" AllowFiltering="false" AllowPaging="true" PageSize="5"
+                                AllowSorting="true" class="rz-grid-full">
+                    <DataGridColumn Property="Date" Title="Date" Sortable="true" Width="110px">
+                        <Template Context="a">@a.Date.ToString("dd/MM/yyyy")</Template>
+                    </DataGridColumn>
+                    <DataGridColumn Property="AssignedTo" Title="Employee" Sortable="true">
+                        <Template Context="a">@(a.AssignedEmployee?.FullName ?? "—")</Template>
+                    </DataGridColumn>
+                    <DataGridColumn Property="Descipriton" Title="Description" Sortable="false" />
+                    <DataGridColumn Property="RestoreDate" Title="Return Date" Sortable="true" Width="110px">
+                        <Template Context="a">@(a.RestoreDate?.ToString("dd/MM/yyyy") ?? "—")</Template>
+                    </DataGridColumn>
+                    <DataGridColumn Property="OnMission" Title="Status" Sortable="true" Width="90px">
+                        <Template Context="a">
+                            <span class="badge @(a.OnMission ? "badge-warning" : "badge-success")">
+                                @(a.OnMission ? "On Mission" : "Returned")
+                            </span>
+                        </Template>
+                    </DataGridColumn>
+                </DataGrid>
+            </div>
+        }
+
+            <div class="grid-2">
+                <div class="content-section">
+                    <h2 class="section-title">Maintenance History</h2>
+                    <p class="section-subtitle">All maintenance tickets for this equipment.</p>
+
+                    @if (maintenanceTickets.Count == 0)
+                    {
+                        <Alert AlertStyle="AlertStyle.Success" Variant="Variant.Flat">No maintenance records found for this equipment.</Alert>
+                    }
+                    else
+                    {
+                        <DataGrid Data="@maintenanceTickets" AllowFiltering="false" AllowPaging="true" PageSize="5"
+                                        AllowSorting="true" class="rz-grid-full">
+                            <DataGridColumn Property="ReportedAt" Title="Date" Sortable="true" Width="110px">
+                                <Template Context="t">@t.ReportedAt.ToString("dd/MM/yyyy")</Template>
+                            </DataGridColumn>
+                            <DataGridColumn Property="Cost" Title="Cost" Sortable="true" Width="90px">
+                                <Template Context="t">@(t.Cost?.ToString("C0") ?? "—")</Template>
+                            </DataGridColumn>
+                            <DataGridColumn Property="Priority" Title="Priority" Sortable="true" Width="90px">
+                                <Template Context="t"><span class="priority-badge priority-@(t.Priority?.ToLowerInvariant() ?? "low")">@(t.Priority ?? "—")</span></Template>
+                            </DataGridColumn>
+                            <DataGridColumn Property="Status" Title="Status" Sortable="true" Width="90px">
+                                <Template Context="t"><span class="badge badge-@t.Status.ToLowerInvariant()">@t.Status</span></Template>
+                            </DataGridColumn>
+                            <DataGridColumn Property="Description" Title="Description" Sortable="false" />
+                        </DataGrid>
+
+                        <div class="maintenance-summary">
+                            <span class="summary-item">Total cost: <strong>@maintenanceTickets.Sum(t => t.Cost ?? 0).ToString("C0")</strong></span>
+                            <span class="summary-item">Total tickets: <strong>@maintenanceTickets.Count</strong></span>
+                        </div>
+                    }
+                </div>
+
+                <div class="content-section">
+                    <h2 class="section-title">Active Anomalies</h2>
+                    <p class="section-subtitle">Unresolved AI-detected anomalies for this equipment.</p>
+
+                    @if (anomalyAlerts.Count == 0)
+                    {
+                        <Alert AlertStyle="AlertStyle.Success" Variant="Variant.Flat">No active anomalies. All parameters within normal range.</Alert>
+                    }
+                    else
+                    {
+                        <DataGrid Data="@anomalyAlerts" AllowFiltering="false" AllowPaging="true" PageSize="5"
+                                        AllowSorting="true" class="rz-grid-full">
+                            <DataGridColumn Property="AlertType" Title="Type" Sortable="true" Width="140px">
+                                <Template Context="a"><span class="alert-type-badge">@a.AlertType</span></Template>
+                            </DataGridColumn>
+                            <DataGridColumn Property="Severity" Title="Severity" Sortable="true" Width="90px">
+                                <Template Context="a"><span class="severity-badge severity-@a.Severity.ToLowerInvariant()">@a.Severity</span></Template>
+                            </DataGridColumn>
+                            <DataGridColumn Property="DetectedAt" Title="Detected" Sortable="true" Width="110px">
+                                <Template Context="a">@a.DetectedAt.ToString("dd/MM/yyyy")</Template>
+                            </DataGridColumn>
+                            <DataGridColumn Property="Description" Title="Description" Sortable="false" />
+                            <DataGridColumn Title="Actions" Width="80px">
+                                <Template Context="a">
+                                    <Button Icon="check_circle" Size="ButtonSize.Small" ButtonStyle="ButtonStyle.Success"
+                                                  Variant="Variant.Flat" Click="@(args => ResolveAlert(a.Id))" />
+                                </Template>
+                            </DataGridColumn>
+                        </DataGrid>
+                    }
+                </div>
+            </div>
+
+            <div class="grid-2">
+                <div class="content-section">
+                    <h2 class="section-title">AI Recommendations</h2>
+                    <p class="section-subtitle">Intelligent recommendations generated by the AI engine.</p>
+
+                    @if (recommendations.Count == 0)
+                    {
+                        <Alert AlertStyle="AlertStyle.Success" Variant="Variant.Flat">No pending recommendations. Equipment is in good standing.</Alert>
+                    }
+                    else
+                    {
+                        <DataGrid Data="@recommendations" AllowFiltering="false" AllowPaging="true" PageSize="5"
+                                        AllowSorting="true" class="rz-grid-full">
+                            <DataGridColumn Property="RecommendationType" Title="Action" Sortable="true" Width="100px">
+                                <Template Context="r"><span class="rec-type rec-@r.RecommendationType.ToLowerInvariant()">@r.RecommendationType</span></Template>
+                            </DataGridColumn>
+                            <DataGridColumn Property="Priority" Title="Priority" Sortable="true" Width="80px">
+                                <Template Context="r"><span class="priority-badge priority-@r.Priority.ToLowerInvariant()">@r.Priority</span></Template>
+                            </DataGridColumn>
+                            <DataGridColumn Property="Title" Title="Title" Sortable="false" />
+                            <DataGridColumn Property="ExpectedCost" Title="Est. Cost" Sortable="true" Width="90px">
+                                <Template Context="r">@(r.ExpectedCost?.ToString("C0") ?? "—")</Template>
+                            </DataGridColumn>
+                            <DataGridColumn Property="GeneratedAt" Title="Generated" Sortable="true" Width="110px">
+                                <Template Context="r">@r.GeneratedAt.ToString("dd/MM/yyyy")</Template>
+                            </DataGridColumn>
+                            <DataGridColumn Title="Actions" Width="80px">
+                                <Template Context="r">
+                                    <Button Icon="done" Size="ButtonSize.Small" ButtonStyle="ButtonStyle.Success"
+                                                  Variant="Variant.Flat" Click="@(args => ApplyRecommendation(r.Id))" />
+                                </Template>
+                            </DataGridColumn>
+                        </DataGrid>
+                    }
+                </div>
+
+                <div class="content-section">
+                    <h2 class="section-title">Lifecycle History</h2>
+                    <p class="section-subtitle">Stage transitions and lifecycle events.</p>
+
+                    @if (lifecycleRecords.Count == 0)
+                    {
+                        <Alert AlertStyle="AlertStyle.Info" Variant="Variant.Flat">No lifecycle records found.</Alert>
+                    }
+                    else
+                    {
+                        <DataGrid Data="@lifecycleRecords" AllowFiltering="false" AllowPaging="true" PageSize="5"
+                                        AllowSorting="true" class="rz-grid-full">
+                            <DataGridColumn Property="Stage" Title="Stage" Sortable="true" Width="140px">
+                                <Template Context="l"><span class="stage-badge stage-@l.Stage.ToLowerInvariant()">@l.Stage</span></Template>
+                            </DataGridColumn>
+                            <DataGridColumn Property="StartDate" Title="Date" Sortable="true" Width="120px">
+                                <Template Context="l">@l.StartDate.ToString("dd/MM/yyyy")</Template>
+                            </DataGridColumn>
+                            <DataGridColumn Property="EndDate" Title="End Date" Sortable="true" Width="120px">
+                                <Template Context="l">@(l.EndDate?.ToString("dd/MM/yyyy") ?? "Current")</Template>
+                            </DataGridColumn>
+                            <DataGridColumn Property="Notes" Title="Notes" Sortable="false" />
+                        </DataGrid>
+                    }
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+@code {
+    [Parameter] public int Id { get; set; }
+
+    private Materiel? materiel;
+    private AssetPrediction? latestPrediction;
+    private List<AssetPrediction> allPredictions = new();
+    private List<MaintenanceTicket> maintenanceTickets = new();
+    private List<AnomalyAlert> anomalyAlerts = new();
+    private List<EquipmentRecommendation> recommendations = new();
+    private List<AssetLifecycleRecord> lifecycleRecords = new();
+    private List<Assignment> assignments = new();
+
+    private string loadError = "";
+    private bool isLoading;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadDataAsync();
+    }
+
+    private async Task LoadDataAsync()
+    {
+        isLoading = true;
+        loadError = "";
+        try
+        {
+            var allMateriels = (await MaterielService.GetMateriels()).ToList();
+            materiel = allMateriels.FirstOrDefault(m => m.Id == Id);
+
+            if (materiel == null) return;
+
+            allPredictions = await DbContext.AssetPredictions
+                .Where(p => p.MaterielId == Id)
+                .OrderByDescending(p => p.CalculatedAt)
+                .ToListAsync();
+
+            latestPrediction = allPredictions.FirstOrDefault();
+
+            maintenanceTickets = await DbContext.MaintenanceTickets
+                .Where(t => t.MaterielId == Id && !t.IsDeleted)
+                .OrderByDescending(t => t.ReportedAt)
+                .ToListAsync();
+
+            anomalyAlerts = await DbContext.AnomalyAlerts
+                .Where(a => a.MaterielId == Id && !a.IsResolved && !a.IsDeleted)
+                .OrderByDescending(a => a.DetectedAt)
+                .ToListAsync();
+
+            recommendations = await DbContext.EquipmentRecommendations
+                .Where(r => r.MaterielId == Id && !r.IsApplied && !r.IsDeleted)
+                .OrderBy(r => r.Priority == RecommendationPriority.High ? 0 :
+                             r.Priority == RecommendationPriority.Medium ? 1 : 2)
+                .ThenByDescending(r => r.GeneratedAt)
+                .ToListAsync();
+
+            lifecycleRecords = await DbContext.AssetLifecycleRecords
+                .Where(r => r.MaterielId == Id && !r.IsDeleted)
+                .OrderByDescending(r => r.StartDate)
+                .ToListAsync();
+
+            var ams = await DbContext.AssignmentMateriels
+                .Where(am => am.MaterielId == Id && !am.IsDeleted)
+                .Include(am => am.Assignment)
+                    .ThenInclude(a => a.AssignedEmployee)
+                .ToListAsync();
+
+            assignments = ams
+                .Select(am => am.Assignment)
+                .Where(a => a != null && !a.IsDeleted)
+                .Cast<Assignment>()
+                .OrderByDescending(a => a.Date)
+                .ToList();
+        }
+        catch (Exception ex)
+        {
+            loadError = $"Failed to load data: {ex.Message}";
+            Logger.LogError(ex, "Error loading materiel detail for {Id}", Id);
+        }
+        finally
+        {
+            isLoading = false;
+        }
+    }
+
+    private static string HealthInterpretation(decimal? score) => score switch
+    {
+        >= 75 => "Excellent",
+        >= 45 => "Bon",
+        >= 20 => "À surveiller",
+        >= 0 => "Critique",
+        _ => "—"
+    };
+
+    private string GetCurrentAssignedEmployee()
+    {
+        var active = assignments
+            .FirstOrDefault(a => a.RestoreDate == null || a.OnMission);
+        return active?.AssignedEmployee?.FullName ?? "—";
+    }
+
+    private static string AgeDescription(Materiel m)
+    {
+        if (m.PurchaseDate == null) return "Purchase date unknown";
+        var months = (int)(DateTime.UtcNow - m.PurchaseDate.Value).TotalDays / 30;
+        return $"{months} months in service";
+    }
+
+    private static string WarrantyClass(Materiel m)
+    {
+        if (m.Warranty < DateTime.UtcNow) return "text-danger";
+        if (m.Warranty < DateTime.UtcNow.AddMonths(3)) return "text-warning";
+        return "";
+    }
+
+    private static string WarrantyStatus(Materiel m)
+    {
+        if (m.Warranty < DateTime.UtcNow) return "Expired";
+        var daysLeft = (m.Warranty - DateTime.UtcNow).Days;
+        return $"{daysLeft} days remaining";
+    }
+
+    private async Task ResolveAlert(int alertId)
+    {
+        try
+        {
+            await AnomalyService.ResolveAlertAsync(alertId);
+            Notification.Notify(NotificationSeverity.Success, "Alert resolved");
+            await LoadDataAsync();
+        }
+        catch (Exception ex)
+        {
+            Notification.Notify(NotificationSeverity.Error, $"Failed: {ex.Message}");
+        }
+    }
+
+    private async Task ApplyRecommendation(int recommendationId)
+    {
+        try
+        {
+            await RecommendationEngine.ApplyRecommendationAsync(recommendationId);
+            Notification.Notify(NotificationSeverity.Success, "Recommendation applied");
+            await LoadDataAsync();
+        }
+        catch (Exception ex)
+        {
+            Notification.Notify(NotificationSeverity.Error, $"Failed: {ex.Message}");
+        }
+    }
+
+}

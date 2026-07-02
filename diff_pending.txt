@@ -1,0 +1,240 @@
+diff --git a/IT-Inventory-Management---AsteelFlash-main/src/ITStockM.WebApi/Components/Pages/PendingDeliveriesPage.razor b/IT-Inventory-Management---AsteelFlash-main/src/ITStockM.WebApi/Components/Pages/PendingDeliveriesPage.razor
+index cac4329..b9100fe 100644
+--- a/IT-Inventory-Management---AsteelFlash-main/src/ITStockM.WebApi/Components/Pages/PendingDeliveriesPage.razor
++++ b/IT-Inventory-Management---AsteelFlash-main/src/ITStockM.WebApi/Components/Pages/PendingDeliveriesPage.razor
+@@ -10,7 +10,7 @@
+ @inject IDeliveryOrderMaterielService DeliveryOrderMaterielService
+ @inject IEmployeeService EmployeeService
+ @inject ISupplierService SupplierService
+-@inject NotificationService NotificationService
++@inject NotificationService ISnackbar
+ 
+ <PageTitle>@($"{PageHeaderText} - IT Stock Management")</PageTitle>
+ 
+@@ -24,13 +24,13 @@
+             <div class="toolbar-group toolbar-group-end">
+                 @if (ShowCreateOrderTools)
+                 {
+-                    <RadzenButton Icon="add_circle"
++                    <Button Icon="add_circle"
+                                   Text="Add Delivery"
+                                   ButtonStyle="ButtonStyle.Primary"
+                                   Shade="Shade.Lighter"
+                                   Click="@OpenCreateModal" />
+                 }
+-                <RadzenButton Icon="refresh"
++                <Button Icon="refresh"
+                               Text="Refresh"
+                               ButtonStyle="ButtonStyle.Light"
+                               Shade="Shade.Lighter"
+@@ -81,7 +81,7 @@
+ 
+             @if (!string.IsNullOrWhiteSpace(loadError))
+             {
+-                <RadzenAlert AlertStyle="AlertStyle.Danger"
++                <Alert AlertStyle="AlertStyle.Danger"
+                              Variant="Variant.Flat"
+                              Shade="Shade.Lighter"
+                              Text="@loadError" />
+@@ -90,21 +90,21 @@
+             @if (isLoading)
+             {
+                 <div class="content-placeholder loading">
+-                    <RadzenIcon Icon="local_shipping" Style="font-size: 42px;" />
++                    <Icon Icon="local_shipping" Style="font-size: 42px;" />
+                     <h2>Loading delivery orders...</h2>
+                 </div>
+             }
+             else if (filteredOrders.Count == 0)
+             {
+                 <div class="content-placeholder">
+-                    <RadzenIcon Icon="check_circle" Style="font-size: 42px;" />
++                    <Icon Icon="check_circle" Style="font-size: 42px;" />
+                     <h2>No matching delivery orders</h2>
+                     <p>Adjust filters or create a delivery order.</p>
+                 </div>
+             }
+             else
+             {
+-                <RadzenDataGrid Data="@filteredOrders"
++                <DataGrid Data="@filteredOrders"
+                                 TItem="PendingDeliveryRow"
+                                 AllowPaging="true"
+                                 AllowSorting="true"
+@@ -112,52 +112,52 @@
+                                 Responsive="true"
+                                 Class="inventory-grid">
+                     <Columns>
+-                        <RadzenDataGridColumn TItem="PendingDeliveryRow" Title="Delivery #">
++                        <DataGridColumn TItem="PendingDeliveryRow" Title="Delivery #">
+                             <Template Context="row"><strong>@row.Order.DeliveryOrderNumber</strong></Template>
+-                        </RadzenDataGridColumn>
+-                        <RadzenDataGridColumn TItem="PendingDeliveryRow" Title="Order #">
++                        </DataGridColumn>
++                        <DataGridColumn TItem="PendingDeliveryRow" Title="Order #">
+                             <Template Context="row">@row.Order.OrderNumber</Template>
+-                        </RadzenDataGridColumn>
+-                        <RadzenDataGridColumn TItem="PendingDeliveryRow" Title="Supplier">
++                        </DataGridColumn>
++                        <DataGridColumn TItem="PendingDeliveryRow" Title="Supplier">
+                             <Template Context="row">@row.Order.SupplierName</Template>
+-                        </RadzenDataGridColumn>
+-                        <RadzenDataGridColumn TItem="PendingDeliveryRow" Title="Created">
++                        </DataGridColumn>
++                        <DataGridColumn TItem="PendingDeliveryRow" Title="Created">
+                             <Template Context="row">@row.Order.Date.ToString("yyyy-MM-dd")</Template>
+-                        </RadzenDataGridColumn>
+-                        <RadzenDataGridColumn TItem="PendingDeliveryRow" Title="ETA / Delivery">
++                        </DataGridColumn>
++                        <DataGridColumn TItem="PendingDeliveryRow" Title="ETA / Delivery">
+                             <Template Context="row">@DisplayDate(row.Order.DeliveryDate)</Template>
+-                        </RadzenDataGridColumn>
+-                        <RadzenDataGridColumn TItem="PendingDeliveryRow" Title="Materials">
++                        </DataGridColumn>
++                        <DataGridColumn TItem="PendingDeliveryRow" Title="Materials">
+                             <Template Context="row">@row.MaterialLines line(s) / @row.MaterialQuantity unit(s)</Template>
+-                        </RadzenDataGridColumn>
+-                        <RadzenDataGridColumn TItem="PendingDeliveryRow" Title="State">
++                        </DataGridColumn>
++                        <DataGridColumn TItem="PendingDeliveryRow" Title="State">
+                             <Template Context="row">
+                                 <span class="badge @StateBadge(row.Order)">
+                                     @StateText(row.Order)
+                                 </span>
+                             </Template>
+-                        </RadzenDataGridColumn>
+-                        <RadzenDataGridColumn TItem="PendingDeliveryRow" Title="Actions" Filterable="false" Sortable="false" Width="300px">
++                        </DataGridColumn>
++                        <DataGridColumn TItem="PendingDeliveryRow" Title="Actions" Filterable="false" Sortable="false" Width="300px">
+                             <Template Context="row">
+                                 <div class="table-actions">
+-                                    <RadzenButton Icon="inventory_2"
++                                    <Button Icon="inventory_2"
+                                                   Size="ButtonSize.Small"
+                                                   ButtonStyle="ButtonStyle.Light"
+                                                   Shade="Shade.Lighter"
+                                                   Click="@(() => OpenMaterialsModal(row))" />
+-                                    <RadzenButton Icon="event"
++                                    <Button Icon="event"
+                                                   Size="ButtonSize.Small"
+                                                   ButtonStyle="ButtonStyle.Primary"
+                                                   Shade="Shade.Lighter"
+                                                   Click="@(() => OpenEtaModal(row.Order))" />
+                                     @if (!isHistoryScope)
+                                     {
+-                                        <RadzenButton Icon="schedule"
++                                        <Button Icon="schedule"
+                                                       Size="ButtonSize.Small"
+                                                       ButtonStyle="ButtonStyle.Warning"
+                                                       Shade="Shade.Lighter"
+                                                       Click="@(() => ToggleDelayedAsync(row.Order))" />
+-                                        <RadzenButton Icon="check_circle"
++                                        <Button Icon="check_circle"
+                                                       Size="ButtonSize.Small"
+                                                       ButtonStyle="ButtonStyle.Success"
+                                                       Shade="Shade.Lighter"
+@@ -165,9 +165,9 @@
+                                     }
+                                 </div>
+                             </Template>
+-                        </RadzenDataGridColumn>
++                        </DataGridColumn>
+                     </Columns>
+-                </RadzenDataGrid>
++                </DataGrid>
+             }
+         </div>
+     </div>
+@@ -184,7 +184,7 @@
+ 
+             @if (!string.IsNullOrWhiteSpace(createError))
+             {
+-                <RadzenAlert AlertStyle="AlertStyle.Danger"
++                <Alert AlertStyle="AlertStyle.Danger"
+                              Variant="Variant.Flat"
+                              Shade="Shade.Lighter"
+                              Text="@createError" />
+@@ -253,12 +253,12 @@
+                 </div>
+ 
+                 <div class="form-actions">
+-                    <RadzenButton Icon="save"
++                    <Button Icon="save"
+                                   Text="Create"
+                                   ButtonStyle="ButtonStyle.Primary"
+                                   Shade="Shade.Lighter"
+                                   ButtonType="ButtonType.Submit" />
+-                    <RadzenButton Icon="cancel"
++                    <Button Icon="cancel"
+                                   Text="Cancel"
+                                   ButtonStyle="ButtonStyle.Light"
+                                   Shade="Shade.Lighter"
+@@ -286,7 +286,7 @@
+             @if (selectedRowLinks.Count == 0)
+             {
+                 <div class="content-placeholder">
+-                    <RadzenIcon Icon="inventory_2" Style="font-size: 38px;" />
++                    <Icon Icon="inventory_2" Style="font-size: 38px;" />
+                     <h2>No material lines</h2>
+                 </div>
+             }
+@@ -327,7 +327,7 @@
+ 
+             @if (!string.IsNullOrWhiteSpace(etaError))
+             {
+-                <RadzenAlert AlertStyle="AlertStyle.Danger"
++                <Alert AlertStyle="AlertStyle.Danger"
+                              Variant="Variant.Flat"
+                              Shade="Shade.Lighter"
+                              Text="@etaError" />
+@@ -339,12 +339,12 @@
+             </div>
+ 
+             <div class="form-actions">
+-                <RadzenButton Icon="save"
++                <Button Icon="save"
+                               Text="Save ETA"
+                               ButtonStyle="ButtonStyle.Primary"
+                               Shade="Shade.Lighter"
+                               Click="@SaveEtaAsync" />
+-                <RadzenButton Icon="cancel"
++                <Button Icon="cancel"
+                               Text="Cancel"
+                               ButtonStyle="ButtonStyle.Light"
+                               Shade="Shade.Lighter"
+@@ -452,7 +452,7 @@
+         catch (Exception ex)
+         {
+             loadError = $"Failed to load delivery orders: {ex.Message}";
+-            NotificationService.Notify(new NotificationMessage
++            ISnackbar.Notify(new NotificationMessage
+             {
+                 Severity = NotificationSeverity.Error,
+                 Summary = "Delivery load failed",
+@@ -685,7 +685,7 @@
+         }
+         catch (Exception ex)
+         {
+-            NotificationService.Notify(new NotificationMessage
++            ISnackbar.Notify(new NotificationMessage
+             {
+                 Severity = NotificationSeverity.Error,
+                 Summary = "Update failed",
+@@ -714,7 +714,7 @@
+         }
+         catch (Exception ex)
+         {
+-            NotificationService.Notify(new NotificationMessage
++            ISnackbar.Notify(new NotificationMessage
+             {
+                 Severity = NotificationSeverity.Error,
+                 Summary = "Receive failed",
+@@ -726,7 +726,7 @@
+ 
+     private void NotifySuccess(string summary, string detail)
+     {
+-        NotificationService.Notify(new NotificationMessage
++        ISnackbar.Notify(new NotificationMessage
+         {
+             Severity = NotificationSeverity.Success,
+             Summary = summary,

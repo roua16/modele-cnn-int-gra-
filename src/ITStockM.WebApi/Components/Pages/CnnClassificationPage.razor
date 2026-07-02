@@ -1,0 +1,232 @@
+@page "/ai-image-classification"
+@using ITStockM.WebApi.Services
+@attribute [Authorize(Roles = "Admin,IT,Infrastructure")]
+@inject ICnnService CnnService
+@inject NotificationService ISnackbar
+
+<PageTitle>AI Matériel Recognition</PageTitle>
+
+<div class="cnn-root">
+    <div class="cnn-container">
+        <div class="cnn-header">
+            <div class="cnn-header-badge">AI Powered</div>
+            <h1 class="cnn-heading">AI Matériel Recognition</h1>
+            <p class="cnn-desc">Upload an image of IT equipment and let artificial intelligence identify it instantly.</p>
+        </div>
+
+        <div class="cnn-card">
+            <div class="cnn-card-glow"></div>
+
+            <div class="cnn-dropzone" @onclick="TriggerFileInput">
+                @if (previewUrl == null)
+                {
+                    <div class="cnn-dropzone-body">
+                        <div class="cnn-dropzone-icon">
+                            <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M21 12v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h3l2-3h4l2 3h3a2 2 0 0 1 2 2z"/>
+                                <circle cx="12" cy="13" r="3"/>
+                            </svg>
+                        </div>
+                        <p class="cnn-dropzone-label">Drop image here or click to upload</p>
+                        <span class="cnn-dropzone-hint">JPG, PNG, GIF, BMP, WebP &mdash; Max 10 MB</span>
+                    </div>
+                }
+                else
+                {
+                    <div class="cnn-preview-wrap">
+                        <img src="@previewUrl" class="cnn-preview-img" alt="Preview" />
+                        <button type="button" class="cnn-clear-btn" @onclick="ClearImage" aria-label="Remove image">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+                                <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+                            </svg>
+                        </button>
+                    </div>
+                }
+            </div>
+
+            <div class="cnn-toolbar">
+                <label class="cnn-browse-btn">
+                    <Upload ChooseText="Browse files"
+                                  Change="@OnFileUpload"
+                                  Disabled="@isClassifying"
+                                  MaxFileCount="1" />
+                </label>
+            </div>
+
+            @if (!string.IsNullOrWhiteSpace(errorMessage))
+            {
+                <div class="cnn-alert">@errorMessage</div>
+            }
+
+            @if (previewUrl != null && !isClassifying)
+            {
+                <div class="cnn-action-row">
+                    <button class="cnn-glow-btn" @onclick="ClassifyAsync">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
+                        </svg>
+                        Analyze Image
+                    </button>
+                </div>
+            }
+
+            @if (isClassifying)
+            {
+                <div class="cnn-spinner-row">
+                    <div class="cnn-spinner"></div>
+                    <span>Analyzing image...</span>
+                </div>
+            }
+
+            @if (classificationResult != null)
+            {
+                <div class="cnn-results">
+                    @if (classificationResult.Success && classificationResult.Predictions.Count > 0)
+                    {
+                        var top = classificationResult.Predictions.OrderByDescending(p => p.Confidence).First();
+                        var topColor = GetColor(top.Label);
+                        var topIcon = GetIcon(top.Label);
+
+                        <div class="cnn-top-card" style="--accent: @topColor;">
+                            <div class="cnn-top-card-shine"></div>
+                            <div class="cnn-top-icon-circle" style="background: @topColor;">
+                                <Icon Icon="@topIcon" Style="font-size: 32px;" />
+                            </div>
+                            <div class="cnn-top-meta">
+                                <span class="cnn-top-label">@top.Label</span>
+                                <span class="cnn-top-confidence" style="color: @topColor;">@((top.Confidence * 100).ToString("F1"))%</span>
+                            </div>
+                        </div>
+
+                        <div class="cnn-detail-section">
+                            <h3 class="cnn-detail-title">Detailed predictions</h3>
+                            @foreach (var pred in classificationResult.Predictions.OrderByDescending(p => p.Confidence))
+                            {
+                                var pct = (pred.Confidence * 100).ToString("F1");
+                                var w = Math.Clamp(pred.Confidence * 100, 0, 100);
+                                var c = GetColor(pred.Label);
+                                var ic = GetIcon(pred.Label);
+                                <div class="cnn-detail-row">
+                                    <div class="cnn-detail-icon" style="color: @c;">
+                                        <Icon Icon="@ic" />
+                                    </div>
+                                    <span class="cnn-detail-name">@pred.Label</span>
+                                    <span class="cnn-detail-pct" style="color: @c;">@pct%</span>
+                                    <div class="cnn-bar">
+                                        <div class="cnn-bar-fill" style="width: @w%; background: @c;"></div>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+
+                        @if (classificationResult.ProcessingTimeMs > 0)
+                        {
+                            <div class="cnn-footnote">@classificationResult.ProcessingTimeMs ms</div>
+                        }
+                    }
+                    else if (!classificationResult.Success)
+                    {
+                        <div class="cnn-alert">@classificationResult.Error</div>
+                    }
+                    else
+                    {
+                        <div class="cnn-alert">No predictions returned</div>
+                    }
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+@code {
+    private const long MaxFileSize = 10 * 1024 * 1024;
+    private string? previewUrl;
+    private bool isClassifying;
+    private string? errorMessage;
+    private byte[]? _imageBytes;
+    private string? _imageContentType;
+    private CnnClassificationResponse? classificationResult;
+
+    private async Task OnFileUpload(UploadChangeEventArgs args)
+    {
+        errorMessage = null;
+        classificationResult = null;
+        var file = args.Files.FirstOrDefault();
+        if (file == null) return;
+        if (file.Size > MaxFileSize) { errorMessage = "File too large. Maximum size is 10 MB."; return; }
+        await using var stream = file.OpenReadStream(MaxFileSize);
+        using var ms = new MemoryStream();
+        await stream.CopyToAsync(ms);
+        _imageBytes = ms.ToArray();
+        _imageContentType = file.ContentType;
+        previewUrl = $"data:{_imageContentType};base64,{Convert.ToBase64String(_imageBytes)}";
+    }
+
+    private void TriggerFileInput() { }
+    private void ClearImage() { previewUrl = null; _imageBytes = null; _imageContentType = null; classificationResult = null; errorMessage = null; }
+
+    private async Task ClassifyAsync()
+    {
+        if (_imageBytes == null) return;
+        isClassifying = true; errorMessage = null; classificationResult = null; StateHasChanged();
+        try
+        {
+            using var ms = new MemoryStream(_imageBytes);
+            var result = await CnnService.ClassifyImageAsync(ms, $"image.{GetExtension(_imageContentType)}");
+            classificationResult = result;
+            if (result.Success && result.Predictions.Count > 0)
+            {
+                var top = result.Predictions.OrderByDescending(p => p.Confidence).First();
+                ISnackbar.Notify(NotificationSeverity.Success, "Recognition Complete",
+                    $"Detected: {top.Label} ({(top.Confidence * 100):F1}% confidence)", 5000);
+            }
+            else if (!result.Success)
+            {
+                errorMessage = result.Error;
+                ISnackbar.Notify(NotificationSeverity.Error, "Recognition Failed", result.Error ?? "Unable to analyze the image", 4000);
+            }
+        }
+        catch (Exception ex) { errorMessage = ex.Message; ISnackbar.Notify(NotificationSeverity.Error, "Error", ex.Message, 5000); }
+        finally { isClassifying = false; StateHasChanged(); }
+    }
+
+    private static string GetColor(string label) => label switch
+    {
+        "Laptop" => "#3b82f6",
+        "Desktop_computer" => "#8b5cf6",
+        "Monitor" => "#06b6d4",
+        "Keyboard" => "#10b981",
+        "Computer_mouse" => "#f59e0b",
+        "Printer" => "#ef4444",
+        "Server" => "#a855f7",
+        "Router" => "#14b8a6",
+        "Scanner" => "#eab308",
+        "Telephone" => "#ec4899",
+        "Mobile_phone" => "#6366f1",
+        "Webcam" => "#0ea5e9",
+        _ => "#7c3aed"
+    };
+
+    private static string GetIcon(string label) => label switch
+    {
+        "Laptop" => "laptop",
+        "Desktop_computer" => "desktop_windows",
+        "Monitor" => "monitor",
+        "Keyboard" => "keyboard",
+        "Computer_mouse" => "mouse",
+        "Printer" => "print",
+        "Server" => "dns",
+        "Router" => "router",
+        "Scanner" => "scanner",
+        "Telephone" => "phone",
+        "Mobile_phone" => "smartphone",
+        "Webcam" => "videocam",
+        _ => "devices"
+    };
+
+    private static string GetExtension(string? contentType) => contentType switch
+    {
+        "image/jpeg" => "jpg", "image/png" => "png", "image/gif" => "gif",
+        "image/bmp" => "bmp", "image/webp" => "webp", _ => "jpg"
+    };
+}

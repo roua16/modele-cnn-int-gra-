@@ -1,0 +1,21 @@
+$f = 'src\ITStockM.WebApi\Components\Pages\DecisionDashboardPage.razor'
+$content = Get-Content $f -Raw
+$content = $content -replace '<DataGridColumn ', '<RadzenDataGridColumn '
+$content = $content -replace '</DataGridColumn>', '</RadzenDataGridColumn>'
+$content = $content -replace '<DataGrid ', '<RadzenDataGrid '
+$content = $content -replace '</DataGrid>', '</RadzenDataGrid>'
+$content = $content -replace '<Alert ', '<RadzenAlert '
+$content = $content -replace '</Alert>', '</RadzenAlert>'
+$content = $content -replace '<Button ', '<RadzenButton '
+$content = $content -replace '<Icon ', '<RadzenIcon '
+$content = $content -replace '<Card ', '<RadzenCard '
+$content = $content -replace '</Card>', '</RadzenCard>'
+$content = $content -replace '<Row>', '<RadzenRow>'
+$content = $content -replace '</Row>', '</RadzenRow>'
+$content = $content -replace '<Column ', '<RadzenColumn '
+$content = $content -replace '</Column>', '</RadzenColumn>'
+$content = $content -replace '<Stack ', '<RadzenStack '
+$content = $content -replace '</Stack>', '</RadzenStack>'
+$content = $content -replace '<Badge ', '<RadzenBadge '
+Set-Content -Path $f -Value $content -Encoding UTF8
+Write-Host "Done"

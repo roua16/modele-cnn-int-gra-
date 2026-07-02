@@ -1,0 +1,293 @@
+diff --git a/IT-Inventory-Management---AsteelFlash-main/src/ITStockM.WebApi/Components/Pages/InfrastructurePage.razor b/IT-Inventory-Management---AsteelFlash-main/src/ITStockM.WebApi/Components/Pages/InfrastructurePage.razor
+index 6318f95..b5be9c4 100644
+--- a/IT-Inventory-Management---AsteelFlash-main/src/ITStockM.WebApi/Components/Pages/InfrastructurePage.razor
++++ b/IT-Inventory-Management---AsteelFlash-main/src/ITStockM.WebApi/Components/Pages/InfrastructurePage.razor
+@@ -1,4 +1,5 @@
+ @page "/infra-interface"
++
+ @using ITStockM.Domain.Entities
+ @using ITStockM.Models.ViewModels
+ @using ITStockM.Services.Employees
+@@ -14,24 +15,26 @@
+ @inject IEmployeeService EmployeeService
+ @inject IProjectService ProjectService
+ @inject AuthenticationStateProvider AuthenticationStateProvider
+-@inject DialogService DialogService
+-@inject NotificationService NotificationService
++@inject DialogService DialogService 
++@inject .DialogService DialogService
++
++@inject NotificationService ISnackbar
+ 
+ <PageTitle>Infrastructure Management</PageTitle>
+ 
+ <div class="container-fluid py-4 infra-page">
+-    <RadzenCard class="mb-4 rz-shadow-2 infra-shell-card">
++    <Card class="mb-4 rz-shadow-2 infra-shell-card">
+         <div class="page-container">
+             <div class="page-title">
+-                <RadzenText Text="Infrastructure Management" TextStyle="TextStyle.H3" TagName="TagName.H1" Class="page-heading" />
++                <Text Text="Infrastructure Management" TextStyle="TextStyle.H3" TagName="TagName.H1" Class="page-heading" />
+             </div>
+ 
+-            <RadzenRow>
+-                <RadzenColumn Size="12" SizeMD="6">
++            <Row>
++                <Column Size="12" SizeMD="6">
+                     <div class="panel panel-form">
+                         <div class="panel-header">
+                             <div class="panel-icon icon-form">
+-                                <RadzenIcon Icon="gavel" />
++                                <Icon Icon="gavel" />
+                             </div>
+                             <h2 class="panel-title">New Infrastructure Request</h2>
+                         </div>
+@@ -47,121 +50,121 @@
+                                 </div>
+                             }
+ 
+-                            <RadzenTemplateForm TItem="Request" Data="@request" Submit="@FormSubmit">
++                            <TemplateForm TItem="Request" Data="@request" Submit="@FormSubmit">
+                                 <div class="form-field">
+                                     <label class="field-label">Title <span class="required-indicator">*</span></label>
+-                                    <RadzenTextBox Name="Title" @bind-Value="request.Title" Class="field-input" />
+-                                    <RadzenRequiredValidator Component="Title" Text="Title is required" />
++                                    <TextBox Name="Title" @bind-Value="request.Title" Class="field-input" />
++                                    <RequiredValidator Component="Title" Text="Title is required" />
+                                 </div>
+ 
+                                 <div class="form-field">
+                                     <label class="field-label">Description <span class="required-indicator">*</span></label>
+-                                    <RadzenTextArea Name="Description" Rows="3" @bind-Value="request.Description" Class="field-input" />
+-                                    <RadzenRequiredValidator Component="Description" Text="Description is required" />
++                                    <TextArea Name="Description" Rows="3" @bind-Value="request.Description" Class="field-input" />
++                                    <RequiredValidator Component="Description" Text="Description is required" />
+                                 </div>
+ 
+                                 <div class="form-field">
+                                     <label class="field-label">Project Name <span class="required-indicator">*</span></label>
+-                                    <RadzenDropDown Name="ProjectName" Data="@projectNames" @bind-Value="request.ProjectName" Placeholder="Select project" Class="field-input" />
+-                                    <RadzenRequiredValidator Component="ProjectName" Text="Project Name is required" />
++                                    <DropDown Name="ProjectName" Data="@projectNames" @bind-Value="request.ProjectName" Placeholder="Select project" Class="field-input" />
++                                    <RequiredValidator Component="ProjectName" Text="Project Name is required" />
+                                 </div>
+ 
+                                 <div class="form-field">
+                                     <label class="field-label">Material Type <span class="required-indicator">*</span></label>
+-                                    <RadzenDropDown TValue="string" Name="MaterialType" Data="@materialTypes" @bind-Value="request.MaterialType" Placeholder="Select material type" Class="field-input" />
+-                                    <RadzenRequiredValidator Component="MaterialType" Text="Material Type is required" />
++                                    <DropDown TValue="string" Name="MaterialType" Data="@materialTypes" @bind-Value="request.MaterialType" Placeholder="Select material type" Class="field-input" />
++                                    <RequiredValidator Component="MaterialType" Text="Material Type is required" />
+                                 </div>
+ 
+                                 <div class="form-field">
+                                     <label class="field-label">Status <span class="required-indicator">*</span></label>
+-                                    <RadzenDropDown TValue="string" Name="Status" Data="@statuses" @bind-Value="request.Status" Placeholder="Select status" Class="field-input" />
+-                                    <RadzenRequiredValidator Component="Status" Text="Status is required" />
++                                    <DropDown TValue="string" Name="Status" Data="@statuses" @bind-Value="request.Status" Placeholder="Select status" Class="field-input" />
++                                    <RequiredValidator Component="Status" Text="Status is required" />
+                                 </div>
+ 
+                                 <div class="form-field">
+                                     <label class="field-label">Supporting Documents</label>
+-                                    <RadzenUpload ChooseText="Upload File" Change="@OnFileUpload" Class="upload-full" />
++                                    <Upload ChooseText="Upload File" Change="@OnFileUpload" Class="upload-full" />
+                                     @if (!string.IsNullOrWhiteSpace(uploadedFileName))
+                                     {
+                                         <small class="upload-file-name">Attached: @uploadedFileName</small>
+                                     }
+                                 </div>
+ 
+-                                <RadzenStack Orientation="Orientation.Horizontal" Gap="1rem" JustifyContent="JustifyContent.Center" Class="form-actions">
+-                                    <RadzenButton Text="@(isEditMode ? "Update" : "Save")" Icon="@(isEditMode ? "edit" : "save")" ButtonType="ButtonType.Submit" ButtonStyle="ButtonStyle.Info" />
+-                                    <RadzenButton Text="Reset" Icon="highlight_off" Click="@ResetForm" ButtonStyle="ButtonStyle.Danger" />
+-                                </RadzenStack>
+-                            </RadzenTemplateForm>
++                                <Stack Orientation="Orientation.Horizontal" Gap="1rem" JustifyContent="JustifyContent.Center" Class="form-actions">
++                                    <Button Text="@(isEditMode ? "Update" : "Save")" Icon="@(isEditMode ? "edit" : "save")" ButtonType="ButtonType.Submit" ButtonStyle="ButtonStyle.Info" />
++                                    <Button Text="Reset" Icon="highlight_off" Click="@ResetForm" ButtonStyle="ButtonStyle.Danger" />
++                                </Stack>
++                            </TemplateForm>
+                         </div>
+                     </div>
+-                </RadzenColumn>
++                </Column>
+ 
+-                <RadzenColumn Size="12" SizeMD="6">
++                <Column Size="12" SizeMD="6">
+                     <div class="panel panel-queue">
+                         <div class="panel-header">
+                             <div class="panel-icon icon-queue">
+-                                <RadzenIcon Icon="alarm" />
++                                <Icon Icon="alarm" />
+                             </div>
+                             <h2 class="panel-title">Requests Queue</h2>
+                             <span class="panel-count">@requests.Count item(s)</span>
+                         </div>
+ 
+                         <div class="panel-body">
+-                            <RadzenDataGrid Data="@requests" TItem="Request" AllowFiltering="true" AllowPaging="false" AllowSorting="true" RowDoubleClick="@EditRow">
++                            <DataGrid Data="@requests" TItem="Request" AllowFiltering="true" AllowPaging="false" AllowSorting="true" RowDoubleClick="@EditRow">
+                                 <Columns>
+-                                    <RadzenDataGridColumn TItem="Request" Property="Title" Title="Title" />
+-                                    <RadzenDataGridColumn TItem="Request" Property="ProjectName" Title="Project" />
+-                                    <RadzenDataGridColumn TItem="Request" Property="MaterialType" Title="Material Type" />
+-                                    <RadzenDataGridColumn TItem="Request" Property="Date" Title="Date" FormatString="{0:yyyy-MM-dd}" />
++                                    <DataGridColumn TItem="Request" Property="Title" Title="Title" />
++                                    <DataGridColumn TItem="Request" Property="ProjectName" Title="Project" />
++                                    <DataGridColumn TItem="Request" Property="MaterialType" Title="Material Type" />
++                                    <DataGridColumn TItem="Request" Property="Date" Title="Date" FormatString="{0:yyyy-MM-dd}" />
+ 
+-                                    <RadzenDataGridColumn TItem="Request" Property="Status" Title="Status">
++                                    <DataGridColumn TItem="Request" Property="Status" Title="Status">
+                                         <Template Context="item">
+-                                            <RadzenBadge Text="@item.Status" BadgeStyle="@GetStatusStyle(item.Status)" />
++                                            <Badge Text="@item.Status" BadgeStyle="@GetStatusStyle(item.Status)" />
+                                         </Template>
+-                                    </RadzenDataGridColumn>
++                                    </DataGridColumn>
+ 
+-                                    <RadzenDataGridColumn TItem="Request" Filterable="false" Sortable="false" TextAlign="TextAlign.Center">
++                                    <DataGridColumn TItem="Request" Filterable="false" Sortable="false" TextAlign="TextAlign.Center">
+                                         <Template Context="item">
+-                                            <RadzenStack Orientation="Orientation.Horizontal" Gap="0.5rem" JustifyContent="JustifyContent.Center">
+-                                                <RadzenButton Icon="edit" ButtonStyle="ButtonStyle.Info" Size="ButtonSize.Small" Click="@(args => BeginEdit(item))" />
+-                                                <RadzenButton Icon="delete" ButtonStyle="ButtonStyle.Danger" Size="ButtonSize.Small" Click="@(args => DeleteRequest(item.Id))" />
+-                                            </RadzenStack>
++                                            <Stack Orientation="Orientation.Horizontal" Gap="0.5rem" JustifyContent="JustifyContent.Center">
++                                                <Button Icon="edit" ButtonStyle="ButtonStyle.Info" Size="ButtonSize.Small" Click="@(args => BeginEdit(item))" />
++                                                <Button Icon="delete" ButtonStyle="ButtonStyle.Danger" Size="ButtonSize.Small" Click="@(args => DeleteRequest(item.Id))" />
++                                            </Stack>
+                                         </Template>
+-                                    </RadzenDataGridColumn>
++                                    </DataGridColumn>
+                                 </Columns>
+-                            </RadzenDataGrid>
++                            </DataGrid>
+                         </div>
+                     </div>
+ 
+                     <div class="panel panel-offers mt-4">
+                         <div class="panel-header">
+                             <div class="panel-icon icon-offers">
+-                                <RadzenIcon Icon="book" />
++                                <Icon Icon="book" />
+                             </div>
+                             <h2 class="panel-title">Available Offers</h2>
+                             <span class="panel-count">@groupedOffers.Count item(s)</span>
+                         </div>
+ 
+                         <div class="panel-body">
+-                            <RadzenDataGrid Data="@groupedOffers" TItem="InfraViewModel" AllowFiltering="true" AllowPaging="false" AllowSorting="true">
++                            <DataGrid Data="@groupedOffers" TItem="InfraViewModel" AllowFiltering="true" AllowPaging="false" AllowSorting="true">
+                                 <Columns>
+-                                    <RadzenDataGridColumn TItem="InfraViewModel" Property="RequestId" Title="Request ID" Width="110px" />
+-                                    <RadzenDataGridColumn TItem="InfraViewModel" Property="RequestTitle" Title="Request" />
+-                                    <RadzenDataGridColumn TItem="InfraViewModel" Property="OffersAvai" Title="Available Offers">
++                                    <DataGridColumn TItem="InfraViewModel" Property="RequestId" Title="Request ID" Width="110px" />
++                                    <DataGridColumn TItem="InfraViewModel" Property="RequestTitle" Title="Request" />
++                                    <DataGridColumn TItem="InfraViewModel" Property="OffersAvai" Title="Available Offers">
+                                         <Template Context="item">
+-                                            <RadzenBadge
++                                            <Badge
+                                                 Text="@((item.OffersAvai ?? 0).ToString())"
+                                                 BadgeStyle="@((item.OffersAvai ?? 0) > 0 ? BadgeStyle.Success : BadgeStyle.Secondary)" />
+                                         </Template>
+-                                    </RadzenDataGridColumn>
++                                    </DataGridColumn>
+                                 </Columns>
+-                            </RadzenDataGrid>
++                            </DataGrid>
+                         </div>
+                     </div>
+-                </RadzenColumn>
+-            </RadzenRow>
++                </Column>
++            </Row>
+         </div>
+-    </RadzenCard>
++    </Card>
+     
+ 
+ </div>
+@@ -206,7 +209,7 @@
+         catch (Exception ex)
+         {
+             employees = new();
+-            NotificationService.Notify(new NotificationMessage
++            ISnackbar.Notify(new NotificationMessage
+             {
+                 Severity = NotificationSeverity.Error,
+                 Summary = "Infrastructure",
+@@ -235,7 +238,7 @@
+         catch (Exception ex)
+         {
+             projectNames = ["General", "Operations", "Infrastructure"];
+-            NotificationService.Notify(new NotificationMessage
++            ISnackbar.Notify(new NotificationMessage
+             {
+                 Severity = NotificationSeverity.Warning,
+                 Summary = "Infrastructure",
+@@ -258,7 +261,7 @@
+         catch (Exception ex)
+         {
+             requests = new();
+-            NotificationService.Notify(new NotificationMessage
++            ISnackbar.Notify(new NotificationMessage
+             {
+                 Severity = NotificationSeverity.Error,
+                 Summary = "Infrastructure",
+@@ -325,7 +328,7 @@
+         catch (Exception ex)
+         {
+             groupedOffers = new();
+-            NotificationService.Notify(new NotificationMessage
++            ISnackbar.Notify(new NotificationMessage
+             {
+                 Severity = NotificationSeverity.Error,
+                 Summary = "Infrastructure",
+@@ -345,7 +348,7 @@
+             if (employeeId <= 0)
+             {
+                 errorVisible = true;
+-                NotificationService.Notify(new NotificationMessage
++                ISnackbar.Notify(new NotificationMessage
+                 {
+                     Severity = NotificationSeverity.Error,
+                     Summary = "Infrastructure",
+@@ -377,7 +380,7 @@
+                 await RequestService.CreateRequest(request);
+             }
+ 
+-            NotificationService.Notify(new NotificationMessage
++            ISnackbar.Notify(new NotificationMessage
+             {
+                 Severity = NotificationSeverity.Success,
+                 Summary = "Success",
+@@ -391,7 +394,7 @@
+         catch (Exception ex)
+         {
+             errorVisible = true;
+-            NotificationService.Notify(new NotificationMessage
++            ISnackbar.Notify(new NotificationMessage
+             {
+                 Severity = NotificationSeverity.Error,
+                 Summary = "Infrastructure",
+@@ -450,7 +453,7 @@
+                 }
+                 await ReloadData();
+ 
+-                NotificationService.Notify(new NotificationMessage
++                ISnackbar.Notify(new NotificationMessage
+                 {
+                     Severity = NotificationSeverity.Success,
+                     Summary = "Deleted",
+@@ -460,7 +463,7 @@
+             }
+             catch (Exception ex)
+             {
+-                NotificationService.Notify(new NotificationMessage
++                ISnackbar.Notify(new NotificationMessage
+                 {
+                     Severity = NotificationSeverity.Error,
+                     Summary = "Infrastructure",

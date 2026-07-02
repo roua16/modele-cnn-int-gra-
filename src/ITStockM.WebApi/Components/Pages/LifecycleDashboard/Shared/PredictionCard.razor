@@ -1,0 +1,145 @@
+@using ITStockM.Application.Common.DTOs.LifecycleDashboard
+@using MudBlazor
+
+<MudCard Elevation="2" Class="prediction-card">
+    <MudCardHeader Class="pb-2">
+        <CardHeaderContent>
+            <!-- Asset Name and Category -->
+            <MudStack Spacing="1">
+                <MudText Typo="Typo.subtitle1" Class="font-weight-bold">
+                    @Prediction.AssetName
+                </MudText>
+                <MudChip T="string" Size="Size.Small" Color="Color.Info" Variant="Variant.Outlined">
+                    @Prediction.Category
+                </MudChip>
+            </MudStack>
+        </CardHeaderContent>
+        <CardHeaderActions>
+            <MudIconButton Icon="@Icons.Material.Filled.MoreVert" Color="Color.Default" />
+        </CardHeaderActions>
+    </MudCardHeader>
+
+    <MudCardContent>
+        <MudStack Spacing="3">
+            <!-- Key Information -->
+            <MudGrid Spacing="2">
+                <MudItem xs="6">
+                    <MudStack Spacing="0">
+                        <MudText Typo="Typo.caption" Class="mud-text-secondary">Serial</MudText>
+                        <MudText Typo="Typo.body2" Class="font-weight-bold">
+                            @(Prediction.SerialNumber ?? "N/A")
+                        </MudText>
+                    </MudStack>
+                </MudItem>
+                <MudItem xs="6">
+                    <MudStack Spacing="0">
+                        <MudText Typo="Typo.caption" Class="mud-text-secondary">Department</MudText>
+                        <MudText Typo="Typo.body2" Class="font-weight-bold">
+                            @(Prediction.Department ?? "N/A")
+                        </MudText>
+                    </MudStack>
+                </MudItem>
+            </MudGrid>
+
+            <MudDivider />
+
+            <!-- Health Score -->
+            <MudStack Spacing="1">
+                <MudStack Row="true" Spacing="2" AlignItems="AlignItems.Center" Class="justify-space-between">
+                    <MudText Typo="Typo.caption" Class="mud-text-secondary">Health Score</MudText>
+                    <MudBadge Content="@Prediction.HealthStatus" Color="@GetHealthColor()" Overlap="true">
+                        <MudText Typo="Typo.body2" Class="font-weight-bold">
+                            @Prediction.HealthScore.ToString("F1")%
+                        </MudText>
+                    </MudBadge>
+                </MudStack>
+                <MudProgressLinear Value="(double)Prediction.HealthScore" Color="@GetHealthColor()" Class="rounded" />
+            </MudStack>
+
+            <!-- Failure Probability -->
+            <MudStack Spacing="1">
+                <MudStack Row="true" Spacing="2" AlignItems="AlignItems.Center" Class="justify-space-between">
+                    <MudText Typo="Typo.caption" Class="mud-text-secondary">Failure Risk</MudText>
+                    <MudText Typo="Typo.body2" Class="font-weight-bold">
+                        @Prediction.FailureProbability.ToString("F0")%
+                    </MudText>
+                </MudStack>
+                <MudProgressLinear Value="(double)Prediction.FailureProbability" Color="Color.Error" Class="rounded" />
+            </MudStack>
+
+            <!-- Remaining Useful Life -->
+            <MudStack Row="true" Spacing="2" AlignItems="AlignItems.Center">
+                <MudIcon Icon="@Icons.Material.Filled.Timer" Size="Size.Small" Color="Color.Default" />
+                <MudStack Spacing="0">
+                    <MudText Typo="Typo.caption" Class="mud-text-secondary">Remaining Life</MudText>
+                    <MudText Typo="Typo.body2" Class="font-weight-bold">
+                        @Prediction.RemainingUsefulLifeMonths.ToString("F0") months
+                    </MudText>
+                </MudStack>
+            </MudStack>
+
+            <!-- Predicted Failure Date -->
+            @if (Prediction.PredictedFailureDate.HasValue)
+            {
+                <MudAlert Severity="Severity.Warning" Variant="Variant.Filled" Class="rounded">
+                    <MudText Typo="Typo.caption" Class="font-weight-bold">
+                        Predicted failure: @Prediction.PredictedFailureDate.Value.ToString("MMM dd, yyyy")
+                    </MudText>
+                </MudAlert>
+            }
+
+            <!-- Recommendation -->
+            @if (!string.IsNullOrEmpty(Prediction.Recommendation))
+            {
+                <MudAlert Severity="Severity.Info" Variant="Variant.Outlined" Class="rounded">
+                    <MudText Typo="Typo.caption">
+                        @Prediction.Recommendation
+                    </MudText>
+                </MudAlert>
+            }
+        </MudStack>
+    </MudCardContent>
+
+    <MudCardActions>
+        <MudButton Variant="Variant.Text" Color="Color.Primary" OnClick="@OnViewDetails">
+            View Details
+        </MudButton>
+        <MudButton Variant="Variant.Text" Color="Color.Info" OnClick="@OnRunPrediction">
+            Re-run Prediction
+        </MudButton>
+    </MudCardActions>
+</MudCard>
+
+<style scoped>
+    .prediction-card {
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        border: 1px solid rgba(0, 0, 0, 0.08);
+    }
+
+    .prediction-card:hover {
+        box-shadow: 0 12px 24px rgba(0, 0, 0, 0.12) !important;
+        transform: translateY(-2px);
+    }
+</style>
+
+@code {
+    [Parameter]
+    public required AssetPredictionDetailDto Prediction { get; set; }
+
+    [Parameter]
+    public EventCallback OnViewDetails { get; set; }
+
+    [Parameter]
+    public EventCallback OnRunPrediction { get; set; }
+
+    private Color GetHealthColor()
+    {
+        return Prediction.HealthStatus switch
+        {
+            "Good" => Color.Success,
+            "Warning" => Color.Warning,
+            "Critical" => Color.Error,
+            _ => Color.Info
+        };
+    }
+}

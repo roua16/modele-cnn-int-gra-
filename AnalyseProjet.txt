@@ -1,0 +1,2173 @@
+==================== SOLUTION ====================
+ITStockM.sln
+
+==================== PROJETS ====================
+C:\Users\Myasu\OneDrive\Desktop\Asteelflash\IT-Inventory-Management---AsteelFlash-main\src\ITStockM.Application\ITStockM.Application.csproj
+C:\Users\Myasu\OneDrive\Desktop\Asteelflash\IT-Inventory-Management---AsteelFlash-main\src\ITStockM.Domain\ITStockM.Domain.csproj
+C:\Users\Myasu\OneDrive\Desktop\Asteelflash\IT-Inventory-Management---AsteelFlash-main\src\ITStockM.Infrastructure\ITStockM.Infrastructure.csproj
+C:\Users\Myasu\OneDrive\Desktop\Asteelflash\IT-Inventory-Management---AsteelFlash-main\src\ITStockM.Tests\ITStockM.Tests.csproj
+C:\Users\Myasu\OneDrive\Desktop\Asteelflash\IT-Inventory-Management---AsteelFlash-main\src\ITStockM.WebApi\ITStockM.WebApi.csproj
+
+==================== STRUCTURE COMPLETE ====================
+Folder PATH listing
+Volume serial number is 00000011 3E2F:FB72
+C:.
+¦   .dockerignore
+¦   .env
+¦   .env.example
+¦   .gitattributes
+¦   .gitignore
+¦   ACCESSIBILITY.md
+¦   AD_LDAP_ROOT_CAUSE_AND_FIXES.md
+¦   AnalyseProjet.txt
+¦   API_TESTING.md
+¦   ARCHITECTURE_CHECKLIST.md
+¦   AUTH_AD_ACCESS_TEST_REPORT.md
+¦   COMPLETION_REPORT.md
+¦   DATABASE_AND_AD_ACCOUNT_TABLES.md
+¦   Directory.Packages.props
+¦   docker-compose.yml
+¦   Dockerfile
+¦   fifindstr
+¦   global.json
+¦   ITStockM.sln
+¦   LDAP_ACCESS_ROLES_AND_CREDENTIALS.md
+¦   PDR_BUGFIX_SUMMARY.md
+¦   PORTS_AND_NAVIGATION.md
+¦   QUICK_START.md
+¦   README.md
+¦   SETUP_DB_FROM_SSMS.md
+¦   structure.txt
+¦   SWAGGER_API_DOCUMENTATION.md
+¦   TODO.md
+¦   
++---.github
+¦   +---workflows
+¦           dotnet.yml
+¦           
++---cloudbeaver
+¦       initial-data-sources.conf
+¦       
++---ldap
+¦       memberof-overlay.ldif
+¦       seed.ldif
+¦       
++---scripts
+¦       auto_init_and_run.ps1
+¦       auto_init_and_run.sh
+¦       create_and_apply_migration.sh
+¦       fix_AspNetUsers.sql
+¦       README.md
+¦       SETUP.md
+¦       start_mssql_docker.ps1
+¦       start_mssql_docker.sh
+¦       
++---src
+    +---ITStockM.Application
+    ¦   ¦   ITStockM.Application.csproj
+    ¦   ¦   
+    ¦   +---bin
+    ¦   ¦   +---Debug
+    ¦   ¦       +---net10.0
+    ¦   ¦               ITStockM.Application.deps.json
+    ¦   ¦               ITStockM.Application.dll
+    ¦   ¦               ITStockM.Application.pdb
+    ¦   ¦               ITStockM.Domain.dll
+    ¦   ¦               ITStockM.Domain.pdb
+    ¦   ¦               
+    ¦   +---Common
+    ¦   ¦   ¦   QueryExtensions.cs
+    ¦   ¦   ¦   
+    ¦   ¦   +---Behaviors
+    ¦   ¦   ¦       ValidationBehavior.cs
+    ¦   ¦   ¦       
+    ¦   ¦   +---Constants
+    ¦   ¦   ¦       RouteConstants.cs
+    ¦   ¦   ¦       UserRoles.cs
+    ¦   ¦   ¦       
+    ¦   ¦   +---Interfaces
+    ¦   ¦   ¦       IActiveDirectoryService.cs
+    ¦   ¦   ¦       IApplicationDbContext.cs
+    ¦   ¦   ¦       IAssetLifecycleService.cs
+    ¦   ¦   ¦       IAssignmentMaterielService.cs
+    ¦   ¦   ¦       IAssignmentService.cs
+    ¦   ¦   ¦       IAuthService.cs
+    ¦   ¦   ¦       ICurrentUserService.cs
+    ¦   ¦   ¦       IDateTimeService.cs
+    ¦   ¦   ¦       IDeliveryOrderMaterielService.cs
+    ¦   ¦   ¦       IDeliveryOrderService.cs
+    ¦   ¦   ¦       IEmailService.cs
+    ¦   ¦   ¦       IEmailTemplateService.cs
+    ¦   ¦   ¦       IEmployeeService.cs
+    ¦   ¦   ¦       ILanSweeperService.cs
+    ¦   ¦   ¦       IMaintenanceService.cs
+    ¦   ¦   ¦       IMaterielRecommender.cs
+    ¦   ¦   ¦       IMaterielService.cs
+    ¦   ¦   ¦       INotificationService.cs
+    ¦   ¦   ¦       IOfferService.cs
+    ¦   ¦   ¦       IOperationNotificationService.cs
+    ¦   ¦   ¦       IProjectService.cs
+    ¦   ¦   ¦       IRequestService.cs
+    ¦   ¦   ¦       ISupplierService.cs
+    ¦   ¦   ¦       ITicketPriorityPredictor.cs
+    ¦   ¦   ¦       IUserService.cs
+    ¦   ¦   ¦       IWarrantyAlertService.cs
+    ¦   ¦   ¦       IWeeklyReportService.cs
+    ¦   ¦   ¦       
+    ¦   ¦   +---Mapping
+    ¦   ¦   ¦       MappingProfile.cs
+    ¦   ¦   ¦       
+    ¦   ¦   +---Models
+    ¦   ¦   ¦       ActiveDirectoryAuthResult.cs
+    ¦   ¦   ¦       LanSweeperDevice.cs
+    ¦   ¦   ¦       QueryOptions.cs
+    ¦   ¦   ¦       
+    ¦   ¦   +---ViewModels
+    ¦   ¦           AppUser.cs
+    ¦   ¦           InfraViewModel.cs
+    ¦   ¦           LoginModel.cs
+    ¦   ¦           LoginViewModel.cs
+    ¦   ¦           MaterialsListViewModel.cs
+    ¦   ¦           MaterielDetailsViewModel.cs
+    ¦   ¦           MaterielUsageViewModel.cs
+    ¦   ¦           MaterielViewModel.cs
+    ¦   ¦           RegisterModel.cs
+    ¦   ¦           
+    ¦   +---DependencyInjection
+    ¦   ¦       ApplicationLayerServiceCollectionExtensions.cs
+    ¦   ¦       
+    ¦   +---Features
+    ¦   ¦   +---AssetLifecycle
+    ¦   ¦   ¦   +---Commands
+    ¦   ¦   ¦   ¦       TransitionAssetStageCommand.cs
+    ¦   ¦   ¦   ¦       TransitionAssetStageCommandValidator.cs
+    ¦   ¦   ¦   ¦       
+    ¦   ¦   ¦   +---DTOs
+    ¦   ¦   ¦   ¦       AssetLifecycleRecordDto.cs
+    ¦   ¦   ¦   ¦       TransitionRequestDto.cs
+    ¦   ¦   ¦   ¦       
+    ¦   ¦   ¦   +---Handlers
+    ¦   ¦   ¦   ¦       AssetLifecycleHandlers.cs
+    ¦   ¦   ¦   ¦       
+    ¦   ¦   ¦   +---Queries
+    ¦   ¦   ¦           GetAssetsByStageQuery.cs
+    ¦   ¦   ¦           GetAssetsByStageQueryValidator.cs
+    ¦   ¦   ¦           GetAssetsNearingEndOfLifeQuery.cs
+    ¦   ¦   ¦           GetAssetsNearingEndOfLifeQueryValidator.cs
+    ¦   ¦   ¦           GetLifecycleHistoryQuery.cs
+    ¦   ¦   ¦           GetLifecycleHistoryQueryValidator.cs
+    ¦   ¦   ¦           
+    ¦   ¦   +---Common
+    ¦   ¦   ¦   +---DTOs
+    ¦   ¦   ¦           AssignmentDto.cs
+    ¦   ¦   ¦           DeliveryOrderDto.cs
+    ¦   ¦   ¦           MaterielDto.cs
+    ¦   ¦   ¦           RequestDto.cs
+    ¦   ¦   ¦           
+    ¦   ¦   +---Dashboard
+    ¦   ¦   ¦   +---DTOs
+    ¦   ¦   ¦           DashboardMaterialItemDto.cs
+    ¦   ¦   ¦           DashboardStatsDto.cs
+    ¦   ¦   ¦           MonthlyAssignmentDto.cs
+    ¦   ¦   ¦           
+    ¦   ¦   +---Events
+    ¦   ¦   ¦   ¦   DomainEventNotifications.cs
+    ¦   ¦   ¦   ¦   
+    ¦   ¦   ¦   +---Handlers
+    ¦   ¦   ¦           DomainEventHandlers.cs
+    ¦   ¦   ¦           
+    ¦   ¦   +---Maintenance
+    ¦   ¦       +---Commands
+    ¦   ¦       ¦       CloseMaintenanceTicketCommand.cs
+    ¦   ¦       ¦       CreateMaintenanceTicketCommand.cs
+    ¦   ¦       ¦       UpdateMaintenanceTicketCommand.cs
+    ¦   ¦       ¦       
+    ¦   ¦       +---DTOs
+    ¦   ¦       ¦       CloseTicketDto.cs
+    ¦   ¦       ¦       MaintenanceTicketDtos.cs
+    ¦   ¦       ¦       
+    ¦   ¦       +---Handlers
+    ¦   ¦       ¦       MaintenanceHandlers.cs
+    ¦   ¦       ¦       
+    ¦   ¦       +---Queries
+    ¦   ¦               GetAllMaintenanceTicketsQuery.cs
+    ¦   ¦               GetMaintenanceTicketByIdQuery.cs
+    ¦   ¦               GetOpenTicketCountQuery.cs
+    ¦   ¦               GetTicketsByMaterielQuery.cs
+    ¦   ¦               
+    ¦   +---obj
+    ¦       ¦   ITStockM.Application.csproj.nuget.dgspec.json
+    ¦       ¦   ITStockM.Application.csproj.nuget.g.props
+    ¦       ¦   ITStockM.Application.csproj.nuget.g.targets
+    ¦       ¦   project.assets.json
+    ¦       ¦   project.nuget.cache
+    ¦       ¦   
+    ¦       +---Debug
+    ¦           +---net10.0
+    ¦               ¦   .NETCoreApp,Version=v10.0.AssemblyAttributes.cs
+    ¦               ¦   ITStockM.2661C768.Up2Date
+    ¦               ¦   ITStockM.Application.AssemblyInfo.cs
+    ¦               ¦   ITStockM.Application.AssemblyInfoInputs.cache
+    ¦               ¦   ITStockM.Application.assets.cache
+    ¦               ¦   ITStockM.Application.csproj.AssemblyReference.cache
+    ¦               ¦   ITStockM.Application.csproj.CoreCompileInputs.cache
+    ¦               ¦   ITStockM.Application.csproj.FileListAbsolute.txt
+    ¦               ¦   ITStockM.Application.dll
+    ¦               ¦   ITStockM.Application.GeneratedMSBuildEditorConfig.editorconfig
+    ¦               ¦   ITStockM.Application.GlobalUsings.g.cs
+    ¦               ¦   ITStockM.Application.pdb
+    ¦               ¦   ITStockM.Application.sourcelink.json
+    ¦               ¦   
+    ¦               +---ref
+    ¦               ¦       ITStockM.Application.dll
+    ¦               ¦       
+    ¦               +---refint
+    ¦                       ITStockM.Application.dll
+    ¦                       
+    +---ITStockM.Domain
+    ¦   ¦   ITStockM.Domain.csproj
+    ¦   ¦   
+    ¦   +---Base
+    ¦   ¦       BaseEntity.cs
+    ¦   ¦       
+    ¦   +---bin
+    ¦   ¦   +---Debug
+    ¦   ¦       +---net10.0
+    ¦   ¦               ITStockM.Domain.deps.json
+    ¦   ¦               ITStockM.Domain.dll
+    ¦   ¦               ITStockM.Domain.pdb
+    ¦   ¦               
+    ¦   +---Entities
+    ¦   ¦       AssetLifecycleRecord.cs
+    ¦   ¦       AssetPrediction.cs
+    ¦   ¦       Assignment.cs
+    ¦   ¦       AssignmentMateriel.cs
+    ¦   ¦       DeliveryOrder.cs
+    ¦   ¦       DeliveryOrderMateriel.cs
+    ¦   ¦       Employee.cs
+    ¦   ¦       MaintenanceTicket.cs
+    ¦   ¦       Materiel.cs
+    ¦   ¦       Offer.cs
+    ¦   ¦       Project.cs
+    ¦   ¦       Request.cs
+    ¦   ¦       Supplier.cs
+    ¦   ¦       
+    ¦   +---Enums
+    ¦   ¦       HealthStatus.cs
+    ¦   ¦       LifecycleStage.cs
+    ¦   ¦       MaintenanceTicketStatus.cs
+    ¦   ¦       TicketPriority.cs
+    ¦   ¦       
+    ¦   +---Events
+    ¦   ¦       AssetAssignedEvent.cs
+    ¦   ¦       AssetDisposedEvent.cs
+    ¦   ¦       AssetLifecycleChangedEvent.cs
+    ¦   ¦       MaintenanceTicketCreatedEvent.cs
+    ¦   ¦       WarrantyExpiringEvent.cs
+    ¦   ¦       
+    ¦   +---Exceptions
+    ¦   ¦       DomainExceptions.cs
+    ¦   ¦       
+    ¦   +---obj
+    ¦   ¦   ¦   ITStockM.Domain.csproj.nuget.dgspec.json
+    ¦   ¦   ¦   ITStockM.Domain.csproj.nuget.g.props
+    ¦   ¦   ¦   ITStockM.Domain.csproj.nuget.g.targets
+    ¦   ¦   ¦   project.assets.json
+    ¦   ¦   ¦   project.nuget.cache
+    ¦   ¦   ¦   
+    ¦   ¦   +---Debug
+    ¦   ¦       +---net10.0
+    ¦   ¦           ¦   .NETCoreApp,Version=v10.0.AssemblyAttributes.cs
+    ¦   ¦           ¦   ITStockM.Domain.AssemblyInfo.cs
+    ¦   ¦           ¦   ITStockM.Domain.AssemblyInfoInputs.cache
+    ¦   ¦           ¦   ITStockM.Domain.assets.cache
+    ¦   ¦           ¦   ITStockM.Domain.csproj.CoreCompileInputs.cache
+    ¦   ¦           ¦   ITStockM.Domain.csproj.FileListAbsolute.txt
+    ¦   ¦           ¦   ITStockM.Domain.dll
+    ¦   ¦           ¦   ITStockM.Domain.GeneratedMSBuildEditorConfig.editorconfig
+    ¦   ¦           ¦   ITStockM.Domain.GlobalUsings.g.cs
+    ¦   ¦           ¦   ITStockM.Domain.pdb
+    ¦   ¦           ¦   ITStockM.Domain.sourcelink.json
+    ¦   ¦           ¦   
+    ¦   ¦           +---ref
+    ¦   ¦           ¦       ITStockM.Domain.dll
+    ¦   ¦           ¦       
+    ¦   ¦           +---refint
+    ¦   ¦                   ITStockM.Domain.dll
+    ¦   ¦                   
+    ¦   +---ValueObjects
+    ¦           Money.cs
+    ¦           Quantity.cs
+    ¦           SerialNumber.cs
+    ¦           Warranty.cs
+    ¦           
+    +---ITStockM.Infrastructure
+    ¦   ¦   ITStockM.Infrastructure.csproj
+    ¦   ¦   
+    ¦   +---bin
+    ¦   ¦   +---Debug
+    ¦   ¦       +---net10.0
+    ¦   ¦           ¦   ITStockM.Application.dll
+    ¦   ¦           ¦   ITStockM.Application.pdb
+    ¦   ¦           ¦   ITStockM.Domain.dll
+    ¦   ¦           ¦   ITStockM.Domain.pdb
+    ¦   ¦           ¦   ITStockM.Infrastructure.deps.json
+    ¦   ¦           ¦   ITStockM.Infrastructure.dll
+    ¦   ¦           ¦   ITStockM.Infrastructure.pdb
+    ¦   ¦           ¦   
+    ¦   ¦           +---LatoFont
+    ¦   ¦                   Lato-Black.ttf
+    ¦   ¦                   Lato-BlackItalic.ttf
+    ¦   ¦                   Lato-Bold.ttf
+    ¦   ¦                   Lato-BoldItalic.ttf
+    ¦   ¦                   Lato-ExtraBold.ttf
+    ¦   ¦                   Lato-ExtraBoldItalic.ttf
+    ¦   ¦                   Lato-ExtraLight.ttf
+    ¦   ¦                   Lato-ExtraLightItalic.ttf
+    ¦   ¦                   Lato-Italic.ttf
+    ¦   ¦                   Lato-Light.ttf
+    ¦   ¦                   Lato-LightItalic.ttf
+    ¦   ¦                   Lato-Medium.ttf
+    ¦   ¦                   Lato-MediumItalic.ttf
+    ¦   ¦                   Lato-Regular.ttf
+    ¦   ¦                   Lato-SemiBold.ttf
+    ¦   ¦                   Lato-SemiBoldItalic.ttf
+    ¦   ¦                   Lato-Thin.ttf
+    ¦   ¦                   Lato-ThinItalic.ttf
+    ¦   ¦                   OFL.txt
+    ¦   ¦                   
+    ¦   +---DependencyInjection
+    ¦   ¦       InfrastructureApplicationBuilderExtensions.cs
+    ¦   ¦       InfrastructureLayerServiceCollectionExtensions.cs
+    ¦   ¦       
+    ¦   +---Identity
+    ¦   ¦       AppUser.cs
+    ¦   ¦       
+    ¦   +---Migrations
+    ¦   ¦       20260608210334_InitialCreate.cs
+    ¦   ¦       20260608210334_InitialCreate.Designer.cs
+    ¦   ¦       20260628162601_AddTicketPriority.cs
+    ¦   ¦       20260628162601_AddTicketPriority.Designer.cs
+    ¦   ¦       ITStockManagmentContextModelSnapshot.cs
+    ¦   ¦       
+    ¦   +---obj
+    ¦   ¦   ¦   ITStockM.Infrastructure.csproj.nuget.dgspec.json
+    ¦   ¦   ¦   ITStockM.Infrastructure.csproj.nuget.g.props
+    ¦   ¦   ¦   ITStockM.Infrastructure.csproj.nuget.g.targets
+    ¦   ¦   ¦   project.assets.json
+    ¦   ¦   ¦   project.nuget.cache
+    ¦   ¦   ¦   
+    ¦   ¦   +---Debug
+    ¦   ¦       +---net10.0
+    ¦   ¦           ¦   .NETCoreApp,Version=v10.0.AssemblyAttributes.cs
+    ¦   ¦           ¦   ITStockM.00EFC1E7.Up2Date
+    ¦   ¦           ¦   ITStockM.Infrastructure.AssemblyInfo.cs
+    ¦   ¦           ¦   ITStockM.Infrastructure.AssemblyInfoInputs.cache
+    ¦   ¦           ¦   ITStockM.Infrastructure.assets.cache
+    ¦   ¦           ¦   ITStockM.Infrastructure.csproj.AssemblyReference.cache
+    ¦   ¦           ¦   ITStockM.Infrastructure.csproj.CoreCompileInputs.cache
+    ¦   ¦           ¦   ITStockM.Infrastructure.csproj.FileListAbsolute.txt
+    ¦   ¦           ¦   ITStockM.Infrastructure.dll
+    ¦   ¦           ¦   ITStockM.Infrastructure.GeneratedMSBuildEditorConfig.editorconfig
+    ¦   ¦           ¦   ITStockM.Infrastructure.GlobalUsings.g.cs
+    ¦   ¦           ¦   ITStockM.Infrastructure.pdb
+    ¦   ¦           ¦   ITStockM.Infrastructure.sourcelink.json
+    ¦   ¦           ¦   
+    ¦   ¦           +---ref
+    ¦   ¦           ¦       ITStockM.Infrastructure.dll
+    ¦   ¦           ¦       
+    ¦   ¦           +---refint
+    ¦   ¦                   ITStockM.Infrastructure.dll
+    ¦   ¦                   
+    ¦   +---Persistence
+    ¦   ¦       BlankTriggerAddingConvention.cs
+    ¦   ¦       DatabaseInitializer.cs
+    ¦   ¦       ITStockManagmentContext.cs
+    ¦   ¦       ITStockManagmentContextFactory.cs
+    ¦   ¦       LanSweeperDatabaseInitializer.cs
+    ¦   ¦       
+    ¦   +---Repositories
+    ¦   ¦       AssignmentRepository.cs
+    ¦   ¦       DeliveryOrderRepository.cs
+    ¦   ¦       EfRepository.cs
+    ¦   ¦       IAssignmentRepository.cs
+    ¦   ¦       IDeliveryOrderRepository.cs
+    ¦   ¦       IMaterielRepository.cs
+    ¦   ¦       IRepository.cs
+    ¦   ¦       IRequestRepository.cs
+    ¦   ¦       MaterielRepository.cs
+    ¦   ¦       RequestRepository.cs
+    ¦   ¦       
+    ¦   +---Services
+    ¦       ¦   AssetLifecycleService.cs
+    ¦       ¦   AssignmentMaterielService.cs
+    ¦       ¦   AssignmentService.cs
+    ¦       ¦   AuthService.cs
+    ¦       ¦   BaseCrudService.cs
+    ¦       ¦   CurrentUserService.cs
+    ¦       ¦   DateTimeService.cs
+    ¦       ¦   DeliveryOrderMaterielService.cs
+    ¦       ¦   DeliveryOrderService.cs
+    ¦       ¦   EmailBackgroundService.cs
+    ¦       ¦   EmailOptions.cs
+    ¦       ¦   EmailService.cs
+    ¦       ¦   EmailTemplateService.cs
+    ¦       ¦   EmployeeService.cs
+    ¦       ¦   EventPublisher.cs
+    ¦       ¦   LanSweeperService.cs
+    ¦       ¦   MaintenanceService.cs
+    ¦       ¦   MaterielRecommender.cs
+    ¦       ¦   MaterielService.cs
+    ¦       ¦   NotificationService.cs
+    ¦       ¦   OfferService.cs
+    ¦       ¦   OperationNotificationService.cs
+    ¦       ¦   ProjectService.cs
+    ¦       ¦   RequestService.cs
+    ¦       ¦   SmtpHealthChecker.cs
+    ¦       ¦   SmtpHealthHostedService.cs
+    ¦       ¦   SupplierService.cs
+    ¦       ¦   TicketPriorityPredictor.cs
+    ¦       ¦   UserService.cs
+    ¦       ¦   WarrantyAlertService.cs
+    ¦       ¦   WeeklyReportBackgroundService.cs
+    ¦       ¦   WeeklyReportService.cs
+    ¦       ¦   
+    ¦       +---ActiveDirectory
+    ¦               ActiveDirectoryOptions.cs
+    ¦               ActiveDirectoryService.cs
+    ¦               
+    +---ITStockM.Tests
+    ¦   ¦   ITStockM.Tests.csproj
+    ¦   ¦   
+    ¦   +---Application
+    ¦   ¦   +---Features
+    ¦   ¦       +---Events
+    ¦   ¦               EventHandlerTests.cs
+    ¦   ¦               EventPublisherTests.cs
+    ¦   ¦               
+    ¦   +---bin
+    ¦   ¦   +---Debug
+    ¦   ¦       +---net10.0
+    ¦   ¦           ¦   appsettings.Development.json
+    ¦   ¦           ¦   appsettings.json
+    ¦   ¦           ¦   AutoMapper.dll
+    ¦   ¦           ¦   AutoMapper.Extensions.Microsoft.DependencyInjection.dll
+    ¦   ¦           ¦   Azure.Core.dll
+    ¦   ¦           ¦   Azure.Identity.dll
+    ¦   ¦           ¦   BouncyCastle.Cryptography.dll
+    ¦   ¦           ¦   Castle.Core.dll
+    ¦   ¦           ¦   ClosedXML.dll
+    ¦   ¦           ¦   CoverletSourceRootsMapping_ITStockM.Tests
+    ¦   ¦           ¦   Dapper.dll
+    ¦   ¦           ¦   DocumentFormat.OpenXml.dll
+    ¦   ¦           ¦   ExcelNumberFormat.dll
+    ¦   ¦           ¦   FluentAssertions.dll
+    ¦   ¦           ¦   FluentValidation.DependencyInjectionExtensions.dll
+    ¦   ¦           ¦   FluentValidation.dll
+    ¦   ¦           ¦   Irony.dll
+    ¦   ¦           ¦   ITStockM.Application.dll
+    ¦   ¦           ¦   ITStockM.Application.pdb
+    ¦   ¦           ¦   ITStockM.Domain.dll
+    ¦   ¦           ¦   ITStockM.Domain.pdb
+    ¦   ¦           ¦   ITStockM.Infrastructure.dll
+    ¦   ¦           ¦   ITStockM.Infrastructure.pdb
+    ¦   ¦           ¦   ITStockM.Tests.deps.json
+    ¦   ¦           ¦   ITStockM.Tests.dll
+    ¦   ¦           ¦   ITStockM.Tests.pdb
+    ¦   ¦           ¦   ITStockM.Tests.runtimeconfig.json
+    ¦   ¦           ¦   ITStockM.WebApi.deps.json
+    ¦   ¦           ¦   ITStockM.WebApi.dll
+    ¦   ¦           ¦   ITStockM.WebApi.exe
+    ¦   ¦           ¦   ITStockM.WebApi.pdb
+    ¦   ¦           ¦   ITStockM.WebApi.runtimeconfig.json
+    ¦   ¦           ¦   ITStockM.WebApi.staticwebassets.endpoints.json
+    ¦   ¦           ¦   ITStockM.WebApi.staticwebassets.runtime.json
+    ¦   ¦           ¦   ITStockM.WebApi.xml
+    ¦   ¦           ¦   MailKit.dll
+    ¦   ¦           ¦   MediatR.Contracts.dll
+    ¦   ¦           ¦   MediatR.dll
+    ¦   ¦           ¦   MediatR.Extensions.Microsoft.DependencyInjection.dll
+    ¦   ¦           ¦   Microsoft.AspNetCore.Identity.EntityFrameworkCore.dll
+    ¦   ¦           ¦   Microsoft.Bcl.AsyncInterfaces.dll
+    ¦   ¦           ¦   Microsoft.CodeAnalysis.CSharp.dll
+    ¦   ¦           ¦   Microsoft.CodeAnalysis.dll
+    ¦   ¦           ¦   Microsoft.Data.SqlClient.dll
+    ¦   ¦           ¦   Microsoft.Data.Sqlite.dll
+    ¦   ¦           ¦   Microsoft.EntityFrameworkCore.Abstractions.dll
+    ¦   ¦           ¦   Microsoft.EntityFrameworkCore.dll
+    ¦   ¦           ¦   Microsoft.EntityFrameworkCore.InMemory.dll
+    ¦   ¦           ¦   Microsoft.EntityFrameworkCore.Relational.dll
+    ¦   ¦           ¦   Microsoft.EntityFrameworkCore.Sqlite.dll
+    ¦   ¦           ¦   Microsoft.EntityFrameworkCore.SqlServer.dll
+    ¦   ¦           ¦   Microsoft.Extensions.DependencyModel.dll
+    ¦   ¦           ¦   Microsoft.Extensions.Diagnostics.HealthChecks.EntityFrameworkCore.dll
+    ¦   ¦           ¦   Microsoft.Identity.Client.dll
+    ¦   ¦           ¦   Microsoft.Identity.Client.Extensions.Msal.dll
+    ¦   ¦           ¦   Microsoft.IdentityModel.Abstractions.dll
+    ¦   ¦           ¦   Microsoft.IdentityModel.JsonWebTokens.dll
+    ¦   ¦           ¦   Microsoft.IdentityModel.Logging.dll
+    ¦   ¦           ¦   Microsoft.IdentityModel.Protocols.dll
+    ¦   ¦           ¦   Microsoft.IdentityModel.Protocols.OpenIdConnect.dll
+    ¦   ¦           ¦   Microsoft.IdentityModel.Tokens.dll
+    ¦   ¦           ¦   Microsoft.ML.Core.dll
+    ¦   ¦           ¦   Microsoft.ML.CpuMath.dll
+    ¦   ¦           ¦   Microsoft.ML.Data.dll
+    ¦   ¦           ¦   Microsoft.ML.DataView.dll
+    ¦   ¦           ¦   Microsoft.ML.dll
+    ¦   ¦           ¦   Microsoft.ML.FastTree.dll
+    ¦   ¦           ¦   Microsoft.ML.KMeansClustering.dll
+    ¦   ¦           ¦   Microsoft.ML.PCA.dll
+    ¦   ¦           ¦   Microsoft.ML.StandardTrainers.dll
+    ¦   ¦           ¦   Microsoft.ML.Transforms.dll
+    ¦   ¦           ¦   Microsoft.OpenApi.dll
+    ¦   ¦           ¦   Microsoft.Playwright.dll
+    ¦   ¦           ¦   Microsoft.SqlServer.Server.dll
+    ¦   ¦           ¦   Microsoft.TestPlatform.CommunicationUtilities.dll
+    ¦   ¦           ¦   Microsoft.TestPlatform.CoreUtilities.dll
+    ¦   ¦           ¦   Microsoft.TestPlatform.CrossPlatEngine.dll
+    ¦   ¦           ¦   Microsoft.TestPlatform.PlatformAbstractions.dll
+    ¦   ¦           ¦   Microsoft.TestPlatform.Utilities.dll
+    ¦   ¦           ¦   Microsoft.VisualStudio.CodeCoverage.Shim.dll
+    ¦   ¦           ¦   Microsoft.VisualStudio.TestPlatform.Common.dll
+    ¦   ¦           ¦   Microsoft.VisualStudio.TestPlatform.ObjectModel.dll
+    ¦   ¦           ¦   Microsoft.Win32.SystemEvents.dll
+    ¦   ¦           ¦   MimeKit.dll
+    ¦   ¦           ¦   Moq.dll
+    ¦   ¦           ¦   Newtonsoft.Json.dll
+    ¦   ¦           ¦   NuGet.Frameworks.dll
+    ¦   ¦           ¦   playwright.ps1
+    ¦   ¦           ¦   Radzen.Blazor.dll
+    ¦   ¦           ¦   Serilog.AspNetCore.dll
+    ¦   ¦           ¦   Serilog.dll
+    ¦   ¦           ¦   Serilog.Extensions.Hosting.dll
+    ¦   ¦           ¦   Serilog.Extensions.Logging.dll
+    ¦   ¦           ¦   Serilog.Formatting.Compact.dll
+    ¦   ¦           ¦   Serilog.Settings.Configuration.dll
+    ¦   ¦           ¦   Serilog.Sinks.Console.dll
+    ¦   ¦           ¦   Serilog.Sinks.Debug.dll
+    ¦   ¦           ¦   Serilog.Sinks.File.dll
+    ¦   ¦           ¦   SixLabors.Fonts.dll
+    ¦   ¦           ¦   SQLitePCLRaw.batteries_v2.dll
+    ¦   ¦           ¦   SQLitePCLRaw.core.dll
+    ¦   ¦           ¦   SQLitePCLRaw.provider.e_sqlite3.dll
+    ¦   ¦           ¦   Swashbuckle.AspNetCore.Swagger.dll
+    ¦   ¦           ¦   Swashbuckle.AspNetCore.SwaggerGen.dll
+    ¦   ¦           ¦   Swashbuckle.AspNetCore.SwaggerUI.dll
+    ¦   ¦           ¦   System.ClientModel.dll
+    ¦   ¦           ¦   System.CodeDom.dll
+    ¦   ¦           ¦   System.Configuration.ConfigurationManager.dll
+    ¦   ¦           ¦   System.DirectoryServices.Protocols.dll
+    ¦   ¦           ¦   System.Drawing.Common.dll
+    ¦   ¦           ¦   System.IdentityModel.Tokens.Jwt.dll
+    ¦   ¦           ¦   System.IO.Packaging.dll
+    ¦   ¦           ¦   System.Linq.Dynamic.Core.dll
+    ¦   ¦           ¦   System.Memory.Data.dll
+    ¦   ¦           ¦   System.Numerics.Tensors.dll
+    ¦   ¦           ¦   System.Runtime.Caching.dll
+    ¦   ¦           ¦   System.Security.Cryptography.ProtectedData.dll
+    ¦   ¦           ¦   System.Security.Permissions.dll
+    ¦   ¦           ¦   System.Windows.Extensions.dll
+    ¦   ¦           ¦   testhost.dll
+    ¦   ¦           ¦   testhost.exe
+    ¦   ¦           ¦   XLParser.dll
+    ¦   ¦           ¦   xunit.abstractions.dll
+    ¦   ¦           ¦   xunit.assert.dll
+    ¦   ¦           ¦   xunit.core.dll
+    ¦   ¦           ¦   xunit.execution.dotnet.dll
+    ¦   ¦           ¦   xunit.runner.reporters.netcoreapp10.dll
+    ¦   ¦           ¦   xunit.runner.utility.netcoreapp10.dll
+    ¦   ¦           ¦   xunit.runner.visualstudio.dotnetcore.testadapter.dll
+    ¦   ¦           ¦   
+    ¦   ¦           +---.playwright
+    ¦   ¦           ¦   +---node
+    ¦   ¦           ¦   ¦   ¦   LICENSE
+    ¦   ¦           ¦   ¦   ¦   
+    ¦   ¦           ¦   ¦   +---win32_x64
+    ¦   ¦           ¦   ¦           node.exe
+    ¦   ¦           ¦   ¦           
+    ¦   ¦           ¦   +---package
+    ¦   ¦           ¦       ¦   api.json
+    ¦   ¦           ¦       ¦   browsers.json
+    ¦   ¦           ¦       ¦   cli.js
+    ¦   ¦           ¦       ¦   index.d.ts
+    ¦   ¦           ¦       ¦   index.js
+    ¦   ¦           ¦       ¦   index.mjs
+    ¦   ¦           ¦       ¦   package.json
+    ¦   ¦           ¦       ¦   protocol.yml
+    ¦   ¦           ¦       ¦   README.md
+    ¦   ¦           ¦       ¦   ThirdPartyNotices.txt
+    ¦   ¦           ¦       ¦   
+    ¦   ¦           ¦       +---bin
+    ¦   ¦           ¦       ¦       install_media_pack.ps1
+    ¦   ¦           ¦       ¦       PrintDeps.exe
+    ¦   ¦           ¦       ¦       README.md
+    ¦   ¦           ¦       ¦       reinstall_chrome_beta_linux.sh
+    ¦   ¦           ¦       ¦       reinstall_chrome_beta_mac.sh
+    ¦   ¦           ¦       ¦       reinstall_chrome_beta_win.ps1
+    ¦   ¦           ¦       ¦       reinstall_chrome_stable_linux.sh
+    ¦   ¦           ¦       ¦       reinstall_chrome_stable_mac.sh
+    ¦   ¦           ¦       ¦       reinstall_chrome_stable_win.ps1
+    ¦   ¦           ¦       ¦       reinstall_msedge_beta_linux.sh
+    ¦   ¦           ¦       ¦       reinstall_msedge_beta_mac.sh
+    ¦   ¦           ¦       ¦       reinstall_msedge_beta_win.ps1
+    ¦   ¦           ¦       ¦       reinstall_msedge_dev_linux.sh
+    ¦   ¦           ¦       ¦       reinstall_msedge_dev_mac.sh
+    ¦   ¦           ¦       ¦       reinstall_msedge_dev_win.ps1
+    ¦   ¦           ¦       ¦       reinstall_msedge_stable_linux.sh
+    ¦   ¦           ¦       ¦       reinstall_msedge_stable_mac.sh
+    ¦   ¦           ¦       ¦       reinstall_msedge_stable_win.ps1
+    ¦   ¦           ¦       ¦       
+    ¦   ¦           ¦       +---lib
+    ¦   ¦           ¦       ¦   ¦   androidServerImpl.js
+    ¦   ¦           ¦       ¦   ¦   browserServerImpl.js
+    ¦   ¦           ¦       ¦   ¦   inprocess.js
+    ¦   ¦           ¦       ¦   ¦   inProcessFactory.js
+    ¦   ¦           ¦       ¦   ¦   outofprocess.js
+    ¦   ¦           ¦       ¦   ¦   utilsBundle.js
+    ¦   ¦           ¦       ¦   ¦   zipBundle.js
+    ¦   ¦           ¦       ¦   ¦   zipBundleImpl.js
+    ¦   ¦           ¦       ¦   ¦   
+    ¦   ¦           ¦       ¦   +---cli
+    ¦   ¦           ¦       ¦   ¦       cli.js
+    ¦   ¦           ¦       ¦   ¦       driver.js
+    ¦   ¦           ¦       ¦   ¦       program.js
+    ¦   ¦           ¦       ¦   ¦       
+    ¦   ¦           ¦       ¦   +---client
+    ¦   ¦           ¦       ¦   ¦       accessibility.js
+    ¦   ¦           ¦       ¦   ¦       android.js
+    ¦   ¦           ¦       ¦   ¦       api.js
+    ¦   ¦           ¦       ¦   ¦       artifact.js
+    ¦   ¦           ¦       ¦   ¦       browser.js
+    ¦   ¦           ¦       ¦   ¦       browserContext.js
+    ¦   ¦           ¦       ¦   ¦       browserType.js
+    ¦   ¦           ¦       ¦   ¦       cdpSession.js
+    ¦   ¦           ¦       ¦   ¦       channelOwner.js
+    ¦   ¦           ¦       ¦   ¦       clientHelper.js
+    ¦   ¦           ¦       ¦   ¦       clientInstrumentation.js
+    ¦   ¦           ¦       ¦   ¦       connection.js
+    ¦   ¦           ¦       ¦   ¦       consoleMessage.js
+    ¦   ¦           ¦       ¦   ¦       coverage.js
+    ¦   ¦           ¦       ¦   ¦       dialog.js
+    ¦   ¦           ¦       ¦   ¦       download.js
+    ¦   ¦           ¦       ¦   ¦       electron.js
+    ¦   ¦           ¦       ¦   ¦       elementHandle.js
+    ¦   ¦           ¦       ¦   ¦       errors.js
+    ¦   ¦           ¦       ¦   ¦       events.js
+    ¦   ¦           ¦       ¦   ¦       fetch.js
+    ¦   ¦           ¦       ¦   ¦       fileChooser.js
+    ¦   ¦           ¦       ¦   ¦       frame.js
+    ¦   ¦           ¦       ¦   ¦       harRouter.js
+    ¦   ¦           ¦       ¦   ¦       input.js
+    ¦   ¦           ¦       ¦   ¦       jsHandle.js
+    ¦   ¦           ¦       ¦   ¦       jsonPipe.js
+    ¦   ¦           ¦       ¦   ¦       localUtils.js
+    ¦   ¦           ¦       ¦   ¦       locator.js
+    ¦   ¦           ¦       ¦   ¦       network.js
+    ¦   ¦           ¦       ¦   ¦       page.js
+    ¦   ¦           ¦       ¦   ¦       playwright.js
+    ¦   ¦           ¦       ¦   ¦       selectors.js
+    ¦   ¦           ¦       ¦   ¦       stream.js
+    ¦   ¦           ¦       ¦   ¦       tracing.js
+    ¦   ¦           ¦       ¦   ¦       types.js
+    ¦   ¦           ¦       ¦   ¦       video.js
+    ¦   ¦           ¦       ¦   ¦       waiter.js
+    ¦   ¦           ¦       ¦   ¦       webError.js
+    ¦   ¦           ¦       ¦   ¦       worker.js
+    ¦   ¦           ¦       ¦   ¦       writableStream.js
+    ¦   ¦           ¦       ¦   ¦       
+    ¦   ¦           ¦       ¦   +---common
+    ¦   ¦           ¦       ¦   ¦       debugLogger.js
+    ¦   ¦           ¦       ¦   ¦       socksProxy.js
+    ¦   ¦           ¦       ¦   ¦       timeoutSettings.js
+    ¦   ¦           ¦       ¦   ¦       types.js
+    ¦   ¦           ¦       ¦   ¦       
+    ¦   ¦           ¦       ¦   +---generated
+    ¦   ¦           ¦       ¦   ¦       consoleApiSource.js
+    ¦   ¦           ¦       ¦   ¦       injectedScriptSource.js
+    ¦   ¦           ¦       ¦   ¦       recorderSource.js
+    ¦   ¦           ¦       ¦   ¦       utilityScriptSource.js
+    ¦   ¦           ¦       ¦   ¦       
+    ¦   ¦           ¦       ¦   +---image_tools
+    ¦   ¦           ¦       ¦   ¦       colorUtils.js
+    ¦   ¦           ¦       ¦   ¦       compare.js
+    ¦   ¦           ¦       ¦   ¦       imageChannel.js
+    ¦   ¦           ¦       ¦   ¦       stats.js
+    ¦   ¦           ¦       ¦   ¦       
+    ¦   ¦           ¦       ¦   +---protocol
+    ¦   ¦           ¦       ¦   ¦       debug.js
+    ¦   ¦           ¦       ¦   ¦       serializers.js
+    ¦   ¦           ¦       ¦   ¦       transport.js
+    ¦   ¦           ¦       ¦   ¦       validator.js
+    ¦   ¦           ¦       ¦   ¦       validatorPrimitives.js
+    ¦   ¦           ¦       ¦   ¦       
+    ¦   ¦           ¦       ¦   +---remote
+    ¦   ¦           ¦       ¦   ¦       playwrightConnection.js
+    ¦   ¦           ¦       ¦   ¦       playwrightServer.js
+    ¦   ¦           ¦       ¦   ¦       
+    ¦   ¦           ¦       ¦   +---server
+    ¦   ¦           ¦       ¦   ¦   ¦   accessibility.js
+    ¦   ¦           ¦       ¦   ¦   ¦   artifact.js
+    ¦   ¦           ¦       ¦   ¦   ¦   browser.js
+    ¦   ¦           ¦       ¦   ¦   ¦   browserContext.js
+    ¦   ¦           ¦       ¦   ¦   ¦   browserType.js
+    ¦   ¦           ¦       ¦   ¦   ¦   console.js
+    ¦   ¦           ¦       ¦   ¦   ¦   cookieStore.js
+    ¦   ¦           ¦       ¦   ¦   ¦   debugController.js
+    ¦   ¦           ¦       ¦   ¦   ¦   debugger.js
+    ¦   ¦           ¦       ¦   ¦   ¦   deviceDescriptors.js
+    ¦   ¦           ¦       ¦   ¦   ¦   deviceDescriptorsSource.json
+    ¦   ¦           ¦       ¦   ¦   ¦   dialog.js
+    ¦   ¦           ¦       ¦   ¦   ¦   dom.js
+    ¦   ¦           ¦       ¦   ¦   ¦   download.js
+    ¦   ¦           ¦       ¦   ¦   ¦   errors.js
+    ¦   ¦           ¦       ¦   ¦   ¦   fetch.js
+    ¦   ¦           ¦       ¦   ¦   ¦   fileChooser.js
+    ¦   ¦           ¦       ¦   ¦   ¦   fileUploadUtils.js
+    ¦   ¦           ¦       ¦   ¦   ¦   formData.js
+    ¦   ¦           ¦       ¦   ¦   ¦   frames.js
+    ¦   ¦           ¦       ¦   ¦   ¦   frameSelectors.js
+    ¦   ¦           ¦       ¦   ¦   ¦   helper.js
+    ¦   ¦           ¦       ¦   ¦   ¦   index.js
+    ¦   ¦           ¦       ¦   ¦   ¦   input.js
+    ¦   ¦           ¦       ¦   ¦   ¦   instrumentation.js
+    ¦   ¦           ¦       ¦   ¦   ¦   javascript.js
+    ¦   ¦           ¦       ¦   ¦   ¦   launchApp.js
+    ¦   ¦           ¦       ¦   ¦   ¦   macEditingCommands.js
+    ¦   ¦           ¦       ¦   ¦   ¦   network.js
+    ¦   ¦           ¦       ¦   ¦   ¦   page.js
+    ¦   ¦           ¦       ¦   ¦   ¦   pipeTransport.js
+    ¦   ¦           ¦       ¦   ¦   ¦   playwright.js
+    ¦   ¦           ¦       ¦   ¦   ¦   progress.js
+    ¦   ¦           ¦       ¦   ¦   ¦   protocolError.js
+    ¦   ¦           ¦       ¦   ¦   ¦   recorder.js
+    ¦   ¦           ¦       ¦   ¦   ¦   screenshotter.js
+    ¦   ¦           ¦       ¦   ¦   ¦   selectors.js
+    ¦   ¦           ¦       ¦   ¦   ¦   socksInterceptor.js
+    ¦   ¦           ¦       ¦   ¦   ¦   transport.js
+    ¦   ¦           ¦       ¦   ¦   ¦   types.js
+    ¦   ¦           ¦       ¦   ¦   ¦   usKeyboardLayout.js
+    ¦   ¦           ¦       ¦   ¦   ¦   
+    ¦   ¦           ¦       ¦   ¦   +---android
+    ¦   ¦           ¦       ¦   ¦   ¦       android.js
+    ¦   ¦           ¦       ¦   ¦   ¦       backendAdb.js
+    ¦   ¦           ¦       ¦   ¦   ¦       
+    ¦   ¦           ¦       ¦   ¦   +---chromium
+    ¦   ¦           ¦       ¦   ¦   ¦       appIcon.png
+    ¦   ¦           ¦       ¦   ¦   ¦       chromium.js
+    ¦   ¦           ¦       ¦   ¦   ¦       chromiumSwitches.js
+    ¦   ¦           ¦       ¦   ¦   ¦       crAccessibility.js
+    ¦   ¦           ¦       ¦   ¦   ¦       crBrowser.js
+    ¦   ¦           ¦       ¦   ¦   ¦       crConnection.js
+    ¦   ¦           ¦       ¦   ¦   ¦       crCoverage.js
+    ¦   ¦           ¦       ¦   ¦   ¦       crDevTools.js
+    ¦   ¦           ¦       ¦   ¦   ¦       crDragDrop.js
+    ¦   ¦           ¦       ¦   ¦   ¦       crExecutionContext.js
+    ¦   ¦           ¦       ¦   ¦   ¦       crInput.js
+    ¦   ¦           ¦       ¦   ¦   ¦       crNetworkManager.js
+    ¦   ¦           ¦       ¦   ¦   ¦       crPage.js
+    ¦   ¦           ¦       ¦   ¦   ¦       crPdf.js
+    ¦   ¦           ¦       ¦   ¦   ¦       crProtocolHelper.js
+    ¦   ¦           ¦       ¦   ¦   ¦       crServiceWorker.js
+    ¦   ¦           ¦       ¦   ¦   ¦       defaultFontFamilies.js
+    ¦   ¦           ¦       ¦   ¦   ¦       videoRecorder.js
+    ¦   ¦           ¦       ¦   ¦   ¦       
+    ¦   ¦           ¦       ¦   ¦   +---dispatchers
+    ¦   ¦           ¦       ¦   ¦   ¦       androidDispatcher.js
+    ¦   ¦           ¦       ¦   ¦   ¦       artifactDispatcher.js
+    ¦   ¦           ¦       ¦   ¦   ¦       browserContextDispatcher.js
+    ¦   ¦           ¦       ¦   ¦   ¦       browserDispatcher.js
+    ¦   ¦           ¦       ¦   ¦   ¦       browserTypeDispatcher.js
+    ¦   ¦           ¦       ¦   ¦   ¦       cdpSessionDispatcher.js
+    ¦   ¦           ¦       ¦   ¦   ¦       debugControllerDispatcher.js
+    ¦   ¦           ¦       ¦   ¦   ¦       dialogDispatcher.js
+    ¦   ¦           ¦       ¦   ¦   ¦       dispatcher.js
+    ¦   ¦           ¦       ¦   ¦   ¦       electronDispatcher.js
+    ¦   ¦           ¦       ¦   ¦   ¦       elementHandlerDispatcher.js
+    ¦   ¦           ¦       ¦   ¦   ¦       frameDispatcher.js
+    ¦   ¦           ¦       ¦   ¦   ¦       jsHandleDispatcher.js
+    ¦   ¦           ¦       ¦   ¦   ¦       jsonPipeDispatcher.js
+    ¦   ¦           ¦       ¦   ¦   ¦       localUtilsDispatcher.js
+    ¦   ¦           ¦       ¦   ¦   ¦       networkDispatchers.js
+    ¦   ¦           ¦       ¦   ¦   ¦       pageDispatcher.js
+    ¦   ¦           ¦       ¦   ¦   ¦       playwrightDispatcher.js
+    ¦   ¦           ¦       ¦   ¦   ¦       selectorsDispatcher.js
+    ¦   ¦           ¦       ¦   ¦   ¦       streamDispatcher.js
+    ¦   ¦           ¦       ¦   ¦   ¦       tracingDispatcher.js
+    ¦   ¦           ¦       ¦   ¦   ¦       writableStreamDispatcher.js
+    ¦   ¦           ¦       ¦   ¦   ¦       
+    ¦   ¦           ¦       ¦   ¦   +---electron
+    ¦   ¦           ¦       ¦   ¦   ¦       electron.js
+    ¦   ¦           ¦       ¦   ¦   ¦       loader.js
+    ¦   ¦           ¦       ¦   ¦   ¦       
+    ¦   ¦           ¦       ¦   ¦   +---firefox
+    ¦   ¦           ¦       ¦   ¦   ¦       ffAccessibility.js
+    ¦   ¦           ¦       ¦   ¦   ¦       ffBrowser.js
+    ¦   ¦           ¦       ¦   ¦   ¦       ffConnection.js
+    ¦   ¦           ¦       ¦   ¦   ¦       ffExecutionContext.js
+    ¦   ¦           ¦       ¦   ¦   ¦       ffInput.js
+    ¦   ¦           ¦       ¦   ¦   ¦       ffNetworkManager.js
+    ¦   ¦           ¦       ¦   ¦   ¦       ffPage.js
+    ¦   ¦           ¦       ¦   ¦   ¦       firefox.js
+    ¦   ¦           ¦       ¦   ¦   ¦       
+    ¦   ¦           ¦       ¦   ¦   +---har
+    ¦   ¦           ¦       ¦   ¦   ¦       harRecorder.js
+    ¦   ¦           ¦       ¦   ¦   ¦       harTracer.js
+    ¦   ¦           ¦       ¦   ¦   ¦       
+    ¦   ¦           ¦       ¦   ¦   +---isomorphic
+    ¦   ¦           ¦       ¦   ¦   ¦       utilityScriptSerializers.js
+    ¦   ¦           ¦       ¦   ¦   ¦       
+    ¦   ¦           ¦       ¦   ¦   +---recorder
+    ¦   ¦           ¦       ¦   ¦   ¦       codeGenerator.js
+    ¦   ¦           ¦       ¦   ¦   ¦       csharp.js
+    ¦   ¦           ¦       ¦   ¦   ¦       java.js
+    ¦   ¦           ¦       ¦   ¦   ¦       javascript.js
+    ¦   ¦           ¦       ¦   ¦   ¦       jsonl.js
+    ¦   ¦           ¦       ¦   ¦   ¦       language.js
+    ¦   ¦           ¦       ¦   ¦   ¦       python.js
+    ¦   ¦           ¦       ¦   ¦   ¦       recorderActions.js
+    ¦   ¦           ¦       ¦   ¦   ¦       recorderApp.js
+    ¦   ¦           ¦       ¦   ¦   ¦       recorderUtils.js
+    ¦   ¦           ¦       ¦   ¦   ¦       utils.js
+    ¦   ¦           ¦       ¦   ¦   ¦       
+    ¦   ¦           ¦       ¦   ¦   +---registry
+    ¦   ¦           ¦       ¦   ¦   ¦       browserFetcher.js
+    ¦   ¦           ¦       ¦   ¦   ¦       dependencies.js
+    ¦   ¦           ¦       ¦   ¦   ¦       index.js
+    ¦   ¦           ¦       ¦   ¦   ¦       nativeDeps.js
+    ¦   ¦           ¦       ¦   ¦   ¦       oopDownloadBrowserMain.js
+    ¦   ¦           ¦       ¦   ¦   ¦       
+    ¦   ¦           ¦       ¦   ¦   +---trace
+    ¦   ¦           ¦       ¦   ¦   ¦   +---recorder
+    ¦   ¦           ¦       ¦   ¦   ¦   ¦       snapshotter.js
+    ¦   ¦           ¦       ¦   ¦   ¦   ¦       snapshotterInjected.js
+    ¦   ¦           ¦       ¦   ¦   ¦   ¦       tracing.js
+    ¦   ¦           ¦       ¦   ¦   ¦   ¦       
+    ¦   ¦           ¦       ¦   ¦   ¦   +---test
+    ¦   ¦           ¦       ¦   ¦   ¦   ¦       inMemorySnapshotter.js
+    ¦   ¦           ¦       ¦   ¦   ¦   ¦       
+    ¦   ¦           ¦       ¦   ¦   ¦   +---viewer
+    ¦   ¦           ¦       ¦   ¦   ¦           traceViewer.js
+    ¦   ¦           ¦       ¦   ¦   ¦           
+    ¦   ¦           ¦       ¦   ¦   +---webkit
+    ¦   ¦           ¦       ¦   ¦           webkit.js
+    ¦   ¦           ¦       ¦   ¦           wkAccessibility.js
+    ¦   ¦           ¦       ¦   ¦           wkBrowser.js
+    ¦   ¦           ¦       ¦   ¦           wkConnection.js
+    ¦   ¦           ¦       ¦   ¦           wkExecutionContext.js
+    ¦   ¦           ¦       ¦   ¦           wkInput.js
+    ¦   ¦           ¦       ¦   ¦           wkInterceptableRequest.js
+    ¦   ¦           ¦       ¦   ¦           wkPage.js
+    ¦   ¦           ¦       ¦   ¦           wkProvisionalPage.js
+    ¦   ¦           ¦       ¦   ¦           wkWorkers.js
+    ¦   ¦           ¦       ¦   ¦           
+    ¦   ¦           ¦       ¦   +---third_party
+    ¦   ¦           ¦       ¦   ¦       diff_match_patch.js
+    ¦   ¦           ¦       ¦   ¦       pixelmatch.js
+    ¦   ¦           ¦       ¦   ¦       
+    ¦   ¦           ¦       ¦   +---utils
+    ¦   ¦           ¦       ¦   ¦   ¦   ascii.js
+    ¦   ¦           ¦       ¦   ¦   ¦   comparators.js
+    ¦   ¦           ¦       ¦   ¦   ¦   crypto.js
+    ¦   ¦           ¦       ¦   ¦   ¦   debug.js
+    ¦   ¦           ¦       ¦   ¦   ¦   env.js
+    ¦   ¦           ¦       ¦   ¦   ¦   eventsHelper.js
+    ¦   ¦           ¦       ¦   ¦   ¦   fileUtils.js
+    ¦   ¦           ¦       ¦   ¦   ¦   glob.js
+    ¦   ¦           ¦       ¦   ¦   ¦   happy-eyeballs.js
+    ¦   ¦           ¦       ¦   ¦   ¦   headers.js
+    ¦   ¦           ¦       ¦   ¦   ¦   hostPlatform.js
+    ¦   ¦           ¦       ¦   ¦   ¦   httpServer.js
+    ¦   ¦           ¦       ¦   ¦   ¦   index.js
+    ¦   ¦           ¦       ¦   ¦   ¦   linuxUtils.js
+    ¦   ¦           ¦       ¦   ¦   ¦   manualPromise.js
+    ¦   ¦           ¦       ¦   ¦   ¦   mimeType.js
+    ¦   ¦           ¦       ¦   ¦   ¦   multimap.js
+    ¦   ¦           ¦       ¦   ¦   ¦   network.js
+    ¦   ¦           ¦       ¦   ¦   ¦   processLauncher.js
+    ¦   ¦           ¦       ¦   ¦   ¦   profiler.js
+    ¦   ¦           ¦       ¦   ¦   ¦   rtti.js
+    ¦   ¦           ¦       ¦   ¦   ¦   spawnAsync.js
+    ¦   ¦           ¦       ¦   ¦   ¦   stackTrace.js
+    ¦   ¦           ¦       ¦   ¦   ¦   task.js
+    ¦   ¦           ¦       ¦   ¦   ¦   time.js
+    ¦   ¦           ¦       ¦   ¦   ¦   timeoutRunner.js
+    ¦   ¦           ¦       ¦   ¦   ¦   traceUtils.js
+    ¦   ¦           ¦       ¦   ¦   ¦   userAgent.js
+    ¦   ¦           ¦       ¦   ¦   ¦   zipFile.js
+    ¦   ¦           ¦       ¦   ¦   ¦   zones.js
+    ¦   ¦           ¦       ¦   ¦   ¦   
+    ¦   ¦           ¦       ¦   ¦   +---isomorphic
+    ¦   ¦           ¦       ¦   ¦           cssParser.js
+    ¦   ¦           ¦       ¦   ¦           cssTokenizer.js
+    ¦   ¦           ¦       ¦   ¦           locatorGenerators.js
+    ¦   ¦           ¦       ¦   ¦           locatorParser.js
+    ¦   ¦           ¦       ¦   ¦           locatorUtils.js
+    ¦   ¦           ¦       ¦   ¦           selectorParser.js
+    ¦   ¦           ¦       ¦   ¦           stringUtils.js
+    ¦   ¦           ¦       ¦   ¦           traceUtils.js
+    ¦   ¦           ¦       ¦   ¦           
+    ¦   ¦           ¦       ¦   +---utilsBundleImpl
+    ¦   ¦           ¦       ¦   ¦       index.js
+    ¦   ¦           ¦       ¦   ¦       xdg-open
+    ¦   ¦           ¦       ¦   ¦       
+    ¦   ¦           ¦       ¦   +---vite
+    ¦   ¦           ¦       ¦       +---htmlReport
+    ¦   ¦           ¦       ¦       ¦       index.html
+    ¦   ¦           ¦       ¦       ¦       
+    ¦   ¦           ¦       ¦       +---recorder
+    ¦   ¦           ¦       ¦       ¦   ¦   index.html
+    ¦   ¦           ¦       ¦       ¦   ¦   playwright-logo.svg
+    ¦   ¦           ¦       ¦       ¦   ¦   
+    ¦   ¦           ¦       ¦       ¦   +---assets
+    ¦   ¦           ¦       ¦       ¦           codeMirrorModule-5d0f417c.css
+    ¦   ¦           ¦       ¦       ¦           codeMirrorModule-85487eb6.js
+    ¦   ¦           ¦       ¦       ¦           codicon-79f233d0.ttf
+    ¦   ¦           ¦       ¦       ¦           index-64ce22d5.css
+    ¦   ¦           ¦       ¦       ¦           index-b14c63fe.js
+    ¦   ¦           ¦       ¦       ¦           
+    ¦   ¦           ¦       ¦       +---traceViewer
+    ¦   ¦           ¦       ¦           ¦   codeMirrorModule.5d0f417c.css
+    ¦   ¦           ¦       ¦           ¦   codicon.79f233d0.ttf
+    ¦   ¦           ¦       ¦           ¦   index.1a1fe659.css
+    ¦   ¦           ¦       ¦           ¦   index.decad628.js
+    ¦   ¦           ¦       ¦           ¦   index.html
+    ¦   ¦           ¦       ¦           ¦   playwright-logo.svg
+    ¦   ¦           ¦       ¦           ¦   snapshot.html
+    ¦   ¦           ¦       ¦           ¦   sw.bundle.js
+    ¦   ¦           ¦       ¦           ¦   uiMode.0d0d667b.js
+    ¦   ¦           ¦       ¦           ¦   uiMode.8b41a49d.css
+    ¦   ¦           ¦       ¦           ¦   uiMode.html
+    ¦   ¦           ¦       ¦           ¦   wsPort.9c9a6767.css
+    ¦   ¦           ¦       ¦           ¦   xtermModule.6428296b.css
+    ¦   ¦           ¦       ¦           ¦   
+    ¦   ¦           ¦       ¦           +---assets
+    ¦   ¦           ¦       ¦                   codeMirrorModule-c1454a2e.js
+    ¦   ¦           ¦       ¦                   wsPort-ee2830d7.js
+    ¦   ¦           ¦       ¦                   xtermModule-443332e6.js
+    ¦   ¦           ¦       ¦                   
+    ¦   ¦           ¦       +---types
+    ¦   ¦           ¦               protocol.d.ts
+    ¦   ¦           ¦               structs.d.ts
+    ¦   ¦           ¦               types.d.ts
+    ¦   ¦           ¦               
+    ¦   ¦           +---cs
+    ¦   ¦           ¦       Microsoft.CodeAnalysis.CSharp.resources.dll
+    ¦   ¦           ¦       Microsoft.CodeAnalysis.resources.dll
+    ¦   ¦           ¦       Microsoft.TestPlatform.CommunicationUtilities.resources.dll
+    ¦   ¦           ¦       Microsoft.TestPlatform.CoreUtilities.resources.dll
+    ¦   ¦           ¦       Microsoft.TestPlatform.CrossPlatEngine.resources.dll
+    ¦   ¦           ¦       Microsoft.VisualStudio.TestPlatform.Common.resources.dll
+    ¦   ¦           ¦       Microsoft.VisualStudio.TestPlatform.ObjectModel.resources.dll
+    ¦   ¦           ¦       
+    ¦   ¦           +---de
+    ¦   ¦           ¦       Microsoft.CodeAnalysis.CSharp.resources.dll
+    ¦   ¦           ¦       Microsoft.CodeAnalysis.resources.dll
+    ¦   ¦           ¦       Microsoft.TestPlatform.CommunicationUtilities.resources.dll
+    ¦   ¦           ¦       Microsoft.TestPlatform.CoreUtilities.resources.dll
+    ¦   ¦           ¦       Microsoft.TestPlatform.CrossPlatEngine.resources.dll
+    ¦   ¦           ¦       Microsoft.VisualStudio.TestPlatform.Common.resources.dll
+    ¦   ¦           ¦       Microsoft.VisualStudio.TestPlatform.ObjectModel.resources.dll
+    ¦   ¦           ¦       
+    ¦   ¦           +---es
+    ¦   ¦           ¦       Microsoft.CodeAnalysis.CSharp.resources.dll
+    ¦   ¦           ¦       Microsoft.CodeAnalysis.resources.dll
+    ¦   ¦           ¦       Microsoft.TestPlatform.CommunicationUtilities.resources.dll
+    ¦   ¦           ¦       Microsoft.TestPlatform.CoreUtilities.resources.dll
+    ¦   ¦           ¦       Microsoft.TestPlatform.CrossPlatEngine.resources.dll
+    ¦   ¦           ¦       Microsoft.VisualStudio.TestPlatform.Common.resources.dll
+    ¦   ¦           ¦       Microsoft.VisualStudio.TestPlatform.ObjectModel.resources.dll
+    ¦   ¦           ¦       
+    ¦   ¦           +---fr
+    ¦   ¦           ¦       Microsoft.CodeAnalysis.CSharp.resources.dll
+    ¦   ¦           ¦       Microsoft.CodeAnalysis.resources.dll
+    ¦   ¦           ¦       Microsoft.TestPlatform.CommunicationUtilities.resources.dll
+    ¦   ¦           ¦       Microsoft.TestPlatform.CoreUtilities.resources.dll
+    ¦   ¦           ¦       Microsoft.TestPlatform.CrossPlatEngine.resources.dll
+    ¦   ¦           ¦       Microsoft.VisualStudio.TestPlatform.Common.resources.dll
+    ¦   ¦           ¦       Microsoft.VisualStudio.TestPlatform.ObjectModel.resources.dll
+    ¦   ¦           ¦       
+    ¦   ¦           +---it
+    ¦   ¦           ¦       Microsoft.CodeAnalysis.CSharp.resources.dll
+    ¦   ¦           ¦       Microsoft.CodeAnalysis.resources.dll
+    ¦   ¦           ¦       Microsoft.TestPlatform.CommunicationUtilities.resources.dll
+    ¦   ¦           ¦       Microsoft.TestPlatform.CoreUtilities.resources.dll
+    ¦   ¦           ¦       Microsoft.TestPlatform.CrossPlatEngine.resources.dll
+    ¦   ¦           ¦       Microsoft.VisualStudio.TestPlatform.Common.resources.dll
+    ¦   ¦           ¦       Microsoft.VisualStudio.TestPlatform.ObjectModel.resources.dll
+    ¦   ¦           ¦       
+    ¦   ¦           +---ja
+    ¦   ¦           ¦       Microsoft.CodeAnalysis.CSharp.resources.dll
+    ¦   ¦           ¦       Microsoft.CodeAnalysis.resources.dll
+    ¦   ¦           ¦       Microsoft.TestPlatform.CommunicationUtilities.resources.dll
+    ¦   ¦           ¦       Microsoft.TestPlatform.CoreUtilities.resources.dll
+    ¦   ¦           ¦       Microsoft.TestPlatform.CrossPlatEngine.resources.dll
+    ¦   ¦           ¦       Microsoft.VisualStudio.TestPlatform.Common.resources.dll
+    ¦   ¦           ¦       Microsoft.VisualStudio.TestPlatform.ObjectModel.resources.dll
+    ¦   ¦           ¦       
+    ¦   ¦           +---ko
+    ¦   ¦           ¦       Microsoft.CodeAnalysis.CSharp.resources.dll
+    ¦   ¦           ¦       Microsoft.CodeAnalysis.resources.dll
+    ¦   ¦           ¦       Microsoft.TestPlatform.CommunicationUtilities.resources.dll
+    ¦   ¦           ¦       Microsoft.TestPlatform.CoreUtilities.resources.dll
+    ¦   ¦           ¦       Microsoft.TestPlatform.CrossPlatEngine.resources.dll
+    ¦   ¦           ¦       Microsoft.VisualStudio.TestPlatform.Common.resources.dll
+    ¦   ¦           ¦       Microsoft.VisualStudio.TestPlatform.ObjectModel.resources.dll
+    ¦   ¦           ¦       
+    ¦   ¦           +---pl
+    ¦   ¦           ¦       Microsoft.CodeAnalysis.CSharp.resources.dll
+    ¦   ¦           ¦       Microsoft.CodeAnalysis.resources.dll
+    ¦   ¦           ¦       Microsoft.TestPlatform.CommunicationUtilities.resources.dll
+    ¦   ¦           ¦       Microsoft.TestPlatform.CoreUtilities.resources.dll
+    ¦   ¦           ¦       Microsoft.TestPlatform.CrossPlatEngine.resources.dll
+    ¦   ¦           ¦       Microsoft.VisualStudio.TestPlatform.Common.resources.dll
+    ¦   ¦           ¦       Microsoft.VisualStudio.TestPlatform.ObjectModel.resources.dll
+    ¦   ¦           ¦       
+    ¦   ¦           +---pt-BR
+    ¦   ¦           ¦       Microsoft.CodeAnalysis.CSharp.resources.dll
+    ¦   ¦           ¦       Microsoft.CodeAnalysis.resources.dll
+    ¦   ¦           ¦       Microsoft.TestPlatform.CommunicationUtilities.resources.dll
+    ¦   ¦           ¦       Microsoft.TestPlatform.CoreUtilities.resources.dll
+    ¦   ¦           ¦       Microsoft.TestPlatform.CrossPlatEngine.resources.dll
+    ¦   ¦           ¦       Microsoft.VisualStudio.TestPlatform.Common.resources.dll
+    ¦   ¦           ¦       Microsoft.VisualStudio.TestPlatform.ObjectModel.resources.dll
+    ¦   ¦           ¦       
+    ¦   ¦           +---ru
+    ¦   ¦           ¦       Microsoft.CodeAnalysis.CSharp.resources.dll
+    ¦   ¦           ¦       Microsoft.CodeAnalysis.resources.dll
+    ¦   ¦           ¦       Microsoft.TestPlatform.CommunicationUtilities.resources.dll
+    ¦   ¦           ¦       Microsoft.TestPlatform.CoreUtilities.resources.dll
+    ¦   ¦           ¦       Microsoft.TestPlatform.CrossPlatEngine.resources.dll
+    ¦   ¦           ¦       Microsoft.VisualStudio.TestPlatform.Common.resources.dll
+    ¦   ¦           ¦       Microsoft.VisualStudio.TestPlatform.ObjectModel.resources.dll
+    ¦   ¦           ¦       
+    ¦   ¦           +---runtimes
+    ¦   ¦           ¦   +---browser-wasm
+    ¦   ¦           ¦   ¦   +---nativeassets
+    ¦   ¦           ¦   ¦       +---net8.0
+    ¦   ¦           ¦   ¦               e_sqlite3.a
+    ¦   ¦           ¦   ¦               
+    ¦   ¦           ¦   +---linux
+    ¦   ¦           ¦   ¦   +---lib
+    ¦   ¦           ¦   ¦       +---net8.0
+    ¦   ¦           ¦   ¦               System.DirectoryServices.Protocols.dll
+    ¦   ¦           ¦   ¦               
+    ¦   ¦           ¦   +---linux-arm
+    ¦   ¦           ¦   ¦   +---native
+    ¦   ¦           ¦   ¦           libe_sqlite3.so
+    ¦   ¦           ¦   ¦           libLdaNative.so
+    ¦   ¦           ¦   ¦           
+    ¦   ¦           ¦   +---linux-arm64
+    ¦   ¦           ¦   ¦   +---native
+    ¦   ¦           ¦   ¦           libe_sqlite3.so
+    ¦   ¦           ¦   ¦           libLdaNative.so
+    ¦   ¦           ¦   ¦           
+    ¦   ¦           ¦   +---linux-armel
+    ¦   ¦           ¦   ¦   +---native
+    ¦   ¦           ¦   ¦           libe_sqlite3.so
+    ¦   ¦           ¦   ¦           
+    ¦   ¦           ¦   +---linux-mips64
+    ¦   ¦           ¦   ¦   +---native
+    ¦   ¦           ¦   ¦           libe_sqlite3.so
+    ¦   ¦           ¦   ¦           
+    ¦   ¦           ¦   +---linux-musl-arm
+    ¦   ¦           ¦   ¦   +---native
+    ¦   ¦           ¦   ¦           libe_sqlite3.so
+    ¦   ¦           ¦   ¦           
+    ¦   ¦           ¦   +---linux-musl-arm64
+    ¦   ¦           ¦   ¦   +---native
+    ¦   ¦           ¦   ¦           libe_sqlite3.so
+    ¦   ¦           ¦   ¦           
+    ¦   ¦           ¦   +---linux-musl-x64
+    ¦   ¦           ¦   ¦   +---native
+    ¦   ¦           ¦   ¦           libe_sqlite3.so
+    ¦   ¦           ¦   ¦           
+    ¦   ¦           ¦   +---linux-ppc64le
+    ¦   ¦           ¦   ¦   +---native
+    ¦   ¦           ¦   ¦           libe_sqlite3.so
+    ¦   ¦           ¦   ¦           
+    ¦   ¦           ¦   +---linux-s390x
+    ¦   ¦           ¦   ¦   +---native
+    ¦   ¦           ¦   ¦           libe_sqlite3.so
+    ¦   ¦           ¦   ¦           
+    ¦   ¦           ¦   +---linux-x64
+    ¦   ¦           ¦   ¦   +---native
+    ¦   ¦           ¦   ¦           libe_sqlite3.so
+    ¦   ¦           ¦   ¦           libFastTreeNative.so
+    ¦   ¦           ¦   ¦           libLdaNative.so
+    ¦   ¦           ¦   ¦           
+    ¦   ¦           ¦   +---linux-x86
+    ¦   ¦           ¦   ¦   +---native
+    ¦   ¦           ¦   ¦           libe_sqlite3.so
+    ¦   ¦           ¦   ¦           
+    ¦   ¦           ¦   +---maccatalyst-arm64
+    ¦   ¦           ¦   ¦   +---native
+    ¦   ¦           ¦   ¦           libe_sqlite3.dylib
+    ¦   ¦           ¦   ¦           
+    ¦   ¦           ¦   +---maccatalyst-x64
+    ¦   ¦           ¦   ¦   +---native
+    ¦   ¦           ¦   ¦           libe_sqlite3.dylib
+    ¦   ¦           ¦   ¦           
+    ¦   ¦           ¦   +---osx
+    ¦   ¦           ¦   ¦   +---lib
+    ¦   ¦           ¦   ¦       +---net8.0
+    ¦   ¦           ¦   ¦               System.DirectoryServices.Protocols.dll
+    ¦   ¦           ¦   ¦               
+    ¦   ¦           ¦   +---osx-arm64
+    ¦   ¦           ¦   ¦   +---native
+    ¦   ¦           ¦   ¦           libe_sqlite3.dylib
+    ¦   ¦           ¦   ¦           libLdaNative.dylib
+    ¦   ¦           ¦   ¦           
+    ¦   ¦           ¦   +---osx-x64
+    ¦   ¦           ¦   ¦   +---native
+    ¦   ¦           ¦   ¦           libe_sqlite3.dylib
+    ¦   ¦           ¦   ¦           libFastTreeNative.dylib
+    ¦   ¦           ¦   ¦           libLdaNative.dylib
+    ¦   ¦           ¦   ¦           
+    ¦   ¦           ¦   +---unix
+    ¦   ¦           ¦   ¦   +---lib
+    ¦   ¦           ¦   ¦       +---net6.0
+    ¦   ¦           ¦   ¦               Microsoft.Data.SqlClient.dll
+    ¦   ¦           ¦   ¦               System.Drawing.Common.dll
+    ¦   ¦           ¦   ¦               
+    ¦   ¦           ¦   +---win
+    ¦   ¦           ¦   ¦   +---lib
+    ¦   ¦           ¦   ¦       +---net6.0
+    ¦   ¦           ¦   ¦       ¦       Microsoft.Data.SqlClient.dll
+    ¦   ¦           ¦   ¦       ¦       Microsoft.Win32.SystemEvents.dll
+    ¦   ¦           ¦   ¦       ¦       System.Drawing.Common.dll
+    ¦   ¦           ¦   ¦       ¦       System.Runtime.Caching.dll
+    ¦   ¦           ¦   ¦       ¦       System.Security.Cryptography.ProtectedData.dll
+    ¦   ¦           ¦   ¦       ¦       System.Windows.Extensions.dll
+    ¦   ¦           ¦   ¦       ¦       
+    ¦   ¦           ¦   ¦       +---net8.0
+    ¦   ¦           ¦   ¦               System.DirectoryServices.Protocols.dll
+    ¦   ¦           ¦   ¦               
+    ¦   ¦           ¦   +---win-arm
+    ¦   ¦           ¦   ¦   +---native
+    ¦   ¦           ¦   ¦           e_sqlite3.dll
+    ¦   ¦           ¦   ¦           Microsoft.Data.SqlClient.SNI.dll
+    ¦   ¦           ¦   ¦           
+    ¦   ¦           ¦   +---win-arm64
+    ¦   ¦           ¦   ¦   +---native
+    ¦   ¦           ¦   ¦           e_sqlite3.dll
+    ¦   ¦           ¦   ¦           LdaNative.dll
+    ¦   ¦           ¦   ¦           Microsoft.Data.SqlClient.SNI.dll
+    ¦   ¦           ¦   ¦           
+    ¦   ¦           ¦   +---win-x64
+    ¦   ¦           ¦   ¦   +---native
+    ¦   ¦           ¦   ¦           e_sqlite3.dll
+    ¦   ¦           ¦   ¦           FastTreeNative.dll
+    ¦   ¦           ¦   ¦           LdaNative.dll
+    ¦   ¦           ¦   ¦           Microsoft.Data.SqlClient.SNI.dll
+    ¦   ¦           ¦   ¦           
+    ¦   ¦           ¦   +---win-x86
+    ¦   ¦           ¦       +---native
+    ¦   ¦           ¦               e_sqlite3.dll
+    ¦   ¦           ¦               FastTreeNative.dll
+    ¦   ¦           ¦               LdaNative.dll
+    ¦   ¦           ¦               Microsoft.Data.SqlClient.SNI.dll
+    ¦   ¦           ¦               
+    ¦   ¦           +---tr
+    ¦   ¦           ¦       Microsoft.CodeAnalysis.CSharp.resources.dll
+    ¦   ¦           ¦       Microsoft.CodeAnalysis.resources.dll
+    ¦   ¦           ¦       Microsoft.TestPlatform.CommunicationUtilities.resources.dll
+    ¦   ¦           ¦       Microsoft.TestPlatform.CoreUtilities.resources.dll
+    ¦   ¦           ¦       Microsoft.TestPlatform.CrossPlatEngine.resources.dll
+    ¦   ¦           ¦       Microsoft.VisualStudio.TestPlatform.Common.resources.dll
+    ¦   ¦           ¦       Microsoft.VisualStudio.TestPlatform.ObjectModel.resources.dll
+    ¦   ¦           ¦       
+    ¦   ¦           +---zh-Hans
+    ¦   ¦           ¦       Microsoft.CodeAnalysis.CSharp.resources.dll
+    ¦   ¦           ¦       Microsoft.CodeAnalysis.resources.dll
+    ¦   ¦           ¦       Microsoft.TestPlatform.CommunicationUtilities.resources.dll
+    ¦   ¦           ¦       Microsoft.TestPlatform.CoreUtilities.resources.dll
+    ¦   ¦           ¦       Microsoft.TestPlatform.CrossPlatEngine.resources.dll
+    ¦   ¦           ¦       Microsoft.VisualStudio.TestPlatform.Common.resources.dll
+    ¦   ¦           ¦       Microsoft.VisualStudio.TestPlatform.ObjectModel.resources.dll
+    ¦   ¦           ¦       
+    ¦   ¦           +---zh-Hant
+    ¦   ¦                   Microsoft.CodeAnalysis.CSharp.resources.dll
+    ¦   ¦                   Microsoft.CodeAnalysis.resources.dll
+    ¦   ¦                   Microsoft.TestPlatform.CommunicationUtilities.resources.dll
+    ¦   ¦                   Microsoft.TestPlatform.CoreUtilities.resources.dll
+    ¦   ¦                   Microsoft.TestPlatform.CrossPlatEngine.resources.dll
+    ¦   ¦                   Microsoft.VisualStudio.TestPlatform.Common.resources.dll
+    ¦   ¦                   Microsoft.VisualStudio.TestPlatform.ObjectModel.resources.dll
+    ¦   ¦                   
+    ¦   +---Domain
+    ¦   ¦   +---ValueObjects
+    ¦   ¦           MoneyTests.cs
+    ¦   ¦           QuantityTests.cs
+    ¦   ¦           SerialNumberTests.cs
+    ¦   ¦           WarrantyTests.cs
+    ¦   ¦           
+    ¦   +---obj
+    ¦   ¦   ¦   ITStockM.Tests.csproj.nuget.dgspec.json
+    ¦   ¦   ¦   ITStockM.Tests.csproj.nuget.g.props
+    ¦   ¦   ¦   ITStockM.Tests.csproj.nuget.g.targets
+    ¦   ¦   ¦   project.assets.json
+    ¦   ¦   ¦   project.nuget.cache
+    ¦   ¦   ¦   
+    ¦   ¦   +---Debug
+    ¦   ¦       +---net10.0
+    ¦   ¦           ¦   .NETCoreApp,Version=v10.0.AssemblyAttributes.cs
+    ¦   ¦           ¦   ITStockM.CE5CE4AE.Up2Date
+    ¦   ¦           ¦   ITStockM.Tests.AssemblyInfo.cs
+    ¦   ¦           ¦   ITStockM.Tests.AssemblyInfoInputs.cache
+    ¦   ¦           ¦   ITStockM.Tests.assets.cache
+    ¦   ¦           ¦   ITStockM.Tests.csproj.AssemblyReference.cache
+    ¦   ¦           ¦   ITStockM.Tests.csproj.CoreCompileInputs.cache
+    ¦   ¦           ¦   ITStockM.Tests.csproj.FileListAbsolute.txt
+    ¦   ¦           ¦   ITStockM.Tests.dll
+    ¦   ¦           ¦   ITStockM.Tests.GeneratedMSBuildEditorConfig.editorconfig
+    ¦   ¦           ¦   ITStockM.Tests.genruntimeconfig.cache
+    ¦   ¦           ¦   ITStockM.Tests.GlobalUsings.g.cs
+    ¦   ¦           ¦   ITStockM.Tests.pdb
+    ¦   ¦           ¦   ITStockM.Tests.sourcelink.json
+    ¦   ¦           ¦   
+    ¦   ¦           +---ref
+    ¦   ¦           ¦       ITStockM.Tests.dll
+    ¦   ¦           ¦       
+    ¦   ¦           +---refint
+    ¦   ¦                   ITStockM.Tests.dll
+    ¦   ¦                   
+    ¦   +---Repositories
+    ¦   ¦       MaterielRepositoryTests.cs
+    ¦   ¦       
+    ¦   +---Services
+    ¦   ¦       AssignmentServiceTests.cs
+    ¦   ¦       EmailServiceTests.cs
+    ¦   ¦       NotificationServiceTests.cs
+    ¦   ¦       OperationNotificationServiceTests.cs
+    ¦   ¦       
+    ¦   +---Ui
+    ¦           PlaywrightFixture.cs
+    ¦           RoleAccessTests.cs
+    ¦           UiFactAttribute.cs
+    ¦           
+    +---ITStockM.WebApi
+        ¦   appsettings.Development.json
+        ¦   appsettings.json
+        ¦   ITStockM.WebApi.csproj
+        ¦   Program.cs
+        ¦   
+        +---bin
+        ¦   +---Debug
+        ¦       +---net10.0
+        ¦           ¦   appsettings.Development.json
+        ¦           ¦   appsettings.json
+        ¦           ¦   AutoMapper.dll
+        ¦           ¦   AutoMapper.Extensions.Microsoft.DependencyInjection.dll
+        ¦           ¦   Azure.Core.dll
+        ¦           ¦   Azure.Identity.dll
+        ¦           ¦   BouncyCastle.Cryptography.dll
+        ¦           ¦   ClosedXML.dll
+        ¦           ¦   Dapper.dll
+        ¦           ¦   DocumentFormat.OpenXml.dll
+        ¦           ¦   ExcelNumberFormat.dll
+        ¦           ¦   FluentValidation.DependencyInjectionExtensions.dll
+        ¦           ¦   FluentValidation.dll
+        ¦           ¦   Humanizer.dll
+        ¦           ¦   Irony.dll
+        ¦           ¦   ITStockM.Application.dll
+        ¦           ¦   ITStockM.Application.pdb
+        ¦           ¦   ITStockM.Domain.dll
+        ¦           ¦   ITStockM.Domain.pdb
+        ¦           ¦   ITStockM.Infrastructure.dll
+        ¦           ¦   ITStockM.Infrastructure.pdb
+        ¦           ¦   ITStockM.WebApi.deps.json
+        ¦           ¦   ITStockM.WebApi.dll
+        ¦           ¦   ITStockM.WebApi.exe
+        ¦           ¦   ITStockM.WebApi.pdb
+        ¦           ¦   ITStockM.WebApi.runtimeconfig.json
+        ¦           ¦   ITStockM.WebApi.staticwebassets.endpoints.json
+        ¦           ¦   ITStockM.WebApi.staticwebassets.runtime.json
+        ¦           ¦   ITStockM.WebApi.xml
+        ¦           ¦   MailKit.dll
+        ¦           ¦   MediatR.Contracts.dll
+        ¦           ¦   MediatR.dll
+        ¦           ¦   MediatR.Extensions.Microsoft.DependencyInjection.dll
+        ¦           ¦   Microsoft.AspNetCore.Identity.EntityFrameworkCore.dll
+        ¦           ¦   Microsoft.Bcl.AsyncInterfaces.dll
+        ¦           ¦   Microsoft.CodeAnalysis.CSharp.dll
+        ¦           ¦   Microsoft.CodeAnalysis.CSharp.Workspaces.dll
+        ¦           ¦   Microsoft.CodeAnalysis.dll
+        ¦           ¦   Microsoft.CodeAnalysis.Workspaces.dll
+        ¦           ¦   Microsoft.Data.SqlClient.dll
+        ¦           ¦   Microsoft.Data.Sqlite.dll
+        ¦           ¦   Microsoft.EntityFrameworkCore.Abstractions.dll
+        ¦           ¦   Microsoft.EntityFrameworkCore.Design.dll
+        ¦           ¦   Microsoft.EntityFrameworkCore.dll
+        ¦           ¦   Microsoft.EntityFrameworkCore.Relational.dll
+        ¦           ¦   Microsoft.EntityFrameworkCore.Sqlite.dll
+        ¦           ¦   Microsoft.EntityFrameworkCore.SqlServer.dll
+        ¦           ¦   Microsoft.Extensions.DependencyModel.dll
+        ¦           ¦   Microsoft.Extensions.Diagnostics.HealthChecks.EntityFrameworkCore.dll
+        ¦           ¦   Microsoft.Identity.Client.dll
+        ¦           ¦   Microsoft.Identity.Client.Extensions.Msal.dll
+        ¦           ¦   Microsoft.IdentityModel.Abstractions.dll
+        ¦           ¦   Microsoft.IdentityModel.JsonWebTokens.dll
+        ¦           ¦   Microsoft.IdentityModel.Logging.dll
+        ¦           ¦   Microsoft.IdentityModel.Protocols.dll
+        ¦           ¦   Microsoft.IdentityModel.Protocols.OpenIdConnect.dll
+        ¦           ¦   Microsoft.IdentityModel.Tokens.dll
+        ¦           ¦   Microsoft.ML.Core.dll
+        ¦           ¦   Microsoft.ML.CpuMath.dll
+        ¦           ¦   Microsoft.ML.Data.dll
+        ¦           ¦   Microsoft.ML.DataView.dll
+        ¦           ¦   Microsoft.ML.dll
+        ¦           ¦   Microsoft.ML.FastTree.dll
+        ¦           ¦   Microsoft.ML.KMeansClustering.dll
+        ¦           ¦   Microsoft.ML.PCA.dll
+        ¦           ¦   Microsoft.ML.StandardTrainers.dll
+        ¦           ¦   Microsoft.ML.Transforms.dll
+        ¦           ¦   Microsoft.OpenApi.dll
+        ¦           ¦   Microsoft.SqlServer.Server.dll
+        ¦           ¦   Microsoft.Win32.SystemEvents.dll
+        ¦           ¦   MimeKit.dll
+        ¦           ¦   Mono.TextTemplating.dll
+        ¦           ¦   Newtonsoft.Json.dll
+        ¦           ¦   QuestPDF.dll
+        ¦           ¦   Radzen.Blazor.dll
+        ¦           ¦   Serilog.AspNetCore.dll
+        ¦           ¦   Serilog.dll
+        ¦           ¦   Serilog.Extensions.Hosting.dll
+        ¦           ¦   Serilog.Extensions.Logging.dll
+        ¦           ¦   Serilog.Formatting.Compact.dll
+        ¦           ¦   Serilog.Settings.Configuration.dll
+        ¦           ¦   Serilog.Sinks.Console.dll
+        ¦           ¦   Serilog.Sinks.Debug.dll
+        ¦           ¦   Serilog.Sinks.File.dll
+        ¦           ¦   SixLabors.Fonts.dll
+        ¦           ¦   SQLitePCLRaw.batteries_v2.dll
+        ¦           ¦   SQLitePCLRaw.core.dll
+        ¦           ¦   SQLitePCLRaw.provider.e_sqlite3.dll
+        ¦           ¦   Swashbuckle.AspNetCore.Swagger.dll
+        ¦           ¦   Swashbuckle.AspNetCore.SwaggerGen.dll
+        ¦           ¦   Swashbuckle.AspNetCore.SwaggerUI.dll
+        ¦           ¦   System.ClientModel.dll
+        ¦           ¦   System.CodeDom.dll
+        ¦           ¦   System.Composition.AttributedModel.dll
+        ¦           ¦   System.Composition.Convention.dll
+        ¦           ¦   System.Composition.Hosting.dll
+        ¦           ¦   System.Composition.Runtime.dll
+        ¦           ¦   System.Composition.TypedParts.dll
+        ¦           ¦   System.Configuration.ConfigurationManager.dll
+        ¦           ¦   System.DirectoryServices.Protocols.dll
+        ¦           ¦   System.Drawing.Common.dll
+        ¦           ¦   System.IdentityModel.Tokens.Jwt.dll
+        ¦           ¦   System.IO.Packaging.dll
+        ¦           ¦   System.Linq.Dynamic.Core.dll
+        ¦           ¦   System.Memory.Data.dll
+        ¦           ¦   System.Numerics.Tensors.dll
+        ¦           ¦   System.Runtime.Caching.dll
+        ¦           ¦   System.Security.Cryptography.ProtectedData.dll
+        ¦           ¦   System.Security.Permissions.dll
+        ¦           ¦   System.Windows.Extensions.dll
+        ¦           ¦   XLParser.dll
+        ¦           ¦   
+        ¦           +---cs
+        ¦           ¦       Microsoft.CodeAnalysis.CSharp.resources.dll
+        ¦           ¦       Microsoft.CodeAnalysis.CSharp.Workspaces.resources.dll
+        ¦           ¦       Microsoft.CodeAnalysis.resources.dll
+        ¦           ¦       Microsoft.CodeAnalysis.Workspaces.resources.dll
+        ¦           ¦       
+        ¦           +---de
+        ¦           ¦       Microsoft.CodeAnalysis.CSharp.resources.dll
+        ¦           ¦       Microsoft.CodeAnalysis.CSharp.Workspaces.resources.dll
+        ¦           ¦       Microsoft.CodeAnalysis.resources.dll
+        ¦           ¦       Microsoft.CodeAnalysis.Workspaces.resources.dll
+        ¦           ¦       
+        ¦           +---es
+        ¦           ¦       Microsoft.CodeAnalysis.CSharp.resources.dll
+        ¦           ¦       Microsoft.CodeAnalysis.CSharp.Workspaces.resources.dll
+        ¦           ¦       Microsoft.CodeAnalysis.resources.dll
+        ¦           ¦       Microsoft.CodeAnalysis.Workspaces.resources.dll
+        ¦           ¦       
+        ¦           +---fr
+        ¦           ¦       Microsoft.CodeAnalysis.CSharp.resources.dll
+        ¦           ¦       Microsoft.CodeAnalysis.CSharp.Workspaces.resources.dll
+        ¦           ¦       Microsoft.CodeAnalysis.resources.dll
+        ¦           ¦       Microsoft.CodeAnalysis.Workspaces.resources.dll
+        ¦           ¦       
+        ¦           +---it
+        ¦           ¦       Microsoft.CodeAnalysis.CSharp.resources.dll
+        ¦           ¦       Microsoft.CodeAnalysis.CSharp.Workspaces.resources.dll
+        ¦           ¦       Microsoft.CodeAnalysis.resources.dll
+        ¦           ¦       Microsoft.CodeAnalysis.Workspaces.resources.dll
+        ¦           ¦       
+        ¦           +---ja
+        ¦           ¦       Microsoft.CodeAnalysis.CSharp.resources.dll
+        ¦           ¦       Microsoft.CodeAnalysis.CSharp.Workspaces.resources.dll
+        ¦           ¦       Microsoft.CodeAnalysis.resources.dll
+        ¦           ¦       Microsoft.CodeAnalysis.Workspaces.resources.dll
+        ¦           ¦       
+        ¦           +---ko
+        ¦           ¦       Microsoft.CodeAnalysis.CSharp.resources.dll
+        ¦           ¦       Microsoft.CodeAnalysis.CSharp.Workspaces.resources.dll
+        ¦           ¦       Microsoft.CodeAnalysis.resources.dll
+        ¦           ¦       Microsoft.CodeAnalysis.Workspaces.resources.dll
+        ¦           ¦       
+        ¦           +---LatoFont
+        ¦           ¦       Lato-Black.ttf
+        ¦           ¦       Lato-BlackItalic.ttf
+        ¦           ¦       Lato-Bold.ttf
+        ¦           ¦       Lato-BoldItalic.ttf
+        ¦           ¦       Lato-ExtraBold.ttf
+        ¦           ¦       Lato-ExtraBoldItalic.ttf
+        ¦           ¦       Lato-ExtraLight.ttf
+        ¦           ¦       Lato-ExtraLightItalic.ttf
+        ¦           ¦       Lato-Italic.ttf
+        ¦           ¦       Lato-Light.ttf
+        ¦           ¦       Lato-LightItalic.ttf
+        ¦           ¦       Lato-Medium.ttf
+        ¦           ¦       Lato-MediumItalic.ttf
+        ¦           ¦       Lato-Regular.ttf
+        ¦           ¦       Lato-SemiBold.ttf
+        ¦           ¦       Lato-SemiBoldItalic.ttf
+        ¦           ¦       Lato-Thin.ttf
+        ¦           ¦       Lato-ThinItalic.ttf
+        ¦           ¦       OFL.txt
+        ¦           ¦       
+        ¦           +---pl
+        ¦           ¦       Microsoft.CodeAnalysis.CSharp.resources.dll
+        ¦           ¦       Microsoft.CodeAnalysis.CSharp.Workspaces.resources.dll
+        ¦           ¦       Microsoft.CodeAnalysis.resources.dll
+        ¦           ¦       Microsoft.CodeAnalysis.Workspaces.resources.dll
+        ¦           ¦       
+        ¦           +---pt-BR
+        ¦           ¦       Microsoft.CodeAnalysis.CSharp.resources.dll
+        ¦           ¦       Microsoft.CodeAnalysis.CSharp.Workspaces.resources.dll
+        ¦           ¦       Microsoft.CodeAnalysis.resources.dll
+        ¦           ¦       Microsoft.CodeAnalysis.Workspaces.resources.dll
+        ¦           ¦       
+        ¦           +---ru
+        ¦           ¦       Microsoft.CodeAnalysis.CSharp.resources.dll
+        ¦           ¦       Microsoft.CodeAnalysis.CSharp.Workspaces.resources.dll
+        ¦           ¦       Microsoft.CodeAnalysis.resources.dll
+        ¦           ¦       Microsoft.CodeAnalysis.Workspaces.resources.dll
+        ¦           ¦       
+        ¦           +---runtimes
+        ¦           ¦   +---browser-wasm
+        ¦           ¦   ¦   +---nativeassets
+        ¦           ¦   ¦       +---net8.0
+        ¦           ¦   ¦               e_sqlite3.a
+        ¦           ¦   ¦               
+        ¦           ¦   +---linux
+        ¦           ¦   ¦   +---lib
+        ¦           ¦   ¦       +---net8.0
+        ¦           ¦   ¦               System.DirectoryServices.Protocols.dll
+        ¦           ¦   ¦               
+        ¦           ¦   +---linux-arm
+        ¦           ¦   ¦   +---native
+        ¦           ¦   ¦           libe_sqlite3.so
+        ¦           ¦   ¦           libLdaNative.so
+        ¦           ¦   ¦           
+        ¦           ¦   +---linux-arm64
+        ¦           ¦   ¦   +---native
+        ¦           ¦   ¦           libe_sqlite3.so
+        ¦           ¦   ¦           libLdaNative.so
+        ¦           ¦   ¦           libqpdf.so
+        ¦           ¦   ¦           libQuestPdfSkia.so
+        ¦           ¦   ¦           
+        ¦           ¦   +---linux-armel
+        ¦           ¦   ¦   +---native
+        ¦           ¦   ¦           libe_sqlite3.so
+        ¦           ¦   ¦           
+        ¦           ¦   +---linux-mips64
+        ¦           ¦   ¦   +---native
+        ¦           ¦   ¦           libe_sqlite3.so
+        ¦           ¦   ¦           
+        ¦           ¦   +---linux-musl-arm
+        ¦           ¦   ¦   +---native
+        ¦           ¦   ¦           libe_sqlite3.so
+        ¦           ¦   ¦           
+        ¦           ¦   +---linux-musl-arm64
+        ¦           ¦   ¦   +---native
+        ¦           ¦   ¦           libe_sqlite3.so
+        ¦           ¦   ¦           
+        ¦           ¦   +---linux-musl-x64
+        ¦           ¦   ¦   +---native
+        ¦           ¦   ¦           libe_sqlite3.so
+        ¦           ¦   ¦           libqpdf.so
+        ¦           ¦   ¦           libQuestPdfSkia.so
+        ¦           ¦   ¦           
+        ¦           ¦   +---linux-ppc64le
+        ¦           ¦   ¦   +---native
+        ¦           ¦   ¦           libe_sqlite3.so
+        ¦           ¦   ¦           
+        ¦           ¦   +---linux-s390x
+        ¦           ¦   ¦   +---native
+        ¦           ¦   ¦           libe_sqlite3.so
+        ¦           ¦   ¦           
+        ¦           ¦   +---linux-x64
+        ¦           ¦   ¦   +---native
+        ¦           ¦   ¦           libe_sqlite3.so
+        ¦           ¦   ¦           libFastTreeNative.so
+        ¦           ¦   ¦           libLdaNative.so
+        ¦           ¦   ¦           libqpdf.so
+        ¦           ¦   ¦           libQuestPdfSkia.so
+        ¦           ¦   ¦           
+        ¦           ¦   +---linux-x86
+        ¦           ¦   ¦   +---native
+        ¦           ¦   ¦           libe_sqlite3.so
+        ¦           ¦   ¦           
+        ¦           ¦   +---maccatalyst-arm64
+        ¦           ¦   ¦   +---native
+        ¦           ¦   ¦           libe_sqlite3.dylib
+        ¦           ¦   ¦           
+        ¦           ¦   +---maccatalyst-x64
+        ¦           ¦   ¦   +---native
+        ¦           ¦   ¦           libe_sqlite3.dylib
+        ¦           ¦   ¦           
+        ¦           ¦   +---osx
+        ¦           ¦   ¦   +---lib
+        ¦           ¦   ¦       +---net8.0
+        ¦           ¦   ¦               System.DirectoryServices.Protocols.dll
+        ¦           ¦   ¦               
+        ¦           ¦   +---osx-arm64
+        ¦           ¦   ¦   +---native
+        ¦           ¦   ¦           libe_sqlite3.dylib
+        ¦           ¦   ¦           libLdaNative.dylib
+        ¦           ¦   ¦           libqpdf.dylib
+        ¦           ¦   ¦           libQuestPdfSkia.dylib
+        ¦           ¦   ¦           
+        ¦           ¦   +---osx-x64
+        ¦           ¦   ¦   +---native
+        ¦           ¦   ¦           libe_sqlite3.dylib
+        ¦           ¦   ¦           libFastTreeNative.dylib
+        ¦           ¦   ¦           libLdaNative.dylib
+        ¦           ¦   ¦           libqpdf.dylib
+        ¦           ¦   ¦           libQuestPdfSkia.dylib
+        ¦           ¦   ¦           
+        ¦           ¦   +---unix
+        ¦           ¦   ¦   +---lib
+        ¦           ¦   ¦       +---net6.0
+        ¦           ¦   ¦               Microsoft.Data.SqlClient.dll
+        ¦           ¦   ¦               System.Drawing.Common.dll
+        ¦           ¦   ¦               
+        ¦           ¦   +---win
+        ¦           ¦   ¦   +---lib
+        ¦           ¦   ¦       +---net6.0
+        ¦           ¦   ¦       ¦       Microsoft.Data.SqlClient.dll
+        ¦           ¦   ¦       ¦       Microsoft.Win32.SystemEvents.dll
+        ¦           ¦   ¦       ¦       System.Drawing.Common.dll
+        ¦           ¦   ¦       ¦       System.Runtime.Caching.dll
+        ¦           ¦   ¦       ¦       System.Security.Cryptography.ProtectedData.dll
+        ¦           ¦   ¦       ¦       System.Windows.Extensions.dll
+        ¦           ¦   ¦       ¦       
+        ¦           ¦   ¦       +---net8.0
+        ¦           ¦   ¦               System.DirectoryServices.Protocols.dll
+        ¦           ¦   ¦               
+        ¦           ¦   +---win-arm
+        ¦           ¦   ¦   +---native
+        ¦           ¦   ¦           e_sqlite3.dll
+        ¦           ¦   ¦           Microsoft.Data.SqlClient.SNI.dll
+        ¦           ¦   ¦           
+        ¦           ¦   +---win-arm64
+        ¦           ¦   ¦   +---native
+        ¦           ¦   ¦           e_sqlite3.dll
+        ¦           ¦   ¦           LdaNative.dll
+        ¦           ¦   ¦           Microsoft.Data.SqlClient.SNI.dll
+        ¦           ¦   ¦           
+        ¦           ¦   +---win-x64
+        ¦           ¦   ¦   +---native
+        ¦           ¦   ¦           e_sqlite3.dll
+        ¦           ¦   ¦           FastTreeNative.dll
+        ¦           ¦   ¦           LdaNative.dll
+        ¦           ¦   ¦           libgcc_s_seh-1.dll
+        ¦           ¦   ¦           libstdc++-6.dll
+        ¦           ¦   ¦           libwinpthread-1.dll
+        ¦           ¦   ¦           Microsoft.Data.SqlClient.SNI.dll
+        ¦           ¦   ¦           qpdf.dll
+        ¦           ¦   ¦           QuestPdfSkia.dll
+        ¦           ¦   ¦           
+        ¦           ¦   +---win-x86
+        ¦           ¦       +---native
+        ¦           ¦               e_sqlite3.dll
+        ¦           ¦               FastTreeNative.dll
+        ¦           ¦               LdaNative.dll
+        ¦           ¦               libgcc_s_dw2-1.dll
+        ¦           ¦               libstdc++-6.dll
+        ¦           ¦               libwinpthread-1.dll
+        ¦           ¦               Microsoft.Data.SqlClient.SNI.dll
+        ¦           ¦               qpdf.dll
+        ¦           ¦               QuestPdfSkia.dll
+        ¦           ¦               
+        ¦           +---tr
+        ¦           ¦       Microsoft.CodeAnalysis.CSharp.resources.dll
+        ¦           ¦       Microsoft.CodeAnalysis.CSharp.Workspaces.resources.dll
+        ¦           ¦       Microsoft.CodeAnalysis.resources.dll
+        ¦           ¦       Microsoft.CodeAnalysis.Workspaces.resources.dll
+        ¦           ¦       
+        ¦           +---zh-Hans
+        ¦           ¦       Microsoft.CodeAnalysis.CSharp.resources.dll
+        ¦           ¦       Microsoft.CodeAnalysis.CSharp.Workspaces.resources.dll
+        ¦           ¦       Microsoft.CodeAnalysis.resources.dll
+        ¦           ¦       Microsoft.CodeAnalysis.Workspaces.resources.dll
+        ¦           ¦       
+        ¦           +---zh-Hant
+        ¦                   Microsoft.CodeAnalysis.CSharp.resources.dll
+        ¦                   Microsoft.CodeAnalysis.CSharp.Workspaces.resources.dll
+        ¦                   Microsoft.CodeAnalysis.resources.dll
+        ¦                   Microsoft.CodeAnalysis.Workspaces.resources.dll
+        ¦                   
+        +---Components
+        ¦   ¦   App.razor
+        ¦   ¦   Routes.razor
+        ¦   ¦   _Imports.razor
+        ¦   ¦   
+        ¦   +---Layout
+        ¦   ¦       MainLayout.razor
+        ¦   ¦       MainLayout.razor.cs
+        ¦   ¦       MainLayout.razor.css
+        ¦   ¦       PublicLayout.razor
+        ¦   ¦       SideLayout.razor
+        ¦   ¦       SideLayout.razor.cs
+        ¦   ¦       SideLayout.razor.css
+        ¦   ¦       
+        ¦   +---Pages
+        ¦   ¦   ¦   ArchivedMissionsPage.razor
+        ¦   ¦   ¦   ArchivedRequestsPage.razor
+        ¦   ¦   ¦   AssignmentMaterielsAdminPage.razor
+        ¦   ¦   ¦   AssignmentsAdminPage.razor
+        ¦   ¦   ¦   AssignmentsArchivePage.razor
+        ¦   ¦   ¦   AssignmentsInterface.razor
+        ¦   ¦   ¦   CnnClassificationPage.razor
+        ¦   ¦   ¦   DeliveryOrderHistoryPage.razor
+        ¦   ¦   ¦   DeliveryOrderMaterielsAdminPage.razor
+        ¦   ¦   ¦   DeliveryOrderPage.razor
+        ¦   ¦   ¦   DeliveryOrdersAdminPage.razor
+        ¦   ¦   ¦   Docs.razor
+        ¦   ¦   ¦   Docs.razor.css
+        ¦   ¦   ¦   EmployeesAdminPage.razor
+        ¦   ¦   ¦   Index.razor
+        ¦   ¦   ¦   Index.razor.css
+        ¦   ¦   ¦   InfrastructurePage.razor
+        ¦   ¦   ¦   LanSweeperPage.razor
+        ¦   ¦   ¦   LifecyclePredictionPage.razor
+        ¦   ¦   ¦   MaintenancePage.razor
+        ¦   ¦   ¦   MaterialsViewInterface.razor
+        ¦   ¦   ¦   MaterialsViewPdr.razor
+        ¦   ¦   ¦   MaterielsAdmin.razor
+        ¦   ¦   ¦   OffersAdminPage.razor
+        ¦   ¦   ¦   PendingDeliveriesPage.razor
+        ¦   ¦   ¦   ProjectsAdminPage.razor
+        ¦   ¦   ¦   PurchasePage.razor
+        ¦   ¦   ¦   RequestsAdminPage.razor
+        ¦   ¦   ¦   SuppliersAdminPage.razor
+        ¦   ¦   ¦   SuppliersPage.razor
+        ¦   ¦   ¦   
+        ¦   ¦   +---auth
+        ¦   ¦           AccessDenied.razor
+        ¦   ¦           AccessDenied.razor.cs
+        ¦   ¦           AccessDenied.razor.css
+        ¦   ¦           Login.razor
+        ¦   ¦           Login.razor.cs
+        ¦   ¦           Login.razor.css
+        ¦   ¦           Logout.razor
+        ¦   ¦           RedirectToAccessDenied.razor
+        ¦   ¦           RedirectToLogin.razor
+        ¦   ¦           
+        ¦   +---Shared
+        ¦           ChartCard.razor
+        ¦           ChartCard.razor.css
+        ¦           CnnImageClassifier.razor
+        ¦           SidebarItem.razor
+        ¦           SmartChatWidget.razor
+        ¦           StatCard.razor
+        ¦           StatCard.razor.css
+        ¦           ThemeToggle.razor
+        ¦           
+        +---Controllers
+        ¦       BaseApiController.cs
+        ¦       DashboardController.cs
+        ¦       HealthController.cs
+        ¦       InfrastructureController.cs
+        ¦       MaintenanceController.cs
+        ¦       
+        +---Middleware
+        ¦       GlobalExceptionMiddleware.cs
+        ¦       
+        +---obj
+        ¦   ¦   ITStockM.WebApi.csproj.nuget.dgspec.json
+        ¦   ¦   ITStockM.WebApi.csproj.nuget.g.props
+        ¦   ¦   ITStockM.WebApi.csproj.nuget.g.targets
+        ¦   ¦   project.assets.json
+        ¦   ¦   project.nuget.cache
+        ¦   ¦   
+        ¦   +---Debug
+        ¦       +---net10.0
+        ¦           ¦   .NETCoreApp,Version=v10.0.AssemblyAttributes.cs
+        ¦           ¦   apphost.exe
+        ¦           ¦   EmbeddedAttribute.cs
+        ¦           ¦   ITStockM.F3918361.Up2Date
+        ¦           ¦   ITStockM.WebApi.AssemblyInfo.cs
+        ¦           ¦   ITStockM.WebApi.AssemblyInfoInputs.cache
+        ¦           ¦   ITStockM.WebApi.assets.cache
+        ¦           ¦   ITStockM.WebApi.csproj.AssemblyReference.cache
+        ¦           ¦   ITStockM.WebApi.csproj.CoreCompileInputs.cache
+        ¦           ¦   ITStockM.WebApi.csproj.FileListAbsolute.txt
+        ¦           ¦   ITStockM.WebApi.dll
+        ¦           ¦   ITStockM.WebApi.GeneratedMSBuildEditorConfig.editorconfig
+        ¦           ¦   ITStockM.WebApi.genruntimeconfig.cache
+        ¦           ¦   ITStockM.WebApi.GlobalUsings.g.cs
+        ¦           ¦   ITStockM.WebApi.MvcApplicationPartsAssemblyInfo.cache
+        ¦           ¦   ITStockM.WebApi.MvcApplicationPartsAssemblyInfo.cs
+        ¦           ¦   ITStockM.WebApi.pdb
+        ¦           ¦   ITStockM.WebApi.sourcelink.json
+        ¦           ¦   ITStockM.WebApi.xml
+        ¦           ¦   rbcswa.dswa.cache.json
+        ¦           ¦   rjimswa.dswa.cache.json
+        ¦           ¦   rjsmcshtml.dswa.cache.json
+        ¦           ¦   rjsmrazor.dswa.cache.json
+        ¦           ¦   rpswa.dswa.cache.json
+        ¦           ¦   staticwebassets.build.endpoints.json
+        ¦           ¦   staticwebassets.build.json
+        ¦           ¦   staticwebassets.build.json.cache
+        ¦           ¦   staticwebassets.development.json
+        ¦           ¦   staticwebassets.removed.txt
+        ¦           ¦   swae.build.ex.cache
+        ¦           ¦   ValidatableTypeAttribute.cs
+        ¦           ¦   
+        ¦           +---compressed
+        ¦           ¦       13w5d5gf1p-{0}-kh00ona2kq-kh00ona2kq.gz
+        ¦           ¦       1i7dq2ynh3-{0}-g74gkc6pfh-g74gkc6pfh.gz
+        ¦           ¦       2qmsz58uy9-{0}-x1u4wwwnoj-x1u4wwwnoj.gz
+        ¦           ¦       3mkt4spddn-{0}-tfdzdn8tk6-tfdzdn8tk6.gz
+        ¦           ¦       3vkfz8vo2w-{0}-cj5793hgrt-cj5793hgrt.gz
+        ¦           ¦       4d1o7blez5-{0}-ftepm2nlqb-ftepm2nlqb.gz
+        ¦           ¦       4tfzvf9qks-{0}-9fpk6led9e-9fpk6led9e.gz
+        ¦           ¦       63oc1n27oy-{0}-u7yoj9fmh7-u7yoj9fmh7.gz
+        ¦           ¦       6crp8u0vy1-{0}-gsovvl5weg-gsovvl5weg.gz
+        ¦           ¦       6o9s175gvo-{0}-pbze8svcea-pbze8svcea.gz
+        ¦           ¦       6xb9o06z95-{0}-9xrmredoxw-9xrmredoxw.gz
+        ¦           ¦       a9qr3lfjcz-{0}-v70gvb9zhd-v70gvb9zhd.gz
+        ¦           ¦       af9b2hl9th-{0}-behr4lnlao-behr4lnlao.gz
+        ¦           ¦       ap6h9fcmmj-{0}-see244lojh-see244lojh.gz
+        ¦           ¦       bcrr10zxqy-{0}-x1u4wwwnoj-x1u4wwwnoj.gz
+        ¦           ¦       c1kki6wrpy-{0}-iw2v64d4x9-iw2v64d4x9.gz
+        ¦           ¦       e8lwkmfe8l-{0}-rqa1g0g4zr-rqa1g0g4zr.gz
+        ¦           ¦       fp7uetamp1-{0}-pblx1qaqft-pblx1qaqft.gz
+        ¦           ¦       gkqy78lw9w-{0}-nwz4ptuoev-nwz4ptuoev.gz
+        ¦           ¦       gr7f63psh7-{0}-uhpvgiqr3j-uhpvgiqr3j.gz
+        ¦           ¦       hhff85vxhh-{0}-7hi9hcmkpz-7hi9hcmkpz.gz
+        ¦           ¦       hzxay3wjwu-{0}-c3ehngmwzo-c3ehngmwzo.gz
+        ¦           ¦       i1901ftr2x-{0}-kp0ueqs315-kp0ueqs315.gz
+        ¦           ¦       i7i5t6zh27-{0}-yl5enzacr2-yl5enzacr2.gz
+        ¦           ¦       iziymon70z-{0}-1bkg2z5emk-1bkg2z5emk.gz
+        ¦           ¦       lajis6h9q2-{0}-x6merli1rk-x6merli1rk.gz
+        ¦           ¦       ljz8shcmxy-{0}-kv7woqn7ju-kv7woqn7ju.gz
+        ¦           ¦       o7ej72sj20-{0}-bqfjdjsvbj-bqfjdjsvbj.gz
+        ¦           ¦       puhzzxxpds-{0}-796b73bq82-796b73bq82.gz
+        ¦           ¦       pzoc9euazt-{0}-q54b1kgc6e-q54b1kgc6e.gz
+        ¦           ¦       r9w1mufl9l-{0}-7bt2cgjiuc-7bt2cgjiuc.gz
+        ¦           ¦       rntdad3wkh-{0}-0gf8rjupn7-0gf8rjupn7.gz
+        ¦           ¦       s9otf05z8q-{0}-22pb44itlf-22pb44itlf.gz
+        ¦           ¦       t2tvocn0z4-{0}-2mayxw1swt-2mayxw1swt.gz
+        ¦           ¦       t8kfz0jwhf-{0}-hcyfjztfqi-hcyfjztfqi.gz
+        ¦           ¦       tk49g4xv5u-{0}-dcadg5jbin-dcadg5jbin.gz
+        ¦           ¦       tpbz3kwmi1-{0}-ga4l0q48yz-ga4l0q48yz.gz
+        ¦           ¦       tyl999z8ld-{0}-puv5jnrpiv-puv5jnrpiv.gz
+        ¦           ¦       umq7d7hlv3-{0}-t3l5vs5zxa-t3l5vs5zxa.gz
+        ¦           ¦       vaojubdyqv-{0}-rfk4rc7h0p-rfk4rc7h0p.gz
+        ¦           ¦       vp43n8brm6-{0}-399d5ixzf1-399d5ixzf1.gz
+        ¦           ¦       vqsdm9hegt-{0}-kmnswpkb6p-kmnswpkb6p.gz
+        ¦           ¦       wvtawabilr-{0}-hio6ww1awo-hio6ww1awo.gz
+        ¦           ¦       xl1oi0rb17-{0}-ej96puwv3k-ej96puwv3k.gz
+        ¦           ¦       
+        ¦           +---ref
+        ¦           ¦       ITStockM.WebApi.dll
+        ¦           ¦       
+        ¦           +---refint
+        ¦           ¦       ITStockM.WebApi.dll
+        ¦           ¦       
+        ¦           +---scopedcss
+        ¦           ¦   +---bundle
+        ¦           ¦   ¦       ITStockM.WebApi.styles.css
+        ¦           ¦   ¦       
+        ¦           ¦   +---Components
+        ¦           ¦   ¦   +---Layout
+        ¦           ¦   ¦   ¦       MainLayout.razor.rz.scp.css
+        ¦           ¦   ¦   ¦       SideLayout.razor.rz.scp.css
+        ¦           ¦   ¦   ¦       
+        ¦           ¦   ¦   +---Pages
+        ¦           ¦   ¦   ¦   ¦   Docs.razor.rz.scp.css
+        ¦           ¦   ¦   ¦   ¦   Index.razor.rz.scp.css
+        ¦           ¦   ¦   ¦   ¦   
+        ¦           ¦   ¦   ¦   +---auth
+        ¦           ¦   ¦   ¦           AccessDenied.razor.rz.scp.css
+        ¦           ¦   ¦   ¦           Login.razor.rz.scp.css
+        ¦           ¦   ¦   ¦           
+        ¦           ¦   ¦   +---Shared
+        ¦           ¦   ¦           ChartCard.razor.rz.scp.css
+        ¦           ¦   ¦           StatCard.razor.rz.scp.css
+        ¦           ¦   ¦           
+        ¦           ¦   +---projectbundle
+        ¦           ¦           ITStockM.WebApi.bundle.scp.css
+        ¦           ¦           
+        ¦           +---staticwebassets
+        +---Properties
+        ¦       launchSettings.json
+        ¦       
+        +---Services
+        ¦       AppThemeService.cs
+        ¦       CnnService.cs
+        ¦       CustomAuthenticationStateProvider.cs
+        ¦       ExcelExportService.cs
+        ¦       ICnnService.cs
+        ¦       SmartChatService.cs
+        ¦       UserSession.cs
+        ¦       
+        +---wwwroot
+            ¦   favicon.ico
+            ¦   IconAsteel.ico
+            ¦   
+            +---css
+            ¦       app-consolidated.css
+            ¦       app.css
+            ¦       pages.css
+            ¦       site.css
+            ¦       ui-redesign-foundation.css
+            ¦       
+            +---images
+            ¦       attach1.png
+            ¦       logoAsteel.png
+            ¦       logoiconAsteel.png
+            ¦       
+            +---js
+                    site.js
+                    
+
+==================== FICHIERS C# ====================
+C:\Users\Myasu\OneDrive\Desktop\Asteelflash\IT-Inventory-Management---AsteelFlash-main\src\ITStockM.Application\Common\QueryExtensions.cs
+C:\Users\Myasu\OneDrive\Desktop\Asteelflash\IT-Inventory-Management---AsteelFlash-main\src\ITStockM.Application\Common\Behaviors\ValidationBehavior.cs
+C:\Users\Myasu\OneDrive\Desktop\Asteelflash\IT-Inventory-Management---AsteelFlash-main\src\ITStockM.Application\Common\Constants\RouteConstants.cs
+C:\Users\Myasu\OneDrive\Desktop\Asteelflash\IT-Inventory-Management---AsteelFlash-main\src\ITStockM.Application\Common\Constants\UserRoles.cs
+C:\Users\Myasu\OneDrive\Desktop\Asteelflash\IT-Inventory-Management---AsteelFlash-main\src\ITStockM.Application\Common\Interfaces\IActiveDirectoryService.cs
+C:\Users\Myasu\OneDrive\Desktop\Asteelflash\IT-Inventory-Management---AsteelFlash-main\src\ITStockM.Application\Common\Interfaces\IApplicationDbContext.cs
+C:\Users\Myasu\OneDrive\Desktop\Asteelflash\IT-Inventory-Management---AsteelFlash-main\src\ITStockM.Application\Common\Interfaces\IAssetLifecycleService.cs
+C:\Users\Myasu\OneDrive\Desktop\Asteelflash\IT-Inventory-Management---AsteelFlash-main\src\ITStockM.Application\Common\Interfaces\IAssignmentMaterielService.cs
+C:\Users\Myasu\OneDrive\Desktop\Asteelflash\IT-Inventory-Management---AsteelFlash-main\src\ITStockM.Application\Common\Interfaces\IAssignmentService.cs
+C:\Users\Myasu\OneDrive\Desktop\Asteelflash\IT-Inventory-Management---AsteelFlash-main\src\ITStockM.Application\Common\Interfaces\IAuthService.cs
+C:\Users\Myasu\OneDrive\Desktop\Asteelflash\IT-Inventory-Management---AsteelFlash-main\src\ITStockM.Application\Common\Interfaces\ICurrentUserService.cs
+C:\Users\Myasu\OneDrive\Desktop\Asteelflash\IT-Inventory-Management---AsteelFlash-main\src\ITStockM.Application\Common\Interfaces\IDateTimeService.cs
+C:\Users\Myasu\OneDrive\Desktop\Asteelflash\IT-Inventory-Management---AsteelFlash-main\src\ITStockM.Application\Common\Interfaces\IDeliveryOrderMaterielService.cs
+C:\Users\Myasu\OneDrive\Desktop\Asteelflash\IT-Inventory-Management---AsteelFlash-main\src\ITStockM.Application\Common\Interfaces\IDeliveryOrderService.cs
+C:\Users\Myasu\OneDrive\Desktop\Asteelflash\IT-Inventory-Management---AsteelFlash-main\src\ITStockM.Application\Common\Interfaces\IEmailService.cs
+C:\Users\Myasu\OneDrive\Desktop\Asteelflash\IT-Inventory-Management---AsteelFlash-main\src\ITStockM.Application\Common\Interfaces\IEmailTemplateService.cs
+C:\Users\Myasu\OneDrive\Desktop\Asteelflash\IT-Inventory-Management---AsteelFlash-main\src\ITStockM.Application\Common\Interfaces\IEmployeeService.cs
+C:\Users\Myasu\OneDrive\Desktop\Asteelflash\IT-Inventory-Management---AsteelFlash-main\src\ITStockM.Application\Common\Interfaces\ILanSweeperService.cs
+C:\Users\Myasu\OneDrive\Desktop\Asteelflash\IT-Inventory-Management---AsteelFlash-main\src\ITStockM.Application\Common\Interfaces\IMaintenanceService.cs
+C:\Users\Myasu\OneDrive\Desktop\Asteelflash\IT-Inventory-Management---AsteelFlash-main\src\ITStockM.Application\Common\Interfaces\IMaterielRecommender.cs
+C:\Users\Myasu\OneDrive\Desktop\Asteelflash\IT-Inventory-Management---AsteelFlash-main\src\ITStockM.Application\Common\Interfaces\IMaterielService.cs
+C:\Users\Myasu\OneDrive\Desktop\Asteelflash\IT-Inventory-Management---AsteelFlash-main\src\ITStockM.Application\Common\Interfaces\INotificationService.cs
+C:\Users\Myasu\OneDrive\Desktop\Asteelflash\IT-Inventory-Management---AsteelFlash-main\src\ITStockM.Application\Common\Interfaces\IOfferService.cs
+C:\Users\Myasu\OneDrive\Desktop\Asteelflash\IT-Inventory-Management---AsteelFlash-main\src\ITStockM.Application\Common\Interfaces\IOperationNotificationService.cs
+C:\Users\Myasu\OneDrive\Desktop\Asteelflash\IT-Inventory-Management---AsteelFlash-main\src\ITStockM.Application\Common\Interfaces\IProjectService.cs
+C:\Users\Myasu\OneDrive\Desktop\Asteelflash\IT-Inventory-Management---AsteelFlash-main\src\ITStockM.Application\Common\Interfaces\IRequestService.cs
+C:\Users\Myasu\OneDrive\Desktop\Asteelflash\IT-Inventory-Management---AsteelFlash-main\src\ITStockM.Application\Common\Interfaces\ISupplierService.cs
+C:\Users\Myasu\OneDrive\Desktop\Asteelflash\IT-Inventory-Management---AsteelFlash-main\src\ITStockM.Application\Common\Interfaces\ITicketPriorityPredictor.cs
+C:\Users\Myasu\OneDrive\Desktop\Asteelflash\IT-Inventory-Management---AsteelFlash-main\src\ITStockM.Application\Common\Interfaces\IUserService.cs
+C:\Users\Myasu\OneDrive\Desktop\Asteelflash\IT-Inventory-Management---AsteelFlash-main\src\ITStockM.Application\Common\Interfaces\IWarrantyAlertService.cs
+C:\Users\Myasu\OneDrive\Desktop\Asteelflash\IT-Inventory-Management---AsteelFlash-main\src\ITStockM.Application\Common\Interfaces\IWeeklyReportService.cs
+C:\Users\Myasu\OneDrive\Desktop\Asteelflash\IT-Inventory-Management---AsteelFlash-main\src\ITStockM.Application\Common\Mapping\MappingProfile.cs
+C:\Users\Myasu\OneDrive\Desktop\Asteelflash\IT-Inventory-Management---AsteelFlash-main\src\ITStockM.Application\Common\Models\ActiveDirectoryAuthResult.cs
+C:\Users\Myasu\OneDrive\Desktop\Asteelflash\IT-Inventory-Management---AsteelFlash-main\src\ITStockM.Application\Common\Models\LanSweeperDevice.cs
+C:\Users\Myasu\OneDrive\Desktop\Asteelflash\IT-Inventory-Management---AsteelFlash-main\src\ITStockM.Application\Common\Models\QueryOptions.cs
+C:\Users\Myasu\OneDrive\Desktop\Asteelflash\IT-Inventory-Management---AsteelFlash-main\src\ITStockM.Application\Common\ViewModels\AppUser.cs
+C:\Users\Myasu\OneDrive\Desktop\Asteelflash\IT-Inventory-Management---AsteelFlash-main\src\ITStockM.Application\Common\ViewModels\InfraViewModel.cs
+C:\Users\Myasu\OneDrive\Desktop\Asteelflash\IT-Inventory-Management---AsteelFlash-main\src\ITStockM.Application\Common\ViewModels\LoginModel.cs
+C:\Users\Myasu\OneDrive\Desktop\Asteelflash\IT-Inventory-Management---AsteelFlash-main\src\ITStockM.Application\Common\ViewModels\LoginViewModel.cs
+C:\Users\Myasu\OneDrive\Desktop\Asteelflash\IT-Inventory-Management---AsteelFlash-main\src\ITStockM.Application\Common\ViewModels\MaterialsListViewModel.cs
+C:\Users\Myasu\OneDrive\Desktop\Asteelflash\IT-Inventory-Management---AsteelFlash-main\src\ITStockM.Application\Common\ViewModels\MaterielDetailsViewModel.cs
+C:\Users\Myasu\OneDrive\Desktop\Asteelflash\IT-Inventory-Management---AsteelFlash-main\src\ITStockM.Application\Common\ViewModels\MaterielUsageViewModel.cs
+C:\Users\Myasu\OneDrive\Desktop\Asteelflash\IT-Inventory-Management---AsteelFlash-main\src\ITStockM.Application\Common\ViewModels\MaterielViewModel.cs
+C:\Users\Myasu\OneDrive\Desktop\Asteelflash\IT-Inventory-Management---AsteelFlash-main\src\ITStockM.Application\Common\ViewModels\RegisterModel.cs
+C:\Users\Myasu\OneDrive\Desktop\Asteelflash\IT-Inventory-Management---AsteelFlash-main\src\ITStockM.Application\DependencyInjection\ApplicationLayerServiceCollectionExtensions.cs
+C:\Users\Myasu\OneDrive\Desktop\Asteelflash\IT-Inventory-Management---AsteelFlash-main\src\ITStockM.Application\Features\AssetLifecycle\Commands\TransitionAssetStageCommand.cs
+C:\Users\Myasu\OneDrive\Desktop\Asteelflash\IT-Inventory-Management---AsteelFlash-main\src\ITStockM.Application\Features\AssetLifecycle\Commands\TransitionAssetStageCommandValidator.cs
+C:\Users\Myasu\OneDrive\Desktop\Asteelflash\IT-Inventory-Management---AsteelFlash-main\src\ITStockM.Application\Features\AssetLifecycle\DTOs\AssetLifecycleRecordDto.cs
+C:\Users\Myasu\OneDrive\Desktop\Asteelflash\IT-Inventory-Management---AsteelFlash-main\src\ITStockM.Application\Features\AssetLifecycle\DTOs\TransitionRequestDto.cs
+C:\Users\Myasu\OneDrive\Desktop\Asteelflash\IT-Inventory-Management---AsteelFlash-main\src\ITStockM.Application\Features\AssetLifecycle\Handlers\AssetLifecycleHandlers.cs
+C:\Users\Myasu\OneDrive\Desktop\Asteelflash\IT-Inventory-Management---AsteelFlash-main\src\ITStockM.Application\Features\AssetLifecycle\Queries\GetAssetsByStageQuery.cs
+C:\Users\Myasu\OneDrive\Desktop\Asteelflash\IT-Inventory-Management---AsteelFlash-main\src\ITStockM.Application\Features\AssetLifecycle\Queries\GetAssetsByStageQueryValidator.cs
+C:\Users\Myasu\OneDrive\Desktop\Asteelflash\IT-Inventory-Management---AsteelFlash-main\src\ITStockM.Application\Features\AssetLifecycle\Queries\GetAssetsNearingEndOfLifeQuery.cs
+C:\Users\Myasu\OneDrive\Desktop\Asteelflash\IT-Inventory-Management---AsteelFlash-main\src\ITStockM.Application\Features\AssetLifecycle\Queries\GetAssetsNearingEndOfLifeQueryValidator.cs
+C:\Users\Myasu\OneDrive\Desktop\Asteelflash\IT-Inventory-Management---AsteelFlash-main\src\ITStockM.Application\Features\AssetLifecycle\Queries\GetLifecycleHistoryQuery.cs
+C:\Users\Myasu\OneDrive\Desktop\Asteelflash\IT-Inventory-Management---AsteelFlash-main\src\ITStockM.Application\Features\AssetLifecycle\Queries\GetLifecycleHistoryQueryValidator.cs
+C:\Users\Myasu\OneDrive\Desktop\Asteelflash\IT-Inventory-Management---AsteelFlash-main\src\ITStockM.Application\Features\Common\DTOs\AssignmentDto.cs
+C:\Users\Myasu\OneDrive\Desktop\Asteelflash\IT-Inventory-Management---AsteelFlash-main\src\ITStockM.Application\Features\Common\DTOs\DeliveryOrderDto.cs
+C:\Users\Myasu\OneDrive\Desktop\Asteelflash\IT-Inventory-Management---AsteelFlash-main\src\ITStockM.Application\Features\Common\DTOs\MaterielDto.cs
+C:\Users\Myasu\OneDrive\Desktop\Asteelflash\IT-Inventory-Management---AsteelFlash-main\src\ITStockM.Application\Features\Common\DTOs\RequestDto.cs
+C:\Users\Myasu\OneDrive\Desktop\Asteelflash\IT-Inventory-Management---AsteelFlash-main\src\ITStockM.Application\Features\Dashboard\DTOs\DashboardMaterialItemDto.cs
+C:\Users\Myasu\OneDrive\Desktop\Asteelflash\IT-Inventory-Management---AsteelFlash-main\src\ITStockM.Application\Features\Dashboard\DTOs\DashboardStatsDto.cs
+C:\Users\Myasu\OneDrive\Desktop\Asteelflash\IT-Inventory-Management---AsteelFlash-main\src\ITStockM.Application\Features\Dashboard\DTOs\MonthlyAssignmentDto.cs
+C:\Users\Myasu\OneDrive\Desktop\Asteelflash\IT-Inventory-Management---AsteelFlash-main\src\ITStockM.Application\Features\Events\DomainEventNotifications.cs
+C:\Users\Myasu\OneDrive\Desktop\Asteelflash\IT-Inventory-Management---AsteelFlash-main\src\ITStockM.Application\Features\Events\Handlers\DomainEventHandlers.cs
+C:\Users\Myasu\OneDrive\Desktop\Asteelflash\IT-Inventory-Management---AsteelFlash-main\src\ITStockM.Application\Features\Maintenance\Commands\CloseMaintenanceTicketCommand.cs
+C:\Users\Myasu\OneDrive\Desktop\Asteelflash\IT-Inventory-Management---AsteelFlash-main\src\ITStockM.Application\Features\Maintenance\Commands\CreateMaintenanceTicketCommand.cs
+C:\Users\Myasu\OneDrive\Desktop\Asteelflash\IT-Inventory-Management---AsteelFlash-main\src\ITStockM.Application\Features\Maintenance\Commands\UpdateMaintenanceTicketCommand.cs
+C:\Users\Myasu\OneDrive\Desktop\Asteelflash\IT-Inventory-Management---AsteelFlash-main\src\ITStockM.Application\Features\Maintenance\DTOs\CloseTicketDto.cs
+C:\Users\Myasu\OneDrive\Desktop\Asteelflash\IT-Inventory-Management---AsteelFlash-main\src\ITStockM.Application\Features\Maintenance\DTOs\MaintenanceTicketDtos.cs
+C:\Users\Myasu\OneDrive\Desktop\Asteelflash\IT-Inventory-Management---AsteelFlash-main\src\ITStockM.Application\Features\Maintenance\Handlers\MaintenanceHandlers.cs
+C:\Users\Myasu\OneDrive\Desktop\Asteelflash\IT-Inventory-Management---AsteelFlash-main\src\ITStockM.Application\Features\Maintenance\Queries\GetAllMaintenanceTicketsQuery.cs
+C:\Users\Myasu\OneDrive\Desktop\Asteelflash\IT-Inventory-Management---AsteelFlash-main\src\ITStockM.Application\Features\Maintenance\Queries\GetMaintenanceTicketByIdQuery.cs
+C:\Users\Myasu\OneDrive\Desktop\Asteelflash\IT-Inventory-Management---AsteelFlash-main\src\ITStockM.Application\Features\Maintenance\Queries\GetOpenTicketCountQuery.cs
+C:\Users\Myasu\OneDrive\Desktop\Asteelflash\IT-Inventory-Management---AsteelFlash-main\src\ITStockM.Application\Features\Maintenance\Queries\GetTicketsByMaterielQuery.cs
+C:\Users\Myasu\OneDrive\Desktop\Asteelflash\IT-Inventory-Management---AsteelFlash-main\src\ITStockM.Application\obj\Debug\net10.0\.NETCoreApp,Version=v10.0.AssemblyAttributes.cs
+C:\Users\Myasu\OneDrive\Desktop\Asteelflash\IT-Inventory-Management---AsteelFlash-main\src\ITStockM.Application\obj\Debug\net10.0\ITStockM.Application.AssemblyInfo.cs
+C:\Users\Myasu\OneDrive\Desktop\Asteelflash\IT-Inventory-Management---AsteelFlash-main\src\ITStockM.Application\obj\Debug\net10.0\ITStockM.Application.GlobalUsings.g.cs
+C:\Users\Myasu\OneDrive\Desktop\Asteelflash\IT-Inventory-Management---AsteelFlash-main\src\ITStockM.Domain\Base\BaseEntity.cs
+C:\Users\Myasu\OneDrive\Desktop\Asteelflash\IT-Inventory-Management---AsteelFlash-main\src\ITStockM.Domain\Entities\AssetLifecycleRecord.cs
+C:\Users\Myasu\OneDrive\Desktop\Asteelflash\IT-Inventory-Management---AsteelFlash-main\src\ITStockM.Domain\Entities\AssetPrediction.cs
+C:\Users\Myasu\OneDrive\Desktop\Asteelflash\IT-Inventory-Management---AsteelFlash-main\src\ITStockM.Domain\Entities\Assignment.cs
+C:\Users\Myasu\OneDrive\Desktop\Asteelflash\IT-Inventory-Management---AsteelFlash-main\src\ITStockM.Domain\Entities\AssignmentMateriel.cs
+C:\Users\Myasu\OneDrive\Desktop\Asteelflash\IT-Inventory-Management---AsteelFlash-main\src\ITStockM.Domain\Entities\DeliveryOrder.cs
+C:\Users\Myasu\OneDrive\Desktop\Asteelflash\IT-Inventory-Management---AsteelFlash-main\src\ITStockM.Domain\Entities\DeliveryOrderMateriel.cs
+C:\Users\Myasu\OneDrive\Desktop\Asteelflash\IT-Inventory-Management---AsteelFlash-main\src\ITStockM.Domain\Entities\Employee.cs
+C:\Users\Myasu\OneDrive\Desktop\Asteelflash\IT-Inventory-Management---AsteelFlash-main\src\ITStockM.Domain\Entities\MaintenanceTicket.cs
+C:\Users\Myasu\OneDrive\Desktop\Asteelflash\IT-Inventory-Management---AsteelFlash-main\src\ITStockM.Domain\Entities\Materiel.cs
+C:\Users\Myasu\OneDrive\Desktop\Asteelflash\IT-Inventory-Management---AsteelFlash-main\src\ITStockM.Domain\Entities\Offer.cs
+C:\Users\Myasu\OneDrive\Desktop\Asteelflash\IT-Inventory-Management---AsteelFlash-main\src\ITStockM.Domain\Entities\Project.cs
+C:\Users\Myasu\OneDrive\Desktop\Asteelflash\IT-Inventory-Management---AsteelFlash-main\src\ITStockM.Domain\Entities\Request.cs
+C:\Users\Myasu\OneDrive\Desktop\Asteelflash\IT-Inventory-Management---AsteelFlash-main\src\ITStockM.Domain\Entities\Supplier.cs
+C:\Users\Myasu\OneDrive\Desktop\Asteelflash\IT-Inventory-Management---AsteelFlash-main\src\ITStockM.Domain\Enums\HealthStatus.cs
+C:\Users\Myasu\OneDrive\Desktop\Asteelflash\IT-Inventory-Management---AsteelFlash-main\src\ITStockM.Domain\Enums\LifecycleStage.cs
+C:\Users\Myasu\OneDrive\Desktop\Asteelflash\IT-Inventory-Management---AsteelFlash-main\src\ITStockM.Domain\Enums\MaintenanceTicketStatus.cs
+C:\Users\Myasu\OneDrive\Desktop\Asteelflash\IT-Inventory-Management---AsteelFlash-main\src\ITStockM.Domain\Enums\TicketPriority.cs
+C:\Users\Myasu\OneDrive\Desktop\Asteelflash\IT-Inventory-Management---AsteelFlash-main\src\ITStockM.Domain\Events\AssetAssignedEvent.cs
+C:\Users\Myasu\OneDrive\Desktop\Asteelflash\IT-Inventory-Management---AsteelFlash-main\src\ITStockM.Domain\Events\AssetDisposedEvent.cs
+C:\Users\Myasu\OneDrive\Desktop\Asteelflash\IT-Inventory-Management---AsteelFlash-main\src\ITStockM.Domain\Events\AssetLifecycleChangedEvent.cs
+C:\Users\Myasu\OneDrive\Desktop\Asteelflash\IT-Inventory-Management---AsteelFlash-main\src\ITStockM.Domain\Events\MaintenanceTicketCreatedEvent.cs
+C:\Users\Myasu\OneDrive\Desktop\Asteelflash\IT-Inventory-Management---AsteelFlash-main\src\ITStockM.Domain\Events\WarrantyExpiringEvent.cs
+C:\Users\Myasu\OneDrive\Desktop\Asteelflash\IT-Inventory-Management---AsteelFlash-main\src\ITStockM.Domain\Exceptions\DomainExceptions.cs
+C:\Users\Myasu\OneDrive\Desktop\Asteelflash\IT-Inventory-Management---AsteelFlash-main\src\ITStockM.Domain\obj\Debug\net10.0\.NETCoreApp,Version=v10.0.AssemblyAttributes.cs
+C:\Users\Myasu\OneDrive\Desktop\Asteelflash\IT-Inventory-Management---AsteelFlash-main\src\ITStockM.Domain\obj\Debug\net10.0\ITStockM.Domain.AssemblyInfo.cs
+C:\Users\Myasu\OneDrive\Desktop\Asteelflash\IT-Inventory-Management---AsteelFlash-main\src\ITStockM.Domain\obj\Debug\net10.0\ITStockM.Domain.GlobalUsings.g.cs
+C:\Users\Myasu\OneDrive\Desktop\Asteelflash\IT-Inventory-Management---AsteelFlash-main\src\ITStockM.Domain\ValueObjects\Money.cs
+C:\Users\Myasu\OneDrive\Desktop\Asteelflash\IT-Inventory-Management---AsteelFlash-main\src\ITStockM.Domain\ValueObjects\Quantity.cs
+C:\Users\Myasu\OneDrive\Desktop\Asteelflash\IT-Inventory-Management---AsteelFlash-main\src\ITStockM.Domain\ValueObjects\SerialNumber.cs
+C:\Users\Myasu\OneDrive\Desktop\Asteelflash\IT-Inventory-Management---AsteelFlash-main\src\ITStockM.Domain\ValueObjects\Warranty.cs
+C:\Users\Myasu\OneDrive\Desktop\Asteelflash\IT-Inventory-Management---AsteelFlash-main\src\ITStockM.Infrastructure\DependencyInjection\InfrastructureApplicationBuilderExtensions.cs
+C:\Users\Myasu\OneDrive\Desktop\Asteelflash\IT-Inventory-Management---AsteelFlash-main\src\ITStockM.Infrastructure\DependencyInjection\InfrastructureLayerServiceCollectionExtensions.cs
+C:\Users\Myasu\OneDrive\Desktop\Asteelflash\IT-Inventory-Management---AsteelFlash-main\src\ITStockM.Infrastructure\Identity\AppUser.cs
+C:\Users\Myasu\OneDrive\Desktop\Asteelflash\IT-Inventory-Management---AsteelFlash-main\src\ITStockM.Infrastructure\Migrations\20260608210334_InitialCreate.cs
+C:\Users\Myasu\OneDrive\Desktop\Asteelflash\IT-Inventory-Management---AsteelFlash-main\src\ITStockM.Infrastructure\Migrations\20260608210334_InitialCreate.Designer.cs
+C:\Users\Myasu\OneDrive\Desktop\Asteelflash\IT-Inventory-Management---AsteelFlash-main\src\ITStockM.Infrastructure\Migrations\20260628162601_AddTicketPriority.cs
+C:\Users\Myasu\OneDrive\Desktop\Asteelflash\IT-Inventory-Management---AsteelFlash-main\src\ITStockM.Infrastructure\Migrations\20260628162601_AddTicketPriority.Designer.cs
+C:\Users\Myasu\OneDrive\Desktop\Asteelflash\IT-Inventory-Management---AsteelFlash-main\src\ITStockM.Infrastructure\Migrations\ITStockManagmentContextModelSnapshot.cs
+C:\Users\Myasu\OneDrive\Desktop\Asteelflash\IT-Inventory-Management---AsteelFlash-main\src\ITStockM.Infrastructure\obj\Debug\net10.0\.NETCoreApp,Version=v10.0.AssemblyAttributes.cs
+C:\Users\Myasu\OneDrive\Desktop\Asteelflash\IT-Inventory-Management---AsteelFlash-main\src\ITStockM.Infrastructure\obj\Debug\net10.0\ITStockM.Infrastructure.AssemblyInfo.cs
+C:\Users\Myasu\OneDrive\Desktop\Asteelflash\IT-Inventory-Management---AsteelFlash-main\src\ITStockM.Infrastructure\obj\Debug\net10.0\ITStockM.Infrastructure.GlobalUsings.g.cs
+C:\Users\Myasu\OneDrive\Desktop\Asteelflash\IT-Inventory-Management---AsteelFlash-main\src\ITStockM.Infrastructure\Persistence\BlankTriggerAddingConvention.cs
+C:\Users\Myasu\OneDrive\Desktop\Asteelflash\IT-Inventory-Management---AsteelFlash-main\src\ITStockM.Infrastructure\Persistence\DatabaseInitializer.cs
+C:\Users\Myasu\OneDrive\Desktop\Asteelflash\IT-Inventory-Management---AsteelFlash-main\src\ITStockM.Infrastructure\Persistence\ITStockManagmentContext.cs
+C:\Users\Myasu\OneDrive\Desktop\Asteelflash\IT-Inventory-Management---AsteelFlash-main\src\ITStockM.Infrastructure\Persistence\ITStockManagmentContextFactory.cs
+C:\Users\Myasu\OneDrive\Desktop\Asteelflash\IT-Inventory-Management---AsteelFlash-main\src\ITStockM.Infrastructure\Persistence\LanSweeperDatabaseInitializer.cs
+C:\Users\Myasu\OneDrive\Desktop\Asteelflash\IT-Inventory-Management---AsteelFlash-main\src\ITStockM.Infrastructure\Repositories\AssignmentRepository.cs
+C:\Users\Myasu\OneDrive\Desktop\Asteelflash\IT-Inventory-Management---AsteelFlash-main\src\ITStockM.Infrastructure\Repositories\DeliveryOrderRepository.cs
+C:\Users\Myasu\OneDrive\Desktop\Asteelflash\IT-Inventory-Management---AsteelFlash-main\src\ITStockM.Infrastructure\Repositories\EfRepository.cs
+C:\Users\Myasu\OneDrive\Desktop\Asteelflash\IT-Inventory-Management---AsteelFlash-main\src\ITStockM.Infrastructure\Repositories\IAssignmentRepository.cs
+C:\Users\Myasu\OneDrive\Desktop\Asteelflash\IT-Inventory-Management---AsteelFlash-main\src\ITStockM.Infrastructure\Repositories\IDeliveryOrderRepository.cs
+C:\Users\Myasu\OneDrive\Desktop\Asteelflash\IT-Inventory-Management---AsteelFlash-main\src\ITStockM.Infrastructure\Repositories\IMaterielRepository.cs
+C:\Users\Myasu\OneDrive\Desktop\Asteelflash\IT-Inventory-Management---AsteelFlash-main\src\ITStockM.Infrastructure\Repositories\IRepository.cs
+C:\Users\Myasu\OneDrive\Desktop\Asteelflash\IT-Inventory-Management---AsteelFlash-main\src\ITStockM.Infrastructure\Repositories\IRequestRepository.cs
+C:\Users\Myasu\OneDrive\Desktop\Asteelflash\IT-Inventory-Management---AsteelFlash-main\src\ITStockM.Infrastructure\Repositories\MaterielRepository.cs
+C:\Users\Myasu\OneDrive\Desktop\Asteelflash\IT-Inventory-Management---AsteelFlash-main\src\ITStockM.Infrastructure\Repositories\RequestRepository.cs
+C:\Users\Myasu\OneDrive\Desktop\Asteelflash\IT-Inventory-Management---AsteelFlash-main\src\ITStockM.Infrastructure\Services\AssetLifecycleService.cs
+C:\Users\Myasu\OneDrive\Desktop\Asteelflash\IT-Inventory-Management---AsteelFlash-main\src\ITStockM.Infrastructure\Services\AssignmentMaterielService.cs
+C:\Users\Myasu\OneDrive\Desktop\Asteelflash\IT-Inventory-Management---AsteelFlash-main\src\ITStockM.Infrastructure\Services\AssignmentService.cs
+C:\Users\Myasu\OneDrive\Desktop\Asteelflash\IT-Inventory-Management---AsteelFlash-main\src\ITStockM.Infrastructure\Services\AuthService.cs
+C:\Users\Myasu\OneDrive\Desktop\Asteelflash\IT-Inventory-Management---AsteelFlash-main\src\ITStockM.Infrastructure\Services\BaseCrudService.cs
+C:\Users\Myasu\OneDrive\Desktop\Asteelflash\IT-Inventory-Management---AsteelFlash-main\src\ITStockM.Infrastructure\Services\CurrentUserService.cs
+C:\Users\Myasu\OneDrive\Desktop\Asteelflash\IT-Inventory-Management---AsteelFlash-main\src\ITStockM.Infrastructure\Services\DateTimeService.cs
+C:\Users\Myasu\OneDrive\Desktop\Asteelflash\IT-Inventory-Management---AsteelFlash-main\src\ITStockM.Infrastructure\Services\DeliveryOrderMaterielService.cs
+C:\Users\Myasu\OneDrive\Desktop\Asteelflash\IT-Inventory-Management---AsteelFlash-main\src\ITStockM.Infrastructure\Services\DeliveryOrderService.cs
+C:\Users\Myasu\OneDrive\Desktop\Asteelflash\IT-Inventory-Management---AsteelFlash-main\src\ITStockM.Infrastructure\Services\EmailBackgroundService.cs
+C:\Users\Myasu\OneDrive\Desktop\Asteelflash\IT-Inventory-Management---AsteelFlash-main\src\ITStockM.Infrastructure\Services\EmailOptions.cs
+C:\Users\Myasu\OneDrive\Desktop\Asteelflash\IT-Inventory-Management---AsteelFlash-main\src\ITStockM.Infrastructure\Services\EmailService.cs
+C:\Users\Myasu\OneDrive\Desktop\Asteelflash\IT-Inventory-Management---AsteelFlash-main\src\ITStockM.Infrastructure\Services\EmailTemplateService.cs
+C:\Users\Myasu\OneDrive\Desktop\Asteelflash\IT-Inventory-Management---AsteelFlash-main\src\ITStockM.Infrastructure\Services\EmployeeService.cs
+C:\Users\Myasu\OneDrive\Desktop\Asteelflash\IT-Inventory-Management---AsteelFlash-main\src\ITStockM.Infrastructure\Services\EventPublisher.cs
+C:\Users\Myasu\OneDrive\Desktop\Asteelflash\IT-Inventory-Management---AsteelFlash-main\src\ITStockM.Infrastructure\Services\LanSweeperService.cs
+C:\Users\Myasu\OneDrive\Desktop\Asteelflash\IT-Inventory-Management---AsteelFlash-main\src\ITStockM.Infrastructure\Services\MaintenanceService.cs
+C:\Users\Myasu\OneDrive\Desktop\Asteelflash\IT-Inventory-Management---AsteelFlash-main\src\ITStockM.Infrastructure\Services\MaterielRecommender.cs
+C:\Users\Myasu\OneDrive\Desktop\Asteelflash\IT-Inventory-Management---AsteelFlash-main\src\ITStockM.Infrastructure\Services\MaterielService.cs
+C:\Users\Myasu\OneDrive\Desktop\Asteelflash\IT-Inventory-Management---AsteelFlash-main\src\ITStockM.Infrastructure\Services\NotificationService.cs
+C:\Users\Myasu\OneDrive\Desktop\Asteelflash\IT-Inventory-Management---AsteelFlash-main\src\ITStockM.Infrastructure\Services\OfferService.cs
+C:\Users\Myasu\OneDrive\Desktop\Asteelflash\IT-Inventory-Management---AsteelFlash-main\src\ITStockM.Infrastructure\Services\OperationNotificationService.cs
+C:\Users\Myasu\OneDrive\Desktop\Asteelflash\IT-Inventory-Management---AsteelFlash-main\src\ITStockM.Infrastructure\Services\ProjectService.cs
+C:\Users\Myasu\OneDrive\Desktop\Asteelflash\IT-Inventory-Management---AsteelFlash-main\src\ITStockM.Infrastructure\Services\RequestService.cs
+C:\Users\Myasu\OneDrive\Desktop\Asteelflash\IT-Inventory-Management---AsteelFlash-main\src\ITStockM.Infrastructure\Services\SmtpHealthChecker.cs
+C:\Users\Myasu\OneDrive\Desktop\Asteelflash\IT-Inventory-Management---AsteelFlash-main\src\ITStockM.Infrastructure\Services\SmtpHealthHostedService.cs
+C:\Users\Myasu\OneDrive\Desktop\Asteelflash\IT-Inventory-Management---AsteelFlash-main\src\ITStockM.Infrastructure\Services\SupplierService.cs
+C:\Users\Myasu\OneDrive\Desktop\Asteelflash\IT-Inventory-Management---AsteelFlash-main\src\ITStockM.Infrastructure\Services\TicketPriorityPredictor.cs
+C:\Users\Myasu\OneDrive\Desktop\Asteelflash\IT-Inventory-Management---AsteelFlash-main\src\ITStockM.Infrastructure\Services\UserService.cs
+C:\Users\Myasu\OneDrive\Desktop\Asteelflash\IT-Inventory-Management---AsteelFlash-main\src\ITStockM.Infrastructure\Services\WarrantyAlertService.cs
+C:\Users\Myasu\OneDrive\Desktop\Asteelflash\IT-Inventory-Management---AsteelFlash-main\src\ITStockM.Infrastructure\Services\WeeklyReportBackgroundService.cs
+C:\Users\Myasu\OneDrive\Desktop\Asteelflash\IT-Inventory-Management---AsteelFlash-main\src\ITStockM.Infrastructure\Services\WeeklyReportService.cs
+C:\Users\Myasu\OneDrive\Desktop\Asteelflash\IT-Inventory-Management---AsteelFlash-main\src\ITStockM.Infrastructure\Services\ActiveDirectory\ActiveDirectoryOptions.cs
+C:\Users\Myasu\OneDrive\Desktop\Asteelflash\IT-Inventory-Management---AsteelFlash-main\src\ITStockM.Infrastructure\Services\ActiveDirectory\ActiveDirectoryService.cs
+C:\Users\Myasu\OneDrive\Desktop\Asteelflash\IT-Inventory-Management---AsteelFlash-main\src\ITStockM.Tests\Application\Features\Events\EventHandlerTests.cs
+C:\Users\Myasu\OneDrive\Desktop\Asteelflash\IT-Inventory-Management---AsteelFlash-main\src\ITStockM.Tests\Application\Features\Events\EventPublisherTests.cs
+C:\Users\Myasu\OneDrive\Desktop\Asteelflash\IT-Inventory-Management---AsteelFlash-main\src\ITStockM.Tests\Domain\ValueObjects\MoneyTests.cs
+C:\Users\Myasu\OneDrive\Desktop\Asteelflash\IT-Inventory-Management---AsteelFlash-main\src\ITStockM.Tests\Domain\ValueObjects\QuantityTests.cs
+C:\Users\Myasu\OneDrive\Desktop\Asteelflash\IT-Inventory-Management---AsteelFlash-main\src\ITStockM.Tests\Domain\ValueObjects\SerialNumberTests.cs
+C:\Users\Myasu\OneDrive\Desktop\Asteelflash\IT-Inventory-Management---AsteelFlash-main\src\ITStockM.Tests\Domain\ValueObjects\WarrantyTests.cs
+C:\Users\Myasu\OneDrive\Desktop\Asteelflash\IT-Inventory-Management---AsteelFlash-main\src\ITStockM.Tests\obj\Debug\net10.0\.NETCoreApp,Version=v10.0.AssemblyAttributes.cs
+C:\Users\Myasu\OneDrive\Desktop\Asteelflash\IT-Inventory-Management---AsteelFlash-main\src\ITStockM.Tests\obj\Debug\net10.0\ITStockM.Tests.AssemblyInfo.cs
+C:\Users\Myasu\OneDrive\Desktop\Asteelflash\IT-Inventory-Management---AsteelFlash-main\src\ITStockM.Tests\obj\Debug\net10.0\ITStockM.Tests.GlobalUsings.g.cs
+C:\Users\Myasu\OneDrive\Desktop\Asteelflash\IT-Inventory-Management---AsteelFlash-main\src\ITStockM.Tests\Repositories\MaterielRepositoryTests.cs
+C:\Users\Myasu\OneDrive\Desktop\Asteelflash\IT-Inventory-Management---AsteelFlash-main\src\ITStockM.Tests\Services\AssignmentServiceTests.cs
+C:\Users\Myasu\OneDrive\Desktop\Asteelflash\IT-Inventory-Management---AsteelFlash-main\src\ITStockM.Tests\Services\EmailServiceTests.cs
+C:\Users\Myasu\OneDrive\Desktop\Asteelflash\IT-Inventory-Management---AsteelFlash-main\src\ITStockM.Tests\Services\NotificationServiceTests.cs
+C:\Users\Myasu\OneDrive\Desktop\Asteelflash\IT-Inventory-Management---AsteelFlash-main\src\ITStockM.Tests\Services\OperationNotificationServiceTests.cs
+C:\Users\Myasu\OneDrive\Desktop\Asteelflash\IT-Inventory-Management---AsteelFlash-main\src\ITStockM.Tests\Ui\PlaywrightFixture.cs
+C:\Users\Myasu\OneDrive\Desktop\Asteelflash\IT-Inventory-Management---AsteelFlash-main\src\ITStockM.Tests\Ui\RoleAccessTests.cs
+C:\Users\Myasu\OneDrive\Desktop\Asteelflash\IT-Inventory-Management---AsteelFlash-main\src\ITStockM.Tests\Ui\UiFactAttribute.cs
+C:\Users\Myasu\OneDrive\Desktop\Asteelflash\IT-Inventory-Management---AsteelFlash-main\src\ITStockM.WebApi\Program.cs
+C:\Users\Myasu\OneDrive\Desktop\Asteelflash\IT-Inventory-Management---AsteelFlash-main\src\ITStockM.WebApi\Components\Layout\MainLayout.razor.cs
+C:\Users\Myasu\OneDrive\Desktop\Asteelflash\IT-Inventory-Management---AsteelFlash-main\src\ITStockM.WebApi\Components\Layout\SideLayout.razor.cs
+C:\Users\Myasu\OneDrive\Desktop\Asteelflash\IT-Inventory-Management---AsteelFlash-main\src\ITStockM.WebApi\Components\Pages\auth\AccessDenied.razor.cs
+C:\Users\Myasu\OneDrive\Desktop\Asteelflash\IT-Inventory-Management---AsteelFlash-main\src\ITStockM.WebApi\Components\Pages\auth\Login.razor.cs
+C:\Users\Myasu\OneDrive\Desktop\Asteelflash\IT-Inventory-Management---AsteelFlash-main\src\ITStockM.WebApi\Controllers\BaseApiController.cs
+C:\Users\Myasu\OneDrive\Desktop\Asteelflash\IT-Inventory-Management---AsteelFlash-main\src\ITStockM.WebApi\Controllers\DashboardController.cs
+C:\Users\Myasu\OneDrive\Desktop\Asteelflash\IT-Inventory-Management---AsteelFlash-main\src\ITStockM.WebApi\Controllers\HealthController.cs
+C:\Users\Myasu\OneDrive\Desktop\Asteelflash\IT-Inventory-Management---AsteelFlash-main\src\ITStockM.WebApi\Controllers\InfrastructureController.cs
+C:\Users\Myasu\OneDrive\Desktop\Asteelflash\IT-Inventory-Management---AsteelFlash-main\src\ITStockM.WebApi\Controllers\MaintenanceController.cs
+C:\Users\Myasu\OneDrive\Desktop\Asteelflash\IT-Inventory-Management---AsteelFlash-main\src\ITStockM.WebApi\Middleware\GlobalExceptionMiddleware.cs
+C:\Users\Myasu\OneDrive\Desktop\Asteelflash\IT-Inventory-Management---AsteelFlash-main\src\ITStockM.WebApi\obj\Debug\net10.0\.NETCoreApp,Version=v10.0.AssemblyAttributes.cs
+C:\Users\Myasu\OneDrive\Desktop\Asteelflash\IT-Inventory-Management---AsteelFlash-main\src\ITStockM.WebApi\obj\Debug\net10.0\EmbeddedAttribute.cs
+C:\Users\Myasu\OneDrive\Desktop\Asteelflash\IT-Inventory-Management---AsteelFlash-main\src\ITStockM.WebApi\obj\Debug\net10.0\ITStockM.WebApi.AssemblyInfo.cs
+C:\Users\Myasu\OneDrive\Desktop\Asteelflash\IT-Inventory-Management---AsteelFlash-main\src\ITStockM.WebApi\obj\Debug\net10.0\ITStockM.WebApi.GlobalUsings.g.cs
+C:\Users\Myasu\OneDrive\Desktop\Asteelflash\IT-Inventory-Management---AsteelFlash-main\src\ITStockM.WebApi\obj\Debug\net10.0\ITStockM.WebApi.MvcApplicationPartsAssemblyInfo.cs
+C:\Users\Myasu\OneDrive\Desktop\Asteelflash\IT-Inventory-Management---AsteelFlash-main\src\ITStockM.WebApi\obj\Debug\net10.0\ValidatableTypeAttribute.cs
+C:\Users\Myasu\OneDrive\Desktop\Asteelflash\IT-Inventory-Management---AsteelFlash-main\src\ITStockM.WebApi\Services\AppThemeService.cs
+C:\Users\Myasu\OneDrive\Desktop\Asteelflash\IT-Inventory-Management---AsteelFlash-main\src\ITStockM.WebApi\Services\CnnService.cs
+C:\Users\Myasu\OneDrive\Desktop\Asteelflash\IT-Inventory-Management---AsteelFlash-main\src\ITStockM.WebApi\Services\CustomAuthenticationStateProvider.cs
+C:\Users\Myasu\OneDrive\Desktop\Asteelflash\IT-Inventory-Management---AsteelFlash-main\src\ITStockM.WebApi\Services\ExcelExportService.cs
+C:\Users\Myasu\OneDrive\Desktop\Asteelflash\IT-Inventory-Management---AsteelFlash-main\src\ITStockM.WebApi\Services\ICnnService.cs
+C:\Users\Myasu\OneDrive\Desktop\Asteelflash\IT-Inventory-Management---AsteelFlash-main\src\ITStockM.WebApi\Services\SmartChatService.cs
+C:\Users\Myasu\OneDrive\Desktop\Asteelflash\IT-Inventory-Management---AsteelFlash-main\src\ITStockM.WebApi\Services\UserSession.cs
+
+==================== FICHIERS PYTHON ====================
+
+==================== FICHIERS ANGULAR ====================
+C:\Users\Myasu\OneDrive\Desktop\Asteelflash\IT-Inventory-Management---AsteelFlash-main\src\ITStockM.Tests\bin\Debug\net10.0\.playwright\package\index.d.ts
+C:\Users\Myasu\OneDrive\Desktop\Asteelflash\IT-Inventory-Management---AsteelFlash-main\src\ITStockM.Tests\bin\Debug\net10.0\.playwright\package\types\protocol.d.ts
+C:\Users\Myasu\OneDrive\Desktop\Asteelflash\IT-Inventory-Management---AsteelFlash-main\src\ITStockM.Tests\bin\Debug\net10.0\.playwright\package\types\structs.d.ts
+C:\Users\Myasu\OneDrive\Desktop\Asteelflash\IT-Inventory-Management---AsteelFlash-main\src\ITStockM.Tests\bin\Debug\net10.0\.playwright\package\types\types.d.ts
+
+==================== FICHIERS HTML ====================
+C:\Users\Myasu\OneDrive\Desktop\Asteelflash\IT-Inventory-Management---AsteelFlash-main\src\ITStockM.Tests\bin\Debug\net10.0\.playwright\package\lib\vite\htmlReport\index.html
+C:\Users\Myasu\OneDrive\Desktop\Asteelflash\IT-Inventory-Management---AsteelFlash-main\src\ITStockM.Tests\bin\Debug\net10.0\.playwright\package\lib\vite\recorder\index.html
+C:\Users\Myasu\OneDrive\Desktop\Asteelflash\IT-Inventory-Management---AsteelFlash-main\src\ITStockM.Tests\bin\Debug\net10.0\.playwright\package\lib\vite\traceViewer\index.html
+C:\Users\Myasu\OneDrive\Desktop\Asteelflash\IT-Inventory-Management---AsteelFlash-main\src\ITStockM.Tests\bin\Debug\net10.0\.playwright\package\lib\vite\traceViewer\snapshot.html
+C:\Users\Myasu\OneDrive\Desktop\Asteelflash\IT-Inventory-Management---AsteelFlash-main\src\ITStockM.Tests\bin\Debug\net10.0\.playwright\package\lib\vite\traceViewer\uiMode.html
+
+==================== FICHIERS RAZOR ====================
+C:\Users\Myasu\OneDrive\Desktop\Asteelflash\IT-Inventory-Management---AsteelFlash-main\src\ITStockM.WebApi\Components\App.razor
+C:\Users\Myasu\OneDrive\Desktop\Asteelflash\IT-Inventory-Management---AsteelFlash-main\src\ITStockM.WebApi\Components\Routes.razor
+C:\Users\Myasu\OneDrive\Desktop\Asteelflash\IT-Inventory-Management---AsteelFlash-main\src\ITStockM.WebApi\Components\_Imports.razor
+C:\Users\Myasu\OneDrive\Desktop\Asteelflash\IT-Inventory-Management---AsteelFlash-main\src\ITStockM.WebApi\Components\Layout\MainLayout.razor
+C:\Users\Myasu\OneDrive\Desktop\Asteelflash\IT-Inventory-Management---AsteelFlash-main\src\ITStockM.WebApi\Components\Layout\PublicLayout.razor
+C:\Users\Myasu\OneDrive\Desktop\Asteelflash\IT-Inventory-Management---AsteelFlash-main\src\ITStockM.WebApi\Components\Layout\SideLayout.razor
+C:\Users\Myasu\OneDrive\Desktop\Asteelflash\IT-Inventory-Management---AsteelFlash-main\src\ITStockM.WebApi\Components\Pages\ArchivedMissionsPage.razor
+C:\Users\Myasu\OneDrive\Desktop\Asteelflash\IT-Inventory-Management---AsteelFlash-main\src\ITStockM.WebApi\Components\Pages\ArchivedRequestsPage.razor
+C:\Users\Myasu\OneDrive\Desktop\Asteelflash\IT-Inventory-Management---AsteelFlash-main\src\ITStockM.WebApi\Components\Pages\AssignmentMaterielsAdminPage.razor
+C:\Users\Myasu\OneDrive\Desktop\Asteelflash\IT-Inventory-Management---AsteelFlash-main\src\ITStockM.WebApi\Components\Pages\AssignmentsAdminPage.razor
+C:\Users\Myasu\OneDrive\Desktop\Asteelflash\IT-Inventory-Management---AsteelFlash-main\src\ITStockM.WebApi\Components\Pages\AssignmentsArchivePage.razor
+C:\Users\Myasu\OneDrive\Desktop\Asteelflash\IT-Inventory-Management---AsteelFlash-main\src\ITStockM.WebApi\Components\Pages\AssignmentsInterface.razor
+C:\Users\Myasu\OneDrive\Desktop\Asteelflash\IT-Inventory-Management---AsteelFlash-main\src\ITStockM.WebApi\Components\Pages\CnnClassificationPage.razor
+C:\Users\Myasu\OneDrive\Desktop\Asteelflash\IT-Inventory-Management---AsteelFlash-main\src\ITStockM.WebApi\Components\Pages\DeliveryOrderHistoryPage.razor
+C:\Users\Myasu\OneDrive\Desktop\Asteelflash\IT-Inventory-Management---AsteelFlash-main\src\ITStockM.WebApi\Components\Pages\DeliveryOrderMaterielsAdminPage.razor
+C:\Users\Myasu\OneDrive\Desktop\Asteelflash\IT-Inventory-Management---AsteelFlash-main\src\ITStockM.WebApi\Components\Pages\DeliveryOrderPage.razor
+C:\Users\Myasu\OneDrive\Desktop\Asteelflash\IT-Inventory-Management---AsteelFlash-main\src\ITStockM.WebApi\Components\Pages\DeliveryOrdersAdminPage.razor
+C:\Users\Myasu\OneDrive\Desktop\Asteelflash\IT-Inventory-Management---AsteelFlash-main\src\ITStockM.WebApi\Components\Pages\Docs.razor
+C:\Users\Myasu\OneDrive\Desktop\Asteelflash\IT-Inventory-Management---AsteelFlash-main\src\ITStockM.WebApi\Components\Pages\EmployeesAdminPage.razor
+C:\Users\Myasu\OneDrive\Desktop\Asteelflash\IT-Inventory-Management---AsteelFlash-main\src\ITStockM.WebApi\Components\Pages\Index.razor
+C:\Users\Myasu\OneDrive\Desktop\Asteelflash\IT-Inventory-Management---AsteelFlash-main\src\ITStockM.WebApi\Components\Pages\InfrastructurePage.razor
+C:\Users\Myasu\OneDrive\Desktop\Asteelflash\IT-Inventory-Management---AsteelFlash-main\src\ITStockM.WebApi\Components\Pages\LanSweeperPage.razor
+C:\Users\Myasu\OneDrive\Desktop\Asteelflash\IT-Inventory-Management---AsteelFlash-main\src\ITStockM.WebApi\Components\Pages\LifecyclePredictionPage.razor
+C:\Users\Myasu\OneDrive\Desktop\Asteelflash\IT-Inventory-Management---AsteelFlash-main\src\ITStockM.WebApi\Components\Pages\MaintenancePage.razor
+C:\Users\Myasu\OneDrive\Desktop\Asteelflash\IT-Inventory-Management---AsteelFlash-main\src\ITStockM.WebApi\Components\Pages\MaterialsViewInterface.razor
+C:\Users\Myasu\OneDrive\Desktop\Asteelflash\IT-Inventory-Management---AsteelFlash-main\src\ITStockM.WebApi\Components\Pages\MaterialsViewPdr.razor
+C:\Users\Myasu\OneDrive\Desktop\Asteelflash\IT-Inventory-Management---AsteelFlash-main\src\ITStockM.WebApi\Components\Pages\MaterielsAdmin.razor
+C:\Users\Myasu\OneDrive\Desktop\Asteelflash\IT-Inventory-Management---AsteelFlash-main\src\ITStockM.WebApi\Components\Pages\OffersAdminPage.razor
+C:\Users\Myasu\OneDrive\Desktop\Asteelflash\IT-Inventory-Management---AsteelFlash-main\src\ITStockM.WebApi\Components\Pages\PendingDeliveriesPage.razor
+C:\Users\Myasu\OneDrive\Desktop\Asteelflash\IT-Inventory-Management---AsteelFlash-main\src\ITStockM.WebApi\Components\Pages\ProjectsAdminPage.razor
+C:\Users\Myasu\OneDrive\Desktop\Asteelflash\IT-Inventory-Management---AsteelFlash-main\src\ITStockM.WebApi\Components\Pages\PurchasePage.razor
+C:\Users\Myasu\OneDrive\Desktop\Asteelflash\IT-Inventory-Management---AsteelFlash-main\src\ITStockM.WebApi\Components\Pages\RequestsAdminPage.razor
+C:\Users\Myasu\OneDrive\Desktop\Asteelflash\IT-Inventory-Management---AsteelFlash-main\src\ITStockM.WebApi\Components\Pages\SuppliersAdminPage.razor
+C:\Users\Myasu\OneDrive\Desktop\Asteelflash\IT-Inventory-Management---AsteelFlash-main\src\ITStockM.WebApi\Components\Pages\SuppliersPage.razor
+C:\Users\Myasu\OneDrive\Desktop\Asteelflash\IT-Inventory-Management---AsteelFlash-main\src\ITStockM.WebApi\Components\Pages\auth\AccessDenied.razor
+C:\Users\Myasu\OneDrive\Desktop\Asteelflash\IT-Inventory-Management---AsteelFlash-main\src\ITStockM.WebApi\Components\Pages\auth\Login.razor
+C:\Users\Myasu\OneDrive\Desktop\Asteelflash\IT-Inventory-Management---AsteelFlash-main\src\ITStockM.WebApi\Components\Pages\auth\Logout.razor
+C:\Users\Myasu\OneDrive\Desktop\Asteelflash\IT-Inventory-Management---AsteelFlash-main\src\ITStockM.WebApi\Components\Pages\auth\RedirectToAccessDenied.razor
+C:\Users\Myasu\OneDrive\Desktop\Asteelflash\IT-Inventory-Management---AsteelFlash-main\src\ITStockM.WebApi\Components\Pages\auth\RedirectToLogin.razor
+C:\Users\Myasu\OneDrive\Desktop\Asteelflash\IT-Inventory-Management---AsteelFlash-main\src\ITStockM.WebApi\Components\Shared\ChartCard.razor
+C:\Users\Myasu\OneDrive\Desktop\Asteelflash\IT-Inventory-Management---AsteelFlash-main\src\ITStockM.WebApi\Components\Shared\CnnImageClassifier.razor
+C:\Users\Myasu\OneDrive\Desktop\Asteelflash\IT-Inventory-Management---AsteelFlash-main\src\ITStockM.WebApi\Components\Shared\SidebarItem.razor
+C:\Users\Myasu\OneDrive\Desktop\Asteelflash\IT-Inventory-Management---AsteelFlash-main\src\ITStockM.WebApi\Components\Shared\SmartChatWidget.razor
+C:\Users\Myasu\OneDrive\Desktop\Asteelflash\IT-Inventory-Management---AsteelFlash-main\src\ITStockM.WebApi\Components\Shared\StatCard.razor
+C:\Users\Myasu\OneDrive\Desktop\Asteelflash\IT-Inventory-Management---AsteelFlash-main\src\ITStockM.WebApi\Components\Shared\ThemeToggle.razor
+
+==================== FICHIERS JSON ====================
+C:\Users\Myasu\OneDrive\Desktop\Asteelflash\IT-Inventory-Management---AsteelFlash-main\global.json
+C:\Users\Myasu\OneDrive\Desktop\Asteelflash\IT-Inventory-Management---AsteelFlash-main\.vs\ITStockM\v18\DocumentLayout.backup.json
+C:\Users\Myasu\OneDrive\Desktop\Asteelflash\IT-Inventory-Management---AsteelFlash-main\.vs\ITStockM\v18\DocumentLayout.json
+C:\Users\Myasu\OneDrive\Desktop\Asteelflash\IT-Inventory-Management---AsteelFlash-main\src\ITStockM.Application\bin\Debug\net10.0\ITStockM.Application.deps.json
+C:\Users\Myasu\OneDrive\Desktop\Asteelflash\IT-Inventory-Management---AsteelFlash-main\src\ITStockM.Application\obj\ITStockM.Application.csproj.nuget.dgspec.json
+C:\Users\Myasu\OneDrive\Desktop\Asteelflash\IT-Inventory-Management---AsteelFlash-main\src\ITStockM.Application\obj\project.assets.json
+C:\Users\Myasu\OneDrive\Desktop\Asteelflash\IT-Inventory-Management---AsteelFlash-main\src\ITStockM.Application\obj\Debug\net10.0\ITStockM.Application.sourcelink.json
+C:\Users\Myasu\OneDrive\Desktop\Asteelflash\IT-Inventory-Management---AsteelFlash-main\src\ITStockM.Domain\bin\Debug\net10.0\ITStockM.Domain.deps.json
+C:\Users\Myasu\OneDrive\Desktop\Asteelflash\IT-Inventory-Management---AsteelFlash-main\src\ITStockM.Domain\obj\ITStockM.Domain.csproj.nuget.dgspec.json
+C:\Users\Myasu\OneDrive\Desktop\Asteelflash\IT-Inventory-Management---AsteelFlash-main\src\ITStockM.Domain\obj\project.assets.json
+C:\Users\Myasu\OneDrive\Desktop\Asteelflash\IT-Inventory-Management---AsteelFlash-main\src\ITStockM.Domain\obj\Debug\net10.0\ITStockM.Domain.sourcelink.json
+C:\Users\Myasu\OneDrive\Desktop\Asteelflash\IT-Inventory-Management---AsteelFlash-main\src\ITStockM.Infrastructure\bin\Debug\net10.0\ITStockM.Infrastructure.deps.json
+C:\Users\Myasu\OneDrive\Desktop\Asteelflash\IT-Inventory-Management---AsteelFlash-main\src\ITStockM.Infrastructure\obj\ITStockM.Infrastructure.csproj.nuget.dgspec.json
+C:\Users\Myasu\OneDrive\Desktop\Asteelflash\IT-Inventory-Management---AsteelFlash-main\src\ITStockM.Infrastructure\obj\project.assets.json
+C:\Users\Myasu\OneDrive\Desktop\Asteelflash\IT-Inventory-Management---AsteelFlash-main\src\ITStockM.Infrastructure\obj\Debug\net10.0\ITStockM.Infrastructure.sourcelink.json
+C:\Users\Myasu\OneDrive\Desktop\Asteelflash\IT-Inventory-Management---AsteelFlash-main\src\ITStockM.Tests\bin\Debug\net10.0\appsettings.Development.json
+C:\Users\Myasu\OneDrive\Desktop\Asteelflash\IT-Inventory-Management---AsteelFlash-main\src\ITStockM.Tests\bin\Debug\net10.0\appsettings.json
+C:\Users\Myasu\OneDrive\Desktop\Asteelflash\IT-Inventory-Management---AsteelFlash-main\src\ITStockM.Tests\bin\Debug\net10.0\ITStockM.Tests.deps.json
+C:\Users\Myasu\OneDrive\Desktop\Asteelflash\IT-Inventory-Management---AsteelFlash-main\src\ITStockM.Tests\bin\Debug\net10.0\ITStockM.Tests.runtimeconfig.json
+C:\Users\Myasu\OneDrive\Desktop\Asteelflash\IT-Inventory-Management---AsteelFlash-main\src\ITStockM.Tests\bin\Debug\net10.0\ITStockM.WebApi.deps.json
+C:\Users\Myasu\OneDrive\Desktop\Asteelflash\IT-Inventory-Management---AsteelFlash-main\src\ITStockM.Tests\bin\Debug\net10.0\ITStockM.WebApi.runtimeconfig.json
+C:\Users\Myasu\OneDrive\Desktop\Asteelflash\IT-Inventory-Management---AsteelFlash-main\src\ITStockM.Tests\bin\Debug\net10.0\ITStockM.WebApi.staticwebassets.endpoints.json
+C:\Users\Myasu\OneDrive\Desktop\Asteelflash\IT-Inventory-Management---AsteelFlash-main\src\ITStockM.Tests\bin\Debug\net10.0\ITStockM.WebApi.staticwebassets.runtime.json
+C:\Users\Myasu\OneDrive\Desktop\Asteelflash\IT-Inventory-Management---AsteelFlash-main\src\ITStockM.Tests\bin\Debug\net10.0\.playwright\package\api.json
+C:\Users\Myasu\OneDrive\Desktop\Asteelflash\IT-Inventory-Management---AsteelFlash-main\src\ITStockM.Tests\bin\Debug\net10.0\.playwright\package\browsers.json
+C:\Users\Myasu\OneDrive\Desktop\Asteelflash\IT-Inventory-Management---AsteelFlash-main\src\ITStockM.Tests\bin\Debug\net10.0\.playwright\package\package.json
+C:\Users\Myasu\OneDrive\Desktop\Asteelflash\IT-Inventory-Management---AsteelFlash-main\src\ITStockM.Tests\bin\Debug\net10.0\.playwright\package\lib\server\deviceDescriptorsSource.json
+C:\Users\Myasu\OneDrive\Desktop\Asteelflash\IT-Inventory-Management---AsteelFlash-main\src\ITStockM.Tests\obj\ITStockM.Tests.csproj.nuget.dgspec.json
+C:\Users\Myasu\OneDrive\Desktop\Asteelflash\IT-Inventory-Management---AsteelFlash-main\src\ITStockM.Tests\obj\project.assets.json
+C:\Users\Myasu\OneDrive\Desktop\Asteelflash\IT-Inventory-Management---AsteelFlash-main\src\ITStockM.Tests\obj\Debug\net10.0\ITStockM.Tests.sourcelink.json
+C:\Users\Myasu\OneDrive\Desktop\Asteelflash\IT-Inventory-Management---AsteelFlash-main\src\ITStockM.WebApi\appsettings.Development.json
+C:\Users\Myasu\OneDrive\Desktop\Asteelflash\IT-Inventory-Management---AsteelFlash-main\src\ITStockM.WebApi\appsettings.json
+C:\Users\Myasu\OneDrive\Desktop\Asteelflash\IT-Inventory-Management---AsteelFlash-main\src\ITStockM.WebApi\bin\Debug\net10.0\appsettings.Development.json
+C:\Users\Myasu\OneDrive\Desktop\Asteelflash\IT-Inventory-Management---AsteelFlash-main\src\ITStockM.WebApi\bin\Debug\net10.0\appsettings.json
+C:\Users\Myasu\OneDrive\Desktop\Asteelflash\IT-Inventory-Management---AsteelFlash-main\src\ITStockM.WebApi\bin\Debug\net10.0\ITStockM.WebApi.deps.json
+C:\Users\Myasu\OneDrive\Desktop\Asteelflash\IT-Inventory-Management---AsteelFlash-main\src\ITStockM.WebApi\bin\Debug\net10.0\ITStockM.WebApi.runtimeconfig.json
+C:\Users\Myasu\OneDrive\Desktop\Asteelflash\IT-Inventory-Management---AsteelFlash-main\src\ITStockM.WebApi\bin\Debug\net10.0\ITStockM.WebApi.staticwebassets.endpoints.json
+C:\Users\Myasu\OneDrive\Desktop\Asteelflash\IT-Inventory-Management---AsteelFlash-main\src\ITStockM.WebApi\bin\Debug\net10.0\ITStockM.WebApi.staticwebassets.runtime.json
+C:\Users\Myasu\OneDrive\Desktop\Asteelflash\IT-Inventory-Management---AsteelFlash-main\src\ITStockM.WebApi\obj\ITStockM.WebApi.csproj.nuget.dgspec.json
+C:\Users\Myasu\OneDrive\Desktop\Asteelflash\IT-Inventory-Management---AsteelFlash-main\src\ITStockM.WebApi\obj\project.assets.json
+C:\Users\Myasu\OneDrive\Desktop\Asteelflash\IT-Inventory-Management---AsteelFlash-main\src\ITStockM.WebApi\obj\Debug\net10.0\ITStockM.WebApi.sourcelink.json
+C:\Users\Myasu\OneDrive\Desktop\Asteelflash\IT-Inventory-Management---AsteelFlash-main\src\ITStockM.WebApi\obj\Debug\net10.0\rbcswa.dswa.cache.json
+C:\Users\Myasu\OneDrive\Desktop\Asteelflash\IT-Inventory-Management---AsteelFlash-main\src\ITStockM.WebApi\obj\Debug\net10.0\rjimswa.dswa.cache.json
+C:\Users\Myasu\OneDrive\Desktop\Asteelflash\IT-Inventory-Management---AsteelFlash-main\src\ITStockM.WebApi\obj\Debug\net10.0\rjsmcshtml.dswa.cache.json
+C:\Users\Myasu\OneDrive\Desktop\Asteelflash\IT-Inventory-Management---AsteelFlash-main\src\ITStockM.WebApi\obj\Debug\net10.0\rjsmrazor.dswa.cache.json
+C:\Users\Myasu\OneDrive\Desktop\Asteelflash\IT-Inventory-Management---AsteelFlash-main\src\ITStockM.WebApi\obj\Debug\net10.0\rpswa.dswa.cache.json
+C:\Users\Myasu\OneDrive\Desktop\Asteelflash\IT-Inventory-Management---AsteelFlash-main\src\ITStockM.WebApi\obj\Debug\net10.0\staticwebassets.build.endpoints.json
+C:\Users\Myasu\OneDrive\Desktop\Asteelflash\IT-Inventory-Management---AsteelFlash-main\src\ITStockM.WebApi\obj\Debug\net10.0\staticwebassets.build.json
+C:\Users\Myasu\OneDrive\Desktop\Asteelflash\IT-Inventory-Management---AsteelFlash-main\src\ITStockM.WebApi\obj\Debug\net10.0\staticwebassets.development.json
+C:\Users\Myasu\OneDrive\Desktop\Asteelflash\IT-Inventory-Management---AsteelFlash-main\src\ITStockM.WebApi\Properties\launchSettings.json
+
+==================== FICHIERS SQL ====================
+C:\Users\Myasu\OneDrive\Desktop\Asteelflash\IT-Inventory-Management---AsteelFlash-main\scripts\fix_AspNetUsers.sql
+
+==================== DOCKER ====================
+C:\Users\Myasu\OneDrive\Desktop\Asteelflash\IT-Inventory-Management---AsteelFlash-main\Dockerfile
+C:\Users\Myasu\OneDrive\Desktop\Asteelflash\IT-Inventory-Management---AsteelFlash-main\docker-compose.yml

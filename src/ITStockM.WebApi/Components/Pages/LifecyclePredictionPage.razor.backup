@@ -1,0 +1,305 @@
+@page "/lifecycle-prediction"
+@using ITStockM.Domain.Entities
+@using ITStockM.Domain.Enums
+@using ITStockM.Services.Interfaces
+@using ITStockM.Services.Materiels
+@using ITStockM.Application.Common.Interfaces
+@using Microsoft.AspNetCore.Authorization
+@using Microsoft.EntityFrameworkCore
+@using Radzen.Blazor
+@attribute [Authorize(Roles = "Admin,IT,Infrastructure")]
+@inject IAssetLifecycleService LifecycleService
+@inject IMaterielService MaterielService
+@inject IApplicationDbContext DbContext
+@inject ITicketPriorityPredictor PriorityPredictor
+@inject IMaterielRecommender MaterielRecommender
+@inject NotificationService NotificationService
+@inject ILogger<LifecyclePredictionPage> Logger
+
+<PageTitle>Lifecycle & Prediction — IT Stock Management</PageTitle>
+
+<div class="page-container">
+    <div class="page-header">
+        <div class="flex-between page-header-wrap">
+            <div>
+                <h1>Lifecycle & Prediction</h1>
+                <p class="page-subtitle">Asset lifecycle stages, health predictions, and ML-powered recommendations.</p>
+            </div>
+            <div class="header-actions">
+                <RadzenButton Icon="model_training" Text="Train ML Models" ButtonStyle="ButtonStyle.Primary"
+                              Click="@TrainModelsAsync" Disabled="@isTraining" />
+            </div>
+        </div>
+    </div>
+
+    @if (!string.IsNullOrWhiteSpace(loadError))
+    {
+        <RadzenAlert AlertStyle="AlertStyle.Danger" Variant="Variant.Flat" Closable="false">
+            @loadError
+        </RadzenAlert>
+    }
+
+    <div class="grid-3">
+        <div class="content-section metric-card">
+            <span class="metric-label">Lifecycle Records</span>
+            <span class="metric-value">@stages.Count</span>
+            <span class="metric-detail">Current stage entries</span>
+        </div>
+        <div class="content-section metric-card">
+            <span class="metric-label">End of Life</span>
+            <span class="metric-value text-warning">@eolAssets.Count</span>
+            <span class="metric-detail">Assets nearing end of life</span>
+        </div>
+        <div class="content-section metric-card">
+            <span class="metric-label">Predictions</span>
+            <span class="metric-value text-primary">@predictions.Count</span>
+            <span class="metric-detail">Assets with health predictions</span>
+        </div>
+    </div>
+
+    <div class="page-content">
+        <div class="content-section">
+            <h2 class="section-title">Current Lifecycle Stages</h2>
+            <p class="section-subtitle">Assets grouped by their current lifecycle stage.</p>
+
+            @if (stageGroups.Count == 0)
+            {
+                <RadzenAlert AlertStyle="AlertStyle.Info" Variant="Variant.Flat">No lifecycle records found.</RadzenAlert>
+            }
+            else
+            {
+                <RadzenDataGrid Data="@stageGroups" AllowFiltering="false" AllowPaging="false"
+                                AllowSorting="true" class="rz-grid-full">
+                    <RadzenDataGridColumn Property="Stage" Title="Stage" Sortable="true" Width="200px">
+                        <Template Context="g">
+                            <span class="stage-badge stage-@g.Stage.ToLowerInvariant()">@g.Stage</span>
+                        </Template>
+                    </RadzenDataGridColumn>
+                    <RadzenDataGridColumn Property="AssetCount" Title="Asset Count" Sortable="true" Width="150px" />
+                    <RadzenDataGridColumn Title="Assets" Sortable="false">
+                        <Template Context="g">
+                            <span>@string.Join(", ", g.Assets.Take(5).Select(a => a.MaterielName))@(g.Assets.Count > 5 ? ", ..." : "")</span>
+                        </Template>
+                    </RadzenDataGridColumn>
+                </RadzenDataGrid>
+            }
+        </div>
+
+        <div class="content-section">
+            <h2 class="section-title">Assets Nearing End of Life</h2>
+            <p class="section-subtitle">Assets whose warranty or lifetime expires within 6 months.</p>
+
+            @if (eolAssets.Count == 0)
+            {
+                <RadzenAlert AlertStyle="AlertStyle.Info" Variant="Variant.Flat">
+                    No assets are nearing end of life within the next 6 months. All warranties and expected lifetimes are current.
+                </RadzenAlert>
+            }
+            else
+            {
+                <RadzenDataGrid Data="@eolAssets" AllowFiltering="true" AllowPaging="true" PageSize="10"
+                                AllowSorting="true" ShowPagingSummary="true" class="rz-grid-full">
+                    <RadzenDataGridColumn Property="MaterielName" Title="Asset" Sortable="true" />
+                    <RadzenDataGridColumn Property="Type" Title="Type" Sortable="true" />
+                    <RadzenDataGridColumn Property="SerialNumber" Title="Serial" Sortable="true" />
+                    <RadzenDataGridColumn Property="Warranty" Title="Warranty Until" Sortable="true">
+                        <Template Context="m">
+                            <span>@m.Warranty.ToString("dd/MM/yyyy")</span>
+                        </Template>
+                    </RadzenDataGridColumn>
+                    <RadzenDataGridColumn Property="CurrentHealthScore" Title="Health %" Sortable="true">
+                        <Template Context="m">
+                            @if (m.CurrentHealthScore.HasValue)
+                            {
+                                <span class="health-score health-@HealthStatusClass(m.CurrentHealthScore.Value)">@m.CurrentHealthScore.Value.ToString("F0")%</span>
+                            }
+                            else
+                            {
+                                <span class="text-muted">—</span>
+                            }
+                        </Template>
+                    </RadzenDataGridColumn>
+                    <RadzenDataGridColumn Property="LifecycleStatus" Title="Status" Sortable="true" />
+                </RadzenDataGrid>
+            }
+        </div>
+
+        <div class="content-section">
+            <h2 class="section-title">Asset Health Predictions</h2>
+            <p class="section-subtitle">ML-based health scores, predicted failure dates, and replacement recommendations.</p>
+
+            @if (predictions.Count == 0)
+            {
+                <RadzenAlert AlertStyle="AlertStyle.Warning" Variant="Variant.Flat">
+                    No health predictions available. Run the <strong>Asset Health Prediction</strong> service to generate predictions from existing asset data.
+                </RadzenAlert>
+            }
+            else
+            {
+                <RadzenDataGrid Data="@predictions" AllowFiltering="true" AllowPaging="true" PageSize="10"
+                                AllowSorting="true" ShowPagingSummary="true" class="rz-grid-full">
+                    <RadzenDataGridColumn Property="Materiel.MaterielName" Title="Asset" Sortable="true" />
+                    <RadzenDataGridColumn Property="Materiel.Type" Title="Type" Sortable="true" />
+                    <RadzenDataGridColumn Property="HealthScore" Title="Health Score" Sortable="true">
+                        <Template Context="p">
+                            <div class="health-bar-wrapper">
+                                <div class="health-bar" style="width: @((double)p.HealthScore)%"></div>
+                            </div>
+                            <small>@p.HealthScore.ToString("F1")%</small>
+                        </Template>
+                    </RadzenDataGridColumn>
+                    <RadzenDataGridColumn Property="HealthStatus" Title="Status" Sortable="true">
+                        <Template Context="p">
+                            <span class="health-status health-@p.HealthStatus.ToLowerInvariant()">@p.HealthStatus</span>
+                        </Template>
+                    </RadzenDataGridColumn>
+                    <RadzenDataGridColumn Title="Predicted Failure" Sortable="true">
+                        <Template Context="p">
+                            @if (p.PredictedFailureDate.HasValue)
+                            {
+                                <span>@p.PredictedFailureDate.Value.ToString("dd/MM/yyyy")</span>
+                            }
+                            else
+                            {
+                                <span class="text-muted">—</span>
+                            }
+                        </Template>
+                    </RadzenDataGridColumn>
+                    <RadzenDataGridColumn Title="Replace By" Sortable="true">
+                        <Template Context="p">
+                            @if (p.RecommendedReplacementDate.HasValue)
+                            {
+                                <span>@p.RecommendedReplacementDate.Value.ToString("dd/MM/yyyy")</span>
+                            }
+                            else
+                            {
+                                <span class="text-muted">—</span>
+                            }
+                        </Template>
+                    </RadzenDataGridColumn>
+                    <RadzenDataGridColumn Property="EstimatedReplacementCost" Title="Est. Cost" Sortable="true">
+                        <Template Context="p">
+                            @if (p.EstimatedReplacementCost.HasValue)
+                            {
+                                <span>@p.EstimatedReplacementCost.Value.ToString("C2")</span>
+                            }
+                            else
+                            {
+                                <span class="text-muted">—</span>
+                            }
+                        </Template>
+                    </RadzenDataGridColumn>
+                    <RadzenDataGridColumn Property="RecommendationReason" Title="Reason" Sortable="false">
+                        <Template Context="p">
+                            @if (!string.IsNullOrEmpty(p.RecommendationReason) && p.RecommendationReason.Length > 80)
+                            {
+                                <span title="@p.RecommendationReason">@p.RecommendationReason[..80]...</span>
+                            }
+                            else
+                            {
+                                <span>@p.RecommendationReason</span>
+                            }
+                        </Template>
+                    </RadzenDataGridColumn>
+                </RadzenDataGrid>
+            }
+        </div>
+    </div>
+</div>
+
+@code {
+    private List<AssetLifecycleRecord> stages = new();
+    private List<Materiel> eolAssets = new();
+    private List<AssetPrediction> predictions = new();
+    private List<LifecycleStageGroup> stageGroups = new();
+
+    private string loadError = "";
+    private bool isTraining;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadDataAsync();
+    }
+
+    private async Task LoadDataAsync()
+    {
+        try
+        {
+            loadError = "";
+
+            var allStages = await LifecycleService.GetCurrentStagesAsync();
+            stages = allStages.ToList();
+            Logger.LogInformation("Loaded {Count} lifecycle stages", stages.Count);
+
+            var eol = await LifecycleService.GetAssetsNearingEndOfLifeAsync(6);
+            eolAssets = eol.ToList();
+            Logger.LogInformation("Loaded {Count} near-EOL assets", eolAssets.Count);
+
+            predictions = await DbContext.AssetPredictions
+                .Include(p => p.Materiel)
+                .OrderByDescending(p => p.CalculatedAt)
+                .ToListAsync();
+            Logger.LogInformation("Loaded {Count} predictions", predictions.Count);
+
+            var allMateriels = (await MaterielService.GetMateriels()).ToList();
+            Logger.LogInformation("Loaded {Count} materiels", allMateriels.Count);
+
+            var groups = stages
+                .Where(s => !s.IsDeleted)
+                .GroupBy(s => s.Stage)
+                .ToList();
+            Logger.LogInformation("Created {Count} stage groups", groups.Count);
+
+            stageGroups = groups.Select(g =>
+            {
+                var ids = g.Select(s => s.MaterielId).Distinct().ToList();
+                var assets = allMateriels.Where(m => ids.Contains(m.Id)).ToList();
+                return new LifecycleStageGroup
+                {
+                    Stage = g.Key,
+                    AssetCount = assets.Count,
+                    Assets = assets
+                };
+            }).ToList();
+            Logger.LogInformation("Populated {Count} stage groups for grid", stageGroups.Count);
+        }
+        catch (Exception ex)
+        {
+            loadError = $"Failed to load data: {ex.Message}";
+            Logger.LogError(ex, "Error loading lifecycle/prediction data");
+        }
+    }
+
+    private sealed class LifecycleStageGroup
+    {
+        public string Stage { get; set; } = "";
+        public int AssetCount { get; set; }
+        public List<Materiel> Assets { get; set; } = new();
+    }
+
+    private async Task TrainModelsAsync()
+    {
+        isTraining = true;
+        try
+        {
+            await PriorityPredictor.TrainModelAsync();
+            await MaterielRecommender.TrainModelAsync();
+            NotificationService.Notify(NotificationSeverity.Success, "ML models trained successfully.");
+        }
+        catch (Exception ex)
+        {
+            NotificationService.Notify(NotificationSeverity.Error, $"Training failed: {ex.Message}");
+        }
+        finally
+        {
+            isTraining = false;
+        }
+    }
+
+    private static string HealthStatusClass(decimal score)
+    {
+        if (score >= 80) return "good";
+        if (score >= 50) return "warning";
+        return "critical";
+    }
+}

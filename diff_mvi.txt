@@ -1,0 +1,396 @@
+diff --git a/IT-Inventory-Management---AsteelFlash-main/src/ITStockM.WebApi/Components/Pages/MaterialsViewInterface.razor b/IT-Inventory-Management---AsteelFlash-main/src/ITStockM.WebApi/Components/Pages/MaterialsViewInterface.razor
+index c83122e..83346a6 100644
+--- a/IT-Inventory-Management---AsteelFlash-main/src/ITStockM.WebApi/Components/Pages/MaterialsViewInterface.razor
++++ b/IT-Inventory-Management---AsteelFlash-main/src/ITStockM.WebApi/Components/Pages/MaterialsViewInterface.razor
+@@ -3,10 +3,13 @@
+ @using ITStockM.Services.Materiels
+ @using ITStockM.Services.Suppliers
+ @using Microsoft.AspNetCore.Authorization
++@using ITStockM.Application.Common.Interfaces
+ @attribute [Authorize(Roles = "Admin,Purchasing,IT")]
+ @inject IMaterielService MaterielService
+ @inject ISupplierService SupplierService
+-@inject NotificationService NotificationService
++@inject IQrCodeService QrCodeService
++@inject NotificationService ISnackbar
++@inject NavigationManager Navigation
+ @inject IJSRuntime JS
+ 
+ <PageTitle>Materials View - IT Stock Management</PageTitle>
+@@ -18,7 +21,7 @@
+                 <h1>Materials Inventory</h1>
+                 <p class="page-subtitle">Full inventory management for IT, Purchasing, and Admin roles.</p>
+             </div>
+-            <RadzenButton Icon="add_circle"
++            <Button Icon="add_circle"
+                           Text="Add Material"
+                           ButtonStyle="ButtonStyle.Primary"
+                           Shade="Shade.Lighter"
+@@ -65,12 +68,12 @@
+             </div>
+ 
+             <div class="toolbar-group toolbar-group-end">
+-                <RadzenButton Icon="file_download"
++                <Button Icon="file_download"
+                               Text="Export Excel"
+                               ButtonStyle="ButtonStyle.Success"
+                               Shade="Shade.Lighter"
+                               Click="@ExportExcelAsync" />
+-                <RadzenButton Icon="refresh"
++                <Button Icon="refresh"
+                               Text="Refresh"
+                               ButtonStyle="ButtonStyle.Light"
+                               Shade="Shade.Lighter"
+@@ -80,7 +83,7 @@
+ 
+         @if (!string.IsNullOrWhiteSpace(loadError))
+         {
+-            <RadzenAlert AlertStyle="AlertStyle.Danger"
++            <Alert AlertStyle="AlertStyle.Danger"
+                          Variant="Variant.Flat"
+                          Shade="Shade.Lighter"
+                          Text="@loadError" />
+@@ -89,21 +92,21 @@
+         @if (isLoading)
+         {
+             <div class="content-placeholder loading">
+-                <RadzenIcon Icon="inventory_2" Style="font-size: 42px;" />
++                <Icon Icon="inventory_2" Style="font-size: 42px;" />
+                 <h2>Loading inventory...</h2>
+             </div>
+         }
+         else if (filteredMateriels.Count == 0)
+         {
+             <div class="content-placeholder">
+-                <RadzenIcon Icon="search_off" Style="font-size: 42px;" />
++                <Icon Icon="search_off" Style="font-size: 42px;" />
+                 <h2>No materials found</h2>
+                 <p>Try a different search or filter, or add a new material.</p>
+             </div>
+         }
+         else
+         {
+-            <RadzenDataGrid Data="@filteredMateriels"
++            <DataGrid Data="@filteredMateriels"
+                             TItem="Materiel"
+                             AllowPaging="true"
+                             AllowSorting="true"
+@@ -111,39 +114,58 @@
+                             Responsive="true"
+                             Class="inventory-grid">
+                 <Columns>
+-                    <RadzenDataGridColumn TItem="Materiel" Property="MaterielName" Title="Name" />
+-                    <RadzenDataGridColumn TItem="Materiel" Property="Type" Title="Type" />
+-                    <RadzenDataGridColumn TItem="Materiel" Property="SerialNumber" Title="Serial #" />
+-                    <RadzenDataGridColumn TItem="Materiel" Property="QuantityITStock" Title="IT Stock" />
+-                    <RadzenDataGridColumn TItem="Materiel" Title="Supplier">
++                    <DataGridColumn TItem="Materiel" Title="Asset Tag" Sortable="true" Width="110px">
+                         <Template Context="item">
+-                            @(item.Supplier?.SupplierName ?? "—")
++                            <span class="asset-tag">AST-@item.Id.ToString("D5")</span>
+                         </Template>
+-                    </RadzenDataGridColumn>
+-                    <RadzenDataGridColumn TItem="Materiel" Property="Warranty" Title="Warranty">
++                    </DataGridColumn>
++                    <DataGridColumn TItem="Materiel" Property="MaterielName" Title="Name" />
++                    <DataGridColumn TItem="Materiel" Property="Type" Title="Category" />
++                    <DataGridColumn TItem="Materiel" Title="Status" Width="130px">
+                         <Template Context="item">
+-                            @item.Warranty.ToString("yyyy-MM-dd")
++                            <span class="lifecycle-badge lifecycle-@(item.LifecycleStatus?.Replace(" ", "") ?? "unknown")">
++                                @(item.LifecycleStatus ?? "—")
++                            </span>
+                         </Template>
+-                    </RadzenDataGridColumn>
+-                    <RadzenDataGridColumn TItem="Materiel" Property="LifecycleStatus" Title="Lifecycle" />
+-                    <RadzenDataGridColumn TItem="Materiel" Title="Actions" Filterable="false" Sortable="false" Width="190px">
++                    </DataGridColumn>
++                    <DataGridColumn TItem="Materiel" Title="Assigned Employee" Sortable="false">
++                        <Template Context="item">
++                            @GetAssignedEmployee(item)
++                        </Template>
++                    </DataGridColumn>
++                    <DataGridColumn TItem="Materiel" Title="Actions" Filterable="false" Sortable="false" Width="200px">
+                         <Template Context="item">
+                             <div class="table-actions">
+-                                <RadzenButton Icon="edit"
++                                <Button Icon="visibility"
++                                              Size="ButtonSize.Small"
++                                              ButtonStyle="ButtonStyle.Info"
++                                              Shade="Shade.Lighter"
++                                              Tooltip="View details"
++                                              Click="@(() => Navigation.NavigateTo($"/materiel/{item.Id}"))" />
++                                <Button Icon="edit"
+                                               Size="ButtonSize.Small"
+                                               ButtonStyle="ButtonStyle.Light"
+                                               Shade="Shade.Lighter"
++                                              Tooltip="Edit"
+                                               Click="@(() => OpenEditModal(item))" />
+-                                <RadzenButton Icon="delete"
++                                <Button Icon="delete"
+                                               Size="ButtonSize.Small"
+                                               ButtonStyle="ButtonStyle.Danger"
+                                               Shade="Shade.Lighter"
++                                              Tooltip="Delete"
+                                               Click="@(() => AskDelete(item))" />
++                                <Button Icon="qr_code"
++                                              Size="ButtonSize.Small"
++                                              ButtonStyle="ButtonStyle.Light"
++                                              Shade="Shade.Lighter"
++                                              Variant="Variant.Flat"
++                                              Tooltip="QR Code"
++                                              Click="@(() => OpenQrModal(item))" />
+                             </div>
+                         </Template>
+-                    </RadzenDataGridColumn>
++                    </DataGridColumn>
+                 </Columns>
+-            </RadzenDataGrid>
++            </DataGrid>
+         }
+     </div>
+ </div>
+@@ -159,7 +181,7 @@
+ 
+             @if (!string.IsNullOrWhiteSpace(formError))
+             {
+-                <RadzenAlert AlertStyle="AlertStyle.Danger"
++                <Alert AlertStyle="AlertStyle.Danger"
+                              Variant="Variant.Flat"
+                              Shade="Shade.Lighter"
+                              Text="@formError" />
+@@ -247,7 +269,7 @@
+                             class="btn-link-inline"
+                             style="margin-top:0.35rem;font-size:0.82rem;"
+                             @onclick="ToggleNewSupplierForm">
+-                        <RadzenIcon Icon="@(showNewSupplierForm ? "expand_less" : "add_circle_outline")" Style="font-size:1rem;vertical-align:middle;" />
++                        <Icon Icon="@(showNewSupplierForm ? "expand_less" : "add_circle_outline")" Style="font-size:1rem;vertical-align:middle;" />
+                         @(showNewSupplierForm ? "Hide" : "Add new supplier")
+                     </button>
+ 
+@@ -276,7 +298,7 @@
+                                     <input type="text" @bind="newSupplierModel.Adress" placeholder="Address" />
+                                 </div>
+                             </div>
+-                            <RadzenButton Icon="save"
++                            <Button Icon="save"
+                                           Text="Create Supplier"
+                                           ButtonStyle="ButtonStyle.Success"
+                                           Shade="Shade.Lighter"
+@@ -287,12 +309,12 @@
+                 </div>
+ 
+                 <div class="form-actions">
+-                    <RadzenButton ButtonType="ButtonType.Submit"
++                    <Button ButtonType="ButtonType.Submit"
+                                   Icon="save"
+                                   Text="Save"
+                                   ButtonStyle="ButtonStyle.Primary"
+                                   Shade="Shade.Lighter" />
+-                    <RadzenButton Icon="cancel"
++                    <Button Icon="cancel"
+                                   Text="Cancel"
+                                   ButtonStyle="ButtonStyle.Light"
+                                   Shade="Shade.Lighter"
+@@ -303,6 +325,49 @@
+     </div>
+ }
+ 
++@if (showQrModal && qrTarget is not null)
++{
++    <div class="qr-modal-overlay" @onclick="CloseQrModal">
++        <div class="qr-modal-content" @onclick:stopPropagation="true">
++            <div class="modal-header">
++                <h2>QR Code</h2>
++                <button type="button" class="modal-close" @onclick="CloseQrModal">×</button>
++            </div>
++            <div class="qr-modal-body">
++                @if (!string.IsNullOrEmpty(qrCodeBase64))
++                {
++                    <img src="data:image/png;base64,@qrCodeBase64" alt="QR Code for @qrTarget.MaterielName" class="qr-code-img-large" />
++                    <div class="qr-asset-info">
++                        <span class="qr-asset-tag">AST-@qrTarget.Id.ToString("D5")</span>
++                        <span class="qr-asset-name">@qrTarget.MaterielName</span>
++                    </div>
++                }
++                else
++                {
++                    <Alert AlertStyle="AlertStyle.Info" Variant="Variant.Flat">Generating QR code...</Alert>
++                }
++            </div>
++            <div class="form-actions qr-modal-actions">
++                <Button Icon="download"
++                              Text="Download"
++                              ButtonStyle="ButtonStyle.Primary"
++                              Shade="Shade.Lighter"
++                              Click="@DownloadQrCode" />
++                <Button Icon="print"
++                              Text="Print"
++                              ButtonStyle="ButtonStyle.Light"
++                              Shade="Shade.Lighter"
++                              Click="@PrintQrCode" />
++                <Button Icon="close"
++                              Text="Close"
++                              ButtonStyle="ButtonStyle.Light"
++                              Shade="Shade.Lighter"
++                              Click="@(_ => CloseQrModal())" />
++            </div>
++        </div>
++    </div>
++}
++
+ @if (showDeleteModal && deleteTarget is not null)
+ {
+     <div class="modal-overlay" @onclick="CloseDeleteModal">
+@@ -316,12 +381,12 @@
+                 This action cannot be undone.
+             </p>
+             <div class="form-actions">
+-                <RadzenButton Icon="delete"
++                <Button Icon="delete"
+                               Text="Delete"
+                               ButtonStyle="ButtonStyle.Danger"
+                               Shade="Shade.Lighter"
+                               Click="@DeleteMaterielAsync" />
+-                <RadzenButton Icon="cancel"
++                <Button Icon="cancel"
+                               Text="Cancel"
+                               ButtonStyle="ButtonStyle.Light"
+                               Shade="Shade.Lighter"
+@@ -352,8 +417,12 @@
+     private int? editingMaterielId;
+     private Materiel editorModel = CreateDefaultMateriel();
+     private Materiel? deleteTarget;
++    private Materiel? qrTarget;
+     private Supplier newSupplierModel = new();
+ 
++    private bool showQrModal;
++    private string qrCodeBase64 = "";
++
+     protected override async Task OnInitializedAsync()
+     {
+         await ReloadAsync();
+@@ -384,7 +453,7 @@
+         catch (Exception ex)
+         {
+             loadError = $"Failed to load materials: {ex.Message}";
+-            NotificationService.Notify(new NotificationMessage
++            ISnackbar.Notify(new NotificationMessage
+             {
+                 Severity = NotificationSeverity.Error,
+                 Summary = "Load failed",
+@@ -497,7 +566,7 @@
+             if (isEditMode && editingMaterielId.HasValue)
+             {
+                 await MaterielService.UpdateMateriel(editingMaterielId.Value, payload);
+-                NotificationService.Notify(new NotificationMessage
++                ISnackbar.Notify(new NotificationMessage
+                 {
+                     Severity = NotificationSeverity.Success,
+                     Summary = "Material updated",
+@@ -508,7 +577,7 @@
+             else
+             {
+                 await MaterielService.CreateMateriel(payload);
+-                NotificationService.Notify(new NotificationMessage
++                ISnackbar.Notify(new NotificationMessage
+                 {
+                     Severity = NotificationSeverity.Success,
+                     Summary = "Material created",
+@@ -536,7 +605,7 @@
+         try
+         {
+             await MaterielService.DeleteMateriel(deleteTarget.Id);
+-            NotificationService.Notify(new NotificationMessage
++            ISnackbar.Notify(new NotificationMessage
+             {
+                 Severity = NotificationSeverity.Success,
+                 Summary = "Material deleted",
+@@ -548,7 +617,7 @@
+         }
+         catch (Exception ex)
+         {
+-            NotificationService.Notify(new NotificationMessage
++            ISnackbar.Notify(new NotificationMessage
+             {
+                 Severity = NotificationSeverity.Error,
+                 Summary = "Delete failed",
+@@ -597,7 +666,7 @@
+             editorModel.SupplierId = created.Id;
+             showNewSupplierForm = false;
+             newSupplierModel = new();
+-            NotificationService.Notify(new NotificationMessage
++            ISnackbar.Notify(new NotificationMessage
+             {
+                 Severity = NotificationSeverity.Success,
+                 Summary = "Supplier created",
+@@ -677,6 +746,60 @@
+             SupplierId = source.SupplierId
+         };
+ 
++    private static string GetAssignedEmployee(Materiel item)
++    {
++        var active = item.AssignmentMateriels?
++            .Where(am => am.Assignment != null && !am.IsDeleted)
++            .OrderByDescending(am => am.Assignment.Date)
++            .FirstOrDefault(am => am.Assignment.RestoreDate == null || am.Assignment.OnMission);
++
++        return active?.Assignment?.AssignedEmployee?.FullName ?? "—";
++    }
++
++    private async Task OpenQrModal(Materiel item)
++    {
++        qrTarget = item;
++        qrCodeBase64 = "";
++        try
++        {
++            qrCodeBase64 = QrCodeService.GenerateMaterielQrCodeBase64(item, Navigation.BaseUri, 300);
++        }
++        catch (Exception ex)
++        {
++            ISnackbar.Notify(new NotificationMessage
++            {
++                Severity = NotificationSeverity.Error,
++                Summary = "QR generation failed",
++                Detail = ex.Message,
++                Duration = 5000
++            });
++        }
++        showQrModal = true;
++    }
++
++    private void CloseQrModal()
++    {
++        showQrModal = false;
++        qrTarget = null;
++        qrCodeBase64 = "";
++    }
++
++    private async Task DownloadQrCode()
++    {
++        if (string.IsNullOrEmpty(qrCodeBase64) || qrTarget is null) return;
++        await JS.InvokeVoidAsync("downloadFileFromBase64",
++            $"QR_{qrTarget.MaterielName}_{qrTarget.Id}.png",
++            "image/png",
++            qrCodeBase64);
++    }
++
++    private async Task PrintQrCode()
++    {
++        if (string.IsNullOrEmpty(qrCodeBase64)) return;
++        await JS.InvokeVoidAsync("window.open",
++            $"data:image/png;base64,{qrCodeBase64}", "_blank");
++    }
++
+     private async Task ExportExcelAsync()
+     {
+         try
+@@ -690,7 +813,7 @@
+         }
+         catch (Exception ex)
+         {
+-            NotificationService.Notify(new NotificationMessage
++            ISnackbar.Notify(new NotificationMessage
+             {
+                 Severity = NotificationSeverity.Error,
+                 Summary = "Export failed",

@@ -1,0 +1,143 @@
+@using ITStockM.Application.Common.DTOs.LifecycleDashboard
+@using MudBlazor
+
+<MudCard Elevation="1">
+    <MudCardHeader>
+        <CardHeaderContent>
+            <MudText Typo="Typo.h6" Class="font-weight-bold">Risk Matrix</MudText>
+            <MudText Typo="Typo.caption" Class="mud-text-secondary">
+                Probability vs Impact Analysis
+            </MudText>
+        </CardHeaderContent>
+    </MudCardHeader>
+    <MudCardContent>
+        <div class="risk-matrix-container">
+            <!-- Axes Labels -->
+            <div class="risk-matrix">
+                <!-- Y-Axis (Probability) -->
+                <div class="y-axis-label">Failure Probability →</div>
+
+                <!-- Main Matrix -->
+                <svg class="risk-matrix-svg" viewBox="0 0 500 500" preserveAspectRatio="xMidYMid meet">
+                    <!-- Grid Lines -->
+                    <line x1="50" y1="450" x2="450" y2="450" stroke="#ccc" stroke-width="2" />
+                    <line x1="50" y1="50" x2="50" y2="450" stroke="#ccc" stroke-width="2" />
+
+                    <!-- Quadrant Background -->
+                    <rect x="50" y="200" width="200" height="250" fill="#10B981" opacity="0.1" /> <!-- Green -->
+                    <rect x="250" y="200" width="200" height="250" fill="#F59E0B" opacity="0.1" /> <!-- Yellow -->
+                    <rect x="50" y="50" width="200" height="150" fill="#F59E0B" opacity="0.1" /> <!-- Yellow -->
+                    <rect x="250" y="50" width="200" height="150" fill="#EF4444" opacity="0.1" /> <!-- Red -->
+
+                    <!-- Data Points -->
+                    @foreach (var item in (RiskData ?? new()))
+                    {
+                        var x = 50 + (item.ImpactScore / 100m * 400);
+                        var y = 450 - (item.FailureProbability / 100m * 400);
+                        var color = GetRiskColor(item.RiskLevel);
+
+                        <circle cx="@x.ToString("F1")" cy="@y.ToString("F1")" r="6" fill="@color" 
+                               stroke="white" stroke-width="2" opacity="0.8" />
+                    }
+
+                    <!-- Axis Labels -->
+                    <text x="420" y="475" font-size="12" fill="#666">Impact</text>
+                    <text x="20" y="40" font-size="12" fill="#666">High</text>
+                </svg>
+
+                <!-- X-Axis Label -->
+                <div class="x-axis-label">Asset Impact (Replacement Cost) →</div>
+            </div>
+
+            <!-- Legend -->
+            <MudStack Row="true" Spacing="3" Class="mt-4 justify-center">
+                <MudStack Row="true" Spacing="1" AlignItems="AlignItems.Center">
+                    <div class="risk-legend-box" style="background-color: #10B981;"></div>
+                    <MudText Typo="Typo.caption">Low Risk (Green)</MudText>
+                </MudStack>
+                <MudStack Row="true" Spacing="1" AlignItems="AlignItems.Center">
+                    <div class="risk-legend-box" style="background-color: #F59E0B;"></div>
+                    <MudText Typo="Typo.caption">Medium Risk (Yellow)</MudText>
+                </MudStack>
+                <MudStack Row="true" Spacing="1" AlignItems="AlignItems.Center">
+                    <div class="risk-legend-box" style="background-color: #EF4444;"></div>
+                    <MudText Typo="Typo.caption">High Risk (Red)</MudText>
+                </MudStack>
+            </MudStack>
+        </div>
+    </MudCardContent>
+</MudCard>
+
+<style scoped>
+    .risk-matrix-container {
+        padding: 2rem 1rem;
+        background: var(--mud-palette-surface);
+        border-radius: 8px;
+    }
+
+    .risk-matrix {
+        position: relative;
+        margin: 2rem;
+    }
+
+    .y-axis-label {
+        position: absolute;
+        left: -60px;
+        top: 200px;
+        writing-mode: vertical-rl;
+        transform: rotate(180deg);
+        font-size: 12px;
+        font-weight: 500;
+        color: #666;
+    }
+
+    .x-axis-label {
+        position: absolute;
+        bottom: -30px;
+        left: 150px;
+        font-size: 12px;
+        font-weight: 500;
+        color: #666;
+    }
+
+    .risk-matrix-svg {
+        max-width: 100%;
+        height: auto;
+        border: 1px solid #e0e0e0;
+        border-radius: 4px;
+    }
+
+    .risk-legend-box {
+        width: 16px;
+        height: 16px;
+        border-radius: 2px;
+    }
+
+    @@media (max-width: 600px) {
+        .risk-matrix {
+            margin: 1rem 0;
+        }
+
+        .y-axis-label,
+        .x-axis-label {
+            display: none;
+        }
+    }
+</style>
+
+@code {
+    [Parameter]
+    public List<RiskMatrixDataDto>? RiskData { get; set; }
+
+    private string GetRiskColor(string riskLevel)
+    {
+        return riskLevel switch
+        {
+            "Green" => "#10B981",
+            "Yellow" => "#F59E0B",
+            "Orange" => "#F97316",
+            "Red" => "#EF4444",
+            _ => "#3B82F6"
+        };
+    }
+}

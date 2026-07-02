@@ -1,0 +1,96 @@
+diff --git a/IT-Inventory-Management---AsteelFlash-main/src/ITStockM.WebApi/Components/Pages/auth/Login.razor.cs b/IT-Inventory-Management---AsteelFlash-main/src/ITStockM.WebApi/Components/Pages/auth/Login.razor.cs
+index dd6cc79..7e53f40 100644
+--- a/IT-Inventory-Management---AsteelFlash-main/src/ITStockM.WebApi/Components/Pages/auth/Login.razor.cs
++++ b/IT-Inventory-Management---AsteelFlash-main/src/ITStockM.WebApi/Components/Pages/auth/Login.razor.cs
+@@ -1,7 +1,6 @@
+ using ITStockM.Application.Common.Interfaces;
+ using ITStockM.Models.Constants;
+ using Microsoft.AspNetCore.Components;
+-using Microsoft.AspNetCore.Components.Forms;
+ using Microsoft.AspNetCore.Components.Server.ProtectedBrowserStorage;
+ using Microsoft.JSInterop;
+ using ITStockM.WebApi.Services;
+@@ -31,6 +30,8 @@ namespace ITStockM.Components.Pages.auth
+ 
+         private Models.ViewModels.LoginModel loginModel = new();
+         private string errorMessage = string.Empty;
++        private string emailError = string.Empty;
++        private string passwordError = string.Empty;
+         private bool isChecking = true;
+         private bool isAlreadyAuthenticated = false;
+         private bool isSubmitting = false;
+@@ -54,12 +55,30 @@ namespace ITStockM.Components.Pages.auth
+         private async Task HandleLogin()
+         {
+             if (isSubmitting)
+-            {
+                 return;
++
++            emailError = string.Empty;
++            passwordError = string.Empty;
++            errorMessage = string.Empty;
++
++            var isValid = true;
++
++            if (string.IsNullOrWhiteSpace(loginModel.Email))
++            {
++                emailError = "The Email field is required.";
++                isValid = false;
++            }
++
++            if (string.IsNullOrWhiteSpace(loginModel.Password))
++            {
++                passwordError = "The Password field is required.";
++                isValid = false;
+             }
+ 
++            if (!isValid)
++                return;
++
+             isSubmitting = true;
+-            errorMessage = string.Empty;
+ 
+             try
+             {
+@@ -76,17 +95,14 @@ namespace ITStockM.Components.Pages.auth
+                         LoginTime = DateTime.UtcNow
+                     };
+ 
+-                    // Update Blazor in-memory auth state
+                     await AuthStateProvider.UpdateAuthenticationState(session);
+ 
+-                    // Persist session across Blazor circuit restarts
+                     try { await LocalStorage.SetAsync("UserSession", session); } catch { }
+ 
+-                    // Issue real HTTP auth cookie so [Authorize] pages work on direct navigation
+                     try
+                     {
+                         var token = Guid.NewGuid().ToString("N");
+-                        AuthTokenStore.TryAdd(token, (session, DateTime.UtcNow.AddSeconds(30)));
++                        AuthTokenStore.TryAdd(token, (session, DateTime.UtcNow.AddSeconds(60)));
+                         await JS.InvokeVoidAsync("blazorAuth.signIn", token);
+                     }
+                     catch { }
+@@ -97,18 +113,15 @@ namespace ITStockM.Components.Pages.auth
+ 
+                 errorMessage = "Invalid email or password.";
+             }
++            catch (Exception ex)
++            {
++                errorMessage = $"Login error: {ex.Message}";
++            }
+             finally
+             {
+                 isSubmitting = false;
+             }
+         }
+ 
+-        private Task HandleInvalidLoginSubmit(EditContext _)
+-        {
+-            isSubmitting = false;
+-            errorMessage = string.Empty;
+-            return Task.CompletedTask;
+-        }
+-
+     }
+ }

@@ -1,0 +1,463 @@
+@page "/lansweeper"
+@using ITStockM.Application.Common.Models
+@using ITStockM.Services.LanSweeper
+@using ITStockM.Services.Materiels
+@using ITStockM.Domain.Entities
+@using ITStockM.Domain.Enums
+@using Microsoft.AspNetCore.Authorization
+@attribute [Authorize(Roles = "Admin,IT,Infrastructure")]
+@inject ILanSweeperService LanSweeperService
+@inject IMaterielService MaterielService
+@inject NotificationService ISnackbar
+
+<PageTitle>LanSweeper — Network Assets</PageTitle>
+
+<div class="page-container">
+    <div class="page-header">
+        <div class="flex-between page-header-wrap">
+            <div>
+                <h1>LanSweeper — Network Assets</h1>
+                <p class="page-subtitle">Devices discovered by LanSweeper network scanning. Import any device to inventory.</p>
+            </div>
+            <div class="header-actions">
+                <Button Icon="refresh" Text="Refresh" ButtonStyle="ButtonStyle.Light"
+                              Click="@RefreshAll" Disabled="@(isLoading || !isConfigured)" />
+            </div>
+        </div>
+    </div>
+
+    @if (!isConfigured)
+    {
+        <div class="lansweeper-notice">
+            <div class="lansweeper-notice-left">
+                <span class="lansweeper-notice-icon">
+                    <Icon Icon="wifi_off" />
+                </span>
+                <div>
+                    <strong>Demo Mode — LanSweeper not connected</strong>
+                    <p>No LanSweeper SQL Server connection is configured. The table below shows sample data. Connect your instance to see real network devices.</p>
+                </div>
+            </div>
+            <details class="setup-details">
+                <summary>🔧 How to connect</summary>
+                <ol>
+                    <li>Open <code>appsettings.json</code> or set an environment variable in Docker.</li>
+                    <li>Add: <code>"ConnectionStrings__LanSweeperConnection": "Server=HOST;Database=lansweeperdb;User Id=USER;Password=PASS;TrustServerCertificate=True"</code></li>
+                    <li>Restart the app — this page will automatically query your LanSweeper database.</li>
+                </ol>
+            </details>
+        </div>
+    }
+
+    @* Stats Summary *@
+    <div class="ls-stats-row">
+        <div class="ls-stat-card">
+            <Icon Icon="device_hub" class="ls-stat-icon" />
+            <span class="ls-stat-value">@allDevices.Count</span>
+            <span class="ls-stat-label">Total Devices</span>
+        </div>
+        <div class="ls-stat-card ls-stat-online">
+            <Icon Icon="wifi" class="ls-stat-icon" />
+            <span class="ls-stat-value">@allDevices.Count(d => d.IsOnline)</span>
+            <span class="ls-stat-label">Online</span>
+        </div>
+        <div class="ls-stat-card ls-stat-offline">
+            <Icon Icon="wifi_off" class="ls-stat-icon" />
+            <span class="ls-stat-value">@allDevices.Count(d => !d.IsOnline)</span>
+            <span class="ls-stat-label">Offline</span>
+        </div>
+        <div class="ls-stat-card ls-stat-imported">
+            <Icon Icon="inventory" class="ls-stat-icon" />
+            <span class="ls-stat-value">@importedCount</span>
+            <span class="ls-stat-label">In Inventory</span>
+        </div>
+    </div>
+
+    <div class="panel">
+        <div class="panel-header flex-between">
+            <div class="panel-meta">
+                <Icon Icon="list" class="panel-icon-sm" />
+                <span>@filteredDevices.Count device@(filteredDevices.Count != 1 ? "s" : "")
+                    @if (!isConfigured) { <span class="demo-badge">demo</span> }
+                </span>
+                @if (onlineCount > 0)
+                {
+                    <span class="badge-chip badge-success ms-2">@onlineCount online</span>
+                }
+            </div>
+            <div class="search-row">
+                <TextBox Placeholder="Search name, IP, user, model…"
+                               Value="@searchTerm"
+                               @oninput="OnSearch"
+                               Class="search-input" />
+            </div>
+        </div>
+
+        @* Type filter tabs *@
+        <div class="ls-type-filter">
+            @foreach (var t in typeFilters)
+            {
+                <button class="ls-type-btn @(activeTypeFilter == t ? "ls-type-btn-active" : "")"
+                        @onclick="@(() => SetTypeFilter(t))">
+                    <Icon Icon="@GetTypeIcon(t)" />
+                    <span>@t</span>
+                    <span class="ls-type-count">@GetTypeCount(t)</span>
+                </button>
+            }
+        </div>
+
+        @if (isLoading)
+        {
+            <div class="loading-center">
+                <ProgressBarCircular ShowValue="false" Mode="ProgressBarMode.Indeterminate" Size="ProgressBarCircularSize.Medium" />
+                <p>Querying LanSweeper database…</p>
+            </div>
+        }
+        else if (filteredDevices.Count == 0)
+        {
+            <div class="empty-state">
+                <Icon Icon="search_off" class="empty-icon" />
+                <p>No devices found@(string.IsNullOrWhiteSpace(searchTerm) && activeTypeFilter == "All" ? "." : " matching your filters.")</p>
+            </div>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Status</th>
+                            <th>Device Name</th>
+                            <th>IP Address</th>
+                            <th>User</th>
+                            <th>Type</th>
+                            <th>OS</th>
+                            <th>Manufacturer / Model</th>
+                            <th>Serial</th>
+                            <th>Memory</th>
+                            <th>Last Seen</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var device in filteredDevices)
+                        {
+                            var alreadyImported = IsAlreadyImported(device);
+                            <tr class="@(alreadyImported ? "ls-row-imported" : "")">
+                                <td>
+                                    <span class="status-dot @(device.IsOnline ? "status-online" : "status-offline")"
+                                          title="@(device.IsOnline ? "Online" : "Offline")"></span>
+                                </td>
+                                <td class="fw-medium">@device.AssetName</td>
+                                <td class="font-mono">@(device.IpAddress ?? "—")</td>
+                                <td>@(device.Username ?? "—")</td>
+                                <td>
+                                    @if (!string.IsNullOrWhiteSpace(device.AssetType))
+                                    {
+                                        <span class="badge-chip @GetTypeBadgeClass(device.AssetType)">@MapDisplayType(device.AssetType)</span>
+                                    }
+                                    else { <span>—</span> }
+                                </td>
+                                <td class="text-sm">@(device.OsName ?? "—")</td>
+                                <td class="text-sm">
+                                    @if (!string.IsNullOrWhiteSpace(device.Manufacturer) || !string.IsNullOrWhiteSpace(device.Model))
+                                    {
+                                        <span>@device.Manufacturer @device.Model</span>
+                                    }
+                                    else { <span>—</span> }
+                                </td>
+                                <td class="font-mono text-sm">@(device.SerialNumber ?? "—")</td>
+                                <td>@device.MemoryDisplay</td>
+                                <td class="text-sm text-muted">
+                                    @if (device.LastSeen.HasValue)
+                                    {
+                                        <span title="@device.LastSeen.Value.ToString("yyyy-MM-dd HH:mm")">
+                                            @FormatRelativeTime(device.LastSeen.Value)
+                                        </span>
+                                    }
+                                    else { <span>—</span> }
+                                </td>
+                                <td>
+                                    @if (alreadyImported)
+                                    {
+                                        <span class="ls-imported-badge" title="Already in inventory">
+                                            <Icon Icon="check_circle" />
+                                            In Inventory
+                                        </span>
+                                    }
+                                    else if (isConfigured)
+                                    {
+                                        <Button Icon="add_box"
+                                                      ButtonStyle="ButtonStyle.Success"
+                                                      Size="ButtonSize.Small"
+                                                      Variant="Variant.Flat"
+                                                      Text="@(importingId == device.AssetId ? "Importing…" : "Import")"
+                                                      title="Import this device to inventory"
+                                                      Disabled="@(importingId == device.AssetId)"
+                                                      Click="@(() => ImportToInventoryAsync(device))" />
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted text-sm">demo</span>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+</div>
+
+@code {
+    private List<LanSweeperDevice> allDevices = [];
+    private List<LanSweeperDevice> filteredDevices = [];
+    private string searchTerm = string.Empty;
+    private string activeTypeFilter = "All";
+    private bool isLoading = false;
+    private bool isConfigured = false;
+    private int? importingId = null;
+
+    private int onlineCount => filteredDevices.Count(d => d.IsOnline);
+    private int importedCount => allDevices.Count(d => IsAlreadyImported(d));
+
+    // Track devices already in inventory (SerialNumber and AssetName sets)
+    private readonly HashSet<string> importedSerials = new(StringComparer.OrdinalIgnoreCase);
+    private readonly HashSet<string> importedNames   = new(StringComparer.OrdinalIgnoreCase);
+
+    private static readonly string[] typeFilters = ["All", "Computer", "Laptop", "Server", "Switch", "Router", "Printer"];
+
+    protected override async Task OnInitializedAsync()
+    {
+        isConfigured = LanSweeperService.IsConfigured;
+        await LoadExistingInventoryAsync();
+
+        if (isConfigured)
+            await LoadDevices();
+        else
+            LoadDemoDevices();
+    }
+
+    // ── Inventory duplicate tracking ─────────────────────────────────────────
+
+    private async Task LoadExistingInventoryAsync()
+    {
+        try
+        {
+            var queryable = await MaterielService.GetMateriels();
+            var pairs = queryable.Select(m => new { m.SerialNumber, m.MaterielName }).ToList();
+            importedSerials.Clear();
+            importedNames.Clear();
+            foreach (var p in pairs)
+            {
+                if (!string.IsNullOrWhiteSpace(p.SerialNumber))
+                    importedSerials.Add(p.SerialNumber);
+                if (!string.IsNullOrWhiteSpace(p.MaterielName))
+                    importedNames.Add(p.MaterielName);
+            }
+        }
+        catch
+        {
+            // Non-critical — import tracking unavailable, continue
+        }
+    }
+
+    private bool IsAlreadyImported(LanSweeperDevice device)
+    {
+        if (!string.IsNullOrWhiteSpace(device.SerialNumber) && importedSerials.Contains(device.SerialNumber))
+            return true;
+        return importedNames.Contains(device.AssetName);
+    }
+
+    // ── Data loading ──────────────────────────────────────────────────────────
+
+    private async Task LoadDevices()
+    {
+        isLoading = true;
+        StateHasChanged();
+        try
+        {
+            allDevices = await LanSweeperService.GetDevicesAsync();
+            ApplyFilter();
+        }
+        finally
+        {
+            isLoading = false;
+        }
+    }
+
+    private async Task RefreshAll()
+    {
+        await LoadExistingInventoryAsync();
+        await LoadDevices();
+    }
+
+    private void LoadDemoDevices()
+    {
+        var now = DateTime.UtcNow;
+        allDevices =
+        [
+            new() { AssetId=1,  AssetName="PC-PROD-001",   IpAddress="192.168.1.10",  Username="ali.bensalem",    AssetType="Windows", OsName="Windows 11 Pro",      Manufacturer="Dell",   Model="OptiPlex 7090",     SerialNumber="DL7090A1",   MemoryMb=16384, LastSeen=now.AddMinutes(-5)  },
+            new() { AssetId=2,  AssetName="PC-PROD-002",   IpAddress="192.168.1.11",  Username="roua.chaouachi",  AssetType="Windows", OsName="Windows 11 Pro",      Manufacturer="HP",     Model="EliteDesk 800 G8",  SerialNumber="HP800G8B2",  MemoryMb=8192,  LastSeen=now.AddMinutes(-12) },
+            new() { AssetId=3,  AssetName="LAP-DEV-003",   IpAddress="192.168.1.42",  Username="tarek.mansouri",  AssetType="Laptop",  OsName="Windows 11 Home",     Manufacturer="Lenovo", Model="ThinkPad T14s",     SerialNumber="LNV14SA3",   MemoryMb=32768, LastSeen=now.AddHours(-1)   },
+            new() { AssetId=4,  AssetName="SRV-FILE-001",  IpAddress="192.168.1.100", Username=null,              AssetType="Server",  OsName="Windows Server 2022", Manufacturer="Dell",   Model="PowerEdge R750",    SerialNumber="DPES750X1",  MemoryMb=65536, LastSeen=now.AddMinutes(-2)  },
+            new() { AssetId=5,  AssetName="LAP-EXEC-004",  IpAddress="192.168.1.55",  Username="med.aloui",       AssetType="Laptop",  OsName="macOS 14 Sonoma",     Manufacturer="Apple",  Model="MacBook Pro 14",    SerialNumber="C02X4ABCDEF",MemoryMb=16384, LastSeen=now.AddHours(-3)   },
+            new() { AssetId=6,  AssetName="PC-PROD-006",   IpAddress="192.168.1.14",  Username="sana.ferjani",    AssetType="Windows", OsName="Windows 10 Pro",      Manufacturer="HP",     Model="ProDesk 400 G7",    SerialNumber="HP400G7C4",  MemoryMb=8192,  LastSeen=now.AddDays(-2)    },
+            new() { AssetId=7,  AssetName="SWT-CORE-001",  IpAddress="192.168.1.1",   Username=null,              AssetType="Switch",  OsName=null,                  Manufacturer="Cisco",  Model="Catalyst 9300",     SerialNumber="FDO2142G5TH",MemoryMb=null,  LastSeen=now.AddMinutes(-8)  },
+            new() { AssetId=8,  AssetName="PRT-FLOOR-002", IpAddress="192.168.1.201", Username=null,              AssetType="Printer", OsName=null,                  Manufacturer="HP",     Model="LaserJet Pro M404dn",SerialNumber="VNB3K12345", MemoryMb=null,  LastSeen=now.AddHours(-6)   },
+            new() { AssetId=9,  AssetName="SRV-BACKUP-02", IpAddress="192.168.1.101", Username=null,              AssetType="Server",  OsName="Windows Server 2019", Manufacturer="HP",     Model="ProLiant DL380",    SerialNumber="HP380GN9",   MemoryMb=32768, LastSeen=now.AddMinutes(-15) },
+            new() { AssetId=10, AssetName="RT-GW-001",     IpAddress="192.168.1.254", Username=null,              AssetType="Router",  OsName=null,                  Manufacturer="Cisco",  Model="ASA 5506-X",        SerialNumber="CS5506X01",  MemoryMb=null,  LastSeen=now.AddMinutes(-1)  },
+        ];
+        ApplyFilter();
+    }
+
+    // ── Filtering ─────────────────────────────────────────────────────────────
+
+    private void OnSearch(ChangeEventArgs e)
+    {
+        searchTerm = e.Value?.ToString() ?? string.Empty;
+        ApplyFilter();
+    }
+
+    private void SetTypeFilter(string type)
+    {
+        activeTypeFilter = type;
+        ApplyFilter();
+    }
+
+    private void ApplyFilter()
+    {
+        IEnumerable<LanSweeperDevice> result = allDevices;
+
+        if (activeTypeFilter != "All")
+            result = result.Where(d => MapDisplayType(d.AssetType) == activeTypeFilter);
+
+        if (!string.IsNullOrWhiteSpace(searchTerm))
+        {
+            var term = searchTerm.Trim().ToLower();
+            result = result.Where(d =>
+                (d.AssetName?.ToLower().Contains(term)      ?? false) ||
+                (d.IpAddress?.ToLower().Contains(term)      ?? false) ||
+                (d.Username?.ToLower().Contains(term)       ?? false) ||
+                (d.OsName?.ToLower().Contains(term)         ?? false) ||
+                (d.Manufacturer?.ToLower().Contains(term)   ?? false) ||
+                (d.Model?.ToLower().Contains(term)          ?? false) ||
+                (d.AssetType?.ToLower().Contains(term)      ?? false) ||
+                (d.SerialNumber?.ToLower().Contains(term)   ?? false)
+            );
+        }
+
+        filteredDevices = result.ToList();
+    }
+
+    // ── Import ────────────────────────────────────────────────────────────────
+
+    private async Task ImportToInventoryAsync(LanSweeperDevice device)
+    {
+        if (IsAlreadyImported(device))
+        {
+            ISnackbar.Notify(NotificationSeverity.Warning, "Already Imported",
+                $"{device.AssetName} is already in inventory.", duration: 4000);
+            return;
+        }
+
+        importingId = device.AssetId;
+        StateHasChanged();
+
+        try
+        {
+            var materiel = new Materiel
+            {
+                MaterielName        = device.AssetName,
+                Type                = MapInventoryType(device.AssetType),
+                SerialNumber        = device.SerialNumber,
+                QuantityITStock     = 1,
+                QuantityPDRStock    = 0,
+                IrreparableQuantity = 0,
+                Repairing_Quantity  = 0,
+                Warranty            = DateTime.Now.AddYears(1),
+                PurchaseDate        = DateTime.Now,
+            };
+
+            await MaterielService.CreateMateriel(materiel);
+
+            // Update local tracking so the row reflects "In Inventory" immediately
+            if (!string.IsNullOrWhiteSpace(device.SerialNumber))
+                importedSerials.Add(device.SerialNumber);
+            importedNames.Add(device.AssetName);
+
+            ISnackbar.Notify(NotificationSeverity.Success, "Imported",
+                $"{device.AssetName} added to inventory.", duration: 4000);
+        }
+        catch (Exception ex)
+        {
+            ISnackbar.Notify(NotificationSeverity.Error, "Import failed", ex.Message, duration: 5000);
+        }
+        finally
+        {
+            importingId = null;
+        }
+    }
+
+    // ── Helpers ───────────────────────────────────────────────────────────────
+
+    /// <summary>Maps LanSweeper AssetTypename to a friendly display name used for filtering.</summary>
+    private static string MapDisplayType(string? assetType) => assetType switch
+    {
+        "Windows" => "Computer",
+        "Laptop"  => "Laptop",
+        "Server"  => "Server",
+        "Switch"  => "Switch",
+        "Router"  => "Router",
+        "Printer" => "Printer",
+        _         => assetType ?? "Other"
+    };
+
+    /// <summary>Maps LanSweeper AssetTypename to the Materiel.Type stored in inventory.</summary>
+    private static string MapInventoryType(string? assetType) => assetType switch
+    {
+        "Windows" => "Computer",
+        "Laptop"  => "Laptop",
+        "Server"  => "Server",
+        "Switch"  => "Switch",
+        "Router"  => "Router",
+        "Printer" => "Printer",
+        _         => assetType ?? "Computer"
+    };
+
+    private int GetTypeCount(string type) => type == "All"
+        ? allDevices.Count
+        : allDevices.Count(d => MapDisplayType(d.AssetType) == type);
+
+    private static string GetTypeIcon(string type) => type switch
+    {
+        "Computer" => "computer",
+        "Laptop"   => "laptop",
+        "Server"   => "dns",
+        "Switch"   => "device_hub",
+        "Router"   => "router",
+        "Printer"  => "print",
+        _          => "grid_view"
+    };
+
+    private static string GetTypeBadgeClass(string? assetType) => assetType switch
+    {
+        "Server"  => "badge-danger",
+        "Switch"  => "badge-info",
+        "Router"  => "badge-info",
+        "Printer" => "badge-warning",
+        "Laptop"  => "badge-primary",
+        _         => "badge-success"
+    };
+
+    private static string FormatRelativeTime(DateTime dt)
+    {
+        var diff = DateTime.UtcNow - dt.ToUniversalTime();
+        if (diff.TotalMinutes < 1)  return "just now";
+        if (diff.TotalMinutes < 60) return $"{(int)diff.TotalMinutes}m ago";
+        if (diff.TotalHours   < 24) return $"{(int)diff.TotalHours}h ago";
+        if (diff.TotalDays    < 7)  return $"{(int)diff.TotalDays}d ago";
+        return dt.ToString("dd MMM yyyy");
+    }
+}

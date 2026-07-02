@@ -1,0 +1,135 @@
+.app-shell {
+    --header-height: 90px;
+    --shell-pad: clamp(10px, 1.1vw, 16px);
+    display: grid;
+    grid-template-areas: "rz-sidebar rz-header" "rz-sidebar rz-body";
+    grid-template-rows: var(--header-height) minmax(0, 1fr);
+    min-height: 100dvh;
+    height: 100dvh;
+    overflow: hidden;
+    position: relative;
+    background: linear-gradient(160deg, var(--app-shell-bg-start, var(--app-bg)) 0%, var(--app-shell-bg-mid, var(--app-bg-soft)) 46%, var(--app-shell-bg-end, var(--app-bg-soft)) 100%);
+}
+
+::deep .rz-layout {
+    min-height: 100dvh;
+    background: transparent;
+}
+
+::deep .rz-body {
+    min-height: 0;
+    overflow: hidden;
+}
+
+.app-body {
+    background: transparent;
+    min-height: 0;
+    overflow: hidden;
+    padding: 0;
+}
+
+.app-scroll-area {
+    height: 100%;
+    min-height: 0;
+    overflow-y: auto;
+    overflow-x: hidden;
+    padding: var(--shell-pad);
+    padding-bottom: clamp(12px, 1.2vw, 20px);
+    scroll-behavior: smooth;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-gutter: stable both-edges;
+}
+
+.app-content-shell {
+    margin: 0 auto;
+    max-width: 1520px;
+    min-height: 100%;
+    padding: clamp(14px, 1.35vw, 22px);
+    border-radius: 20px;
+    border: 1px solid var(--app-border);
+    background:
+        linear-gradient(180deg, rgba(255, 255, 255, 0.04) 0%, transparent 38%),
+        linear-gradient(180deg, var(--app-surface) 0%, var(--app-surface-soft) 100%);
+    box-shadow: 0 24px 56px rgba(2, 8, 23, 0.5);
+    position: relative;
+    z-index: 1;
+    animation: app-content-enter 230ms ease-out;
+}
+
+::deep .page-header {
+    margin-bottom: 16px;
+    padding-bottom: 11px;
+    border-bottom: 1px solid rgba(148, 163, 184, 0.24);
+}
+
+::deep .page-title {
+    margin: 0;
+    font-size: clamp(1.4rem, 1.9vw, 1.9rem);
+    font-weight: 760;
+    letter-spacing: 0;
+    color: #f1f5f9;
+}
+
+::deep .page-subtitle {
+    margin-top: 6px;
+    color: #94a3b8;
+}
+
+body.theme-light .app-content-shell,
+.app-shell.theme-light .app-content-shell {
+    border-color: var(--app-border);
+    background:
+        linear-gradient(180deg, rgba(255, 255, 255, 0.55) 0%, transparent 38%),
+        linear-gradient(180deg, var(--app-surface) 0%, var(--app-surface-soft) 100%);
+    box-shadow: 0 20px 44px rgba(15, 23, 42, 0.1);
+}
+
+body.theme-light ::deep .page-title {
+    color: #0f172a;
+}
+
+body.theme-light ::deep .page-subtitle {
+    color: #475569;
+}
+
+@keyframes app-content-enter {
+    from {
+        opacity: 0;
+        transform: translateY(6px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@media (max-width: 992px) {
+    .app-shell {
+        --shell-pad: 10px;
+    }
+
+    .app-content-shell {
+        border-radius: 16px;
+        padding: 13px;
+    }
+}
+
+@media (max-width: 768px) {
+    .app-content-shell {
+        border-radius: 14px;
+        box-shadow: 0 14px 28px rgba(2, 8, 23, 0.35);
+    }
+}
+
+@media (max-width: 520px) {
+    .app-shell {
+        --shell-pad: 8px;
+    }
+
+    .app-content-shell {
+        padding: 11px;
+        border-radius: 12px;
+    }
+}
