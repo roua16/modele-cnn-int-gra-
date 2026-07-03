@@ -1,0 +1,440 @@
+. MODULE MAINTENANCE TICKETS
+
+Créer un module complet de gestion des tickets.
+
+Chaque ticket contient :
+
+Ticket Number
+Equipment
+Category
+Employee
+Department
+Location
+Failure Type
+Failure Description
+User Selected Urgency
+Assigned Technician
+Status
+Under Warranty
+Creation Date
+Resolution Date
+Repair Cost
+Repair Duration
+Comments
+Attachments
+
+Créer toutes les opérations CRUD :
+
+Create
+Edit
+Delete
+Details
+Search
+Filters
+Pagination
+Sorting
+
+Le numéro du ticket est généré automatiquement.
+
+2. EQUIPMENT HEALTH
+
+Chaque équipement possède un Health Score compris entre 0 et 100.
+
+Le score dépend notamment de :
+
+âge de l'équipement
+nombre de tickets
+nombre de maintenances
+nombre de pannes critiques
+coût total des réparations
+temps depuis la dernière maintenance
+garantie
+catégorie du matériel
+
+Afficher :
+
+Health Score
+
+Excellent
+
+Good
+
+Average
+
+Poor
+
+Critical
+
+Utiliser :
+
+Progress Bar
+Badge
+Couleurs dynamiques
+
+Le score doit être recalculé automatiquement après chaque maintenance.
+
+3. MACHINE LEARNING
+
+Développer une API Python avec FastAPI.
+
+Le modèle utilisé est :
+
+Random Forest Classifier
+
+Entrées :
+
+Health Score
+Equipment Age
+Equipment Category
+Department
+Failure Type
+Repair Count
+Ticket Count
+Repair Cost
+Under Warranty
+Days Since Last Maintenance
+User Selected Urgency
+
+Sortie :
+
+Ticket Priority
+
+avec quatre classes :
+
+Low
+Medium
+High
+Critical
+
+Retourner également :
+
+Confidence Score
+Prediction Date
+Model Version
+
+Créer le modèle d'entraînement.
+
+Créer le script d'entraînement.
+
+Créer le fichier du modèle sauvegardé.
+
+Créer l'API de prédiction.
+
+Créer les DTO.
+
+Créer les tests.
+
+4. INTÉGRATION .NET
+
+Après la création d'un ticket :
+
+ASP.NET Core appelle automatiquement l'API Python.
+
+Le résultat retourné est enregistré dans SQL Server.
+
+Créer :
+
+HttpClient Service
+DTO
+API Client
+Error Handling
+Logging
+5. SMART MAINTENANCE ANALYSIS
+
+Créer une nouvelle interface appelée :
+
+Smart Maintenance Analysis
+
+Accessible depuis chaque ticket.
+
+Cette page est un système d'aide à la décision.
+
+Elle affiche :
+
+Informations du ticket
+
+Ticket Number
+Equipment
+Category
+Employee
+Department
+Failure Type
+Description
+Status
+Assigned Technician
+
+Health Material
+
+Afficher :
+
+Health Score
+
+Health Status
+
+Progress Bar
+
+Equipment Age
+
+Repair Count
+
+Last Maintenance
+
+Repair Cost
+
+AI Prediction
+
+Afficher :
+
+Predicted Priority
+
+Confidence Score
+
+Prediction Date
+
+Algorithm
+
+Random Forest
+
+Why did AI choose this priority ?
+
+Afficher les facteurs ayant influencé la décision.
+
+Exemples :
+
+Health Score faible
+
+Equipment ancien
+
+SSD Failure
+
+Repair Count élevé
+
+Hors garantie
+
+Département critique
+
+Pour chaque facteur afficher :
+
+valeur
+niveau d'impact
+icône
+
+Smart Recommendations
+
+Afficher automatiquement des recommandations.
+
+Exemples :
+
+Intervention immédiate
+
+Remplacer le matériel
+
+Commander les pièces
+
+Maintenance préventive
+
+Vérifier la garantie
+
+Programmer une inspection
+
+Les recommandations doivent dépendre de la priorité prédite.
+
+Maintenance History
+
+Afficher :
+
+Date
+
+Failure
+
+Priority
+
+Repair Cost
+
+Repair Duration
+
+Technician
+
+Status
+
+Recherche
+
+Tri
+
+Pagination
+
+Charts
+
+Utiliser Chart.js.
+
+Créer :
+
+Health Score Evolution
+
+Maintenance per Month
+
+Priority Distribution
+
+Failure Distribution
+
+Repair Cost Evolution
+
+6. MAINTENANCE DASHBOARD
+
+Créer un Dashboard complet.
+
+Afficher :
+
+Total Tickets
+
+Open Tickets
+
+Closed Tickets
+
+Critical Tickets
+
+Average Resolution Time
+
+Average Repair Cost
+
+Equipment Health Distribution
+
+Equipments with Critical Health
+
+Maintenance Cost per Month
+
+Priority Distribution
+
+Recent Tickets
+
+Recent Predictions
+
+Top 10 Most Repaired Equipments
+
+Utiliser des KPI Cards.
+
+Utiliser Chart.js.
+
+7. NOTIFICATIONS
+
+Créer des notifications automatiques.
+
+Exemples :
+
+New Ticket
+
+Critical Ticket
+
+Health Score below 30%
+
+Warranty Expired
+
+Preventive Maintenance Due
+
+Ticket Resolved
+
+8. REPORTS
+
+Créer :
+
+Export PDF
+
+Export Excel
+
+Print Report
+
+Maintenance Report
+
+Critical Equipment Report
+
+Cost Report
+
+Health Report
+
+9. DATABASE
+
+Créer toutes les entités.
+
+Créer les relations.
+
+Créer les migrations Entity Framework Core.
+
+Créer les index.
+
+Créer les contraintes.
+
+Créer les Seed Data pour les tests.
+
+10. CODE QUALITY
+
+Respecter les bonnes pratiques :
+
+SOLID
+
+Dependency Injection
+
+Repository Pattern
+
+Service Layer
+
+DTO
+
+ViewModels
+
+Validation
+
+AutoMapper
+
+Logging
+
+Exception Handling
+
+Async/Await
+
+Clean Architecture
+
+11. UI
+
+Utiliser Bootstrap 5.
+
+Créer une interface moderne.
+
+Utiliser :
+
+Cards
+
+Tables
+
+Badges
+
+Icons
+
+Progress Bars
+
+Charts
+
+Responsive Design
+
+Dark Mode Compatible
+
+IMPORTANT
+
+Je ne veux pas seulement du code.
+
+Je veux que tu développes ce module étape par étape.
+
+Pour chaque étape :
+
+expliquer les choix techniques
+générer le code complet
+créer les fichiers nécessaires
+indiquer où placer chaque fichier dans le projet
+générer les migrations
+générer les contrôleurs
+générer les services
+générer les vues Razor
+générer l'API Python
+générer le modèle Machine Learning
+intégrer complètement ASP.NET Core avec Python.
+
+Le résultat doit être prêt à être exécuté sans modifications m
