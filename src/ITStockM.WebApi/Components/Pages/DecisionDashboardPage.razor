@@ -1,0 +1,303 @@
+﻿@page "/decision-dashboard"
+@using ITStockM.Application.Common.Interfaces
+@using ITStockM.Domain.Entities
+@using Microsoft.AspNetCore.Authorization
+@attribute [Authorize(Roles = "Admin,IT,Infrastructure")]
+@inject IDecisionAnalyticsService AnalyticsService
+@inject IAnomalyDetectionService AnomalyService
+@inject IRecommendationEngine RecommendationEngine
+@inject NotificationService ISnackbar
+@inject NotificationService Notification
+@inject ILogger<DecisionDashboardPage> Logger
+
+<PageTitle>Decision Dashboard â€” IT Stock Management</PageTitle>
+
+<div class="page-container">
+    <div class="page-header">
+        <div class="flex-between page-header-wrap">
+            <div>
+                <h1>Decision Dashboard</h1>
+                <p class="page-subtitle">AI-powered decision support â€” health analytics, anomaly detection, and intelligent recommendations.</p>
+            </div>
+            <div class="header-actions">
+                <RadzenButton Icon="refresh" Text="Refresh" ButtonStyle="ButtonStyle.Primary"
+                              Click="@LoadDataAsync" />
+            </div>
+        </div>
+    </div>
+
+    @if (!string.IsNullOrWhiteSpace(loadError))
+    {
+        <RadzenAlert AlertStyle="AlertStyle.Danger" Variant="Variant.Flat" Closable="false">
+            @loadError
+        </RadzenAlert>
+    }
+
+    @if (isLoading)
+    {
+        <div class="loading-container">
+            <div class="spinner"></div>
+            <span>Loading decision data...</span>
+        </div>
+    }
+    else if (data != null)
+    {
+        <div class="grid-4">
+            <div class="content-section metric-card">
+                <span class="metric-label">Avg Health Score</span>
+                <span class="metric-value">@data.HealthDistribution.AverageHealthScore.ToString("F1")%</span>
+                <span class="metric-detail">@data.HealthDistribution.GoodCount good Â· @data.HealthDistribution.FairCount fair Â· @data.HealthDistribution.PoorCount poor</span>
+            </div>
+            <div class="content-section metric-card">
+                <span class="metric-label">Active Alerts</span>
+                <span class="metric-value text-warning">@data.AnomalySummary.ActiveAlerts</span>
+                <span class="metric-detail">@data.AnomalySummary.CriticalAlerts critical</span>
+            </div>
+            <div class="content-section metric-card">
+                <span class="metric-label">Recommendations</span>
+                <span class="metric-value text-primary">@data.RecommendationSummary.PendingCount</span>
+                <span class="metric-detail">Est. cost: @data.RecommendationSummary.TotalEstimatedCost.ToString("C0")</span>
+            </div>
+            <div class="content-section metric-card">
+                <span class="metric-label">Maintenance Cost</span>
+                <span class="metric-value">@data.MaintenanceAnalytics.TotalMaintenanceCost.ToString("C0")</span>
+                <span class="metric-detail">@data.MaintenanceAnalytics.OpenTickets open tickets</span>
+            </div>
+        </div>
+
+        <div class="page-content">
+            <div class="content-section">
+                <h2 class="section-title">Health Distribution</h2>
+                <p class="section-subtitle">Asset health score breakdown across all equipment.</p>
+
+                <div class="health-chart">
+                    <div class="health-bar-segment health-good" style="flex: @data.HealthDistribution.GoodCount"></div>
+                    <div class="health-bar-segment health-fair" style="flex: @data.HealthDistribution.FairCount"></div>
+                    <div class="health-bar-segment health-poor" style="flex: @data.HealthDistribution.PoorCount"></div>
+                </div>
+                <div class="health-legend">
+                    <span class="health-legend-item"><span class="dot dot-good"></span> Good (@data.HealthDistribution.GoodCount)</span>
+                    <span class="health-legend-item"><span class="dot dot-fair"></span> Fair (@data.HealthDistribution.FairCount)</span>
+                    <span class="health-legend-item"><span class="dot dot-poor"></span> Poor (@data.HealthDistribution.PoorCount)</span>
+                </div>
+            </div>
+
+            <div class="content-section">
+                <h2 class="section-title">Active Anomaly Alerts</h2>
+                <p class="section-subtitle">Unresolved AI-detected anomalies requiring attention.</p>
+
+                @if (data.RecentAlerts.Count == 0)
+                {
+                    <RadzenAlert AlertStyle="AlertStyle.Success" Variant="Variant.Flat">No active anomalies. All assets operating within normal parameters.</RadzenAlert>
+                }
+                else
+                {
+                    <RadzenDataGrid Data="@data.RecentAlerts" AllowFiltering="false" AllowPaging="true" PageSize="5"
+                                    AllowSorting="true" class="rz-grid-full">
+                        <RadzenDataGridColumn Property="Materiel.MaterielName" Title="Asset" Sortable="true" />
+                        <RadzenDataGridColumn Property="AlertType" Title="Type" Sortable="true">
+                            <Template Context="a">
+                                <span class="alert-type-badge">@a.AlertType</span>
+                            </Template>
+                        </RadzenDataGridColumn>
+                        <RadzenDataGridColumn Property="Severity" Title="Severity" Sortable="true" Width="100px">
+                            <Template Context="a">
+                                <span class="severity-badge severity-@a.Severity.ToLowerInvariant()">@a.Severity</span>
+                            </Template>
+                        </RadzenDataGridColumn>
+                        <RadzenDataGridColumn Property="Description" Title="Description" Sortable="false" />
+                        <RadzenDataGridColumn Property="DetectedAt" Title="Detected" Sortable="true" Width="140px">
+                            <Template Context="a">
+                                <span>@a.DetectedAt.ToString("dd/MM/yyyy")</span>
+                            </Template>
+                        </RadzenDataGridColumn>
+                        <RadzenDataGridColumn Title="Actions" Width="100px">
+                            <Template Context="a">
+                                <RadzenButton Icon="check_circle" ButtonStyle="ButtonStyle.Success" Size="ButtonSize.Small"
+                                              Variant="Variant.Flat" Click="@(args => ResolveAlertAsync(a.Id))" />
+                            </Template>
+                        </RadzenDataGridColumn>
+                    </RadzenDataGrid>
+                }
+            </div>
+
+            <div class="grid-2">
+                <div class="content-section">
+                    <h2 class="section-title">Top Recommendations</h2>
+                    <p class="section-subtitle">AI-generated recommendations based on asset health and lifecycle data.</p>
+
+                    @if (data.TopRecommendations.Count == 0)
+                    {
+                        <RadzenAlert AlertStyle="AlertStyle.Success" Variant="Variant.Flat">No pending recommendations.</RadzenAlert>
+                    }
+                    else
+                    {
+                        <RadzenDataGrid Data="@data.TopRecommendations" AllowFiltering="false" AllowPaging="true" PageSize="5"
+                                        AllowSorting="true" class="rz-grid-full">
+                            <RadzenDataGridColumn Property="Materiel.MaterielName" Title="Asset" Sortable="true" />
+                            <RadzenDataGridColumn Property="RecommendationType" Title="Action" Sortable="true" Width="100px">
+                                <Template Context="r">
+                                    <span class="rec-type rec-@r.RecommendationType.ToLowerInvariant()">@r.RecommendationType</span>
+                                </Template>
+                            </RadzenDataGridColumn>
+                            <RadzenDataGridColumn Property="Priority" Title="Priority" Sortable="true" Width="90px">
+                                <Template Context="r">
+                                    <span class="priority-badge priority-@r.Priority.ToLowerInvariant()">@r.Priority</span>
+                                </Template>
+                            </RadzenDataGridColumn>
+                            <RadzenDataGridColumn Property="Title" Title="Title" Sortable="false" />
+                            <RadzenDataGridColumn Property="ExpectedCost" Title="Est. Cost" Sortable="true" Width="100px">
+                                <Template Context="r">
+                                    <span>@(r.ExpectedCost?.ToString("C0") ?? "â€”")</span>
+                                </Template>
+                            </RadzenDataGridColumn>
+                            <RadzenDataGridColumn Title="Actions" Width="100px">
+                                <Template Context="r">
+                                    <RadzenButton Icon="done" ButtonStyle="ButtonStyle.Success" Size="ButtonSize.Small"
+                                                  Variant="Variant.Flat" Click="@(args => ApplyRecommendationAsync(r.Id))" />
+                                </Template>
+                            </RadzenDataGridColumn>
+                        </RadzenDataGrid>
+                    }
+                </div>
+
+                <div class="content-section">
+                    <h2 class="section-title">Maintenance Overview</h2>
+                    <p class="section-subtitle">Key maintenance metrics and trends.</p>
+
+                    <div class="stats-list">
+                        <div class="stat-row">
+                            <span class="stat-label">Total Tickets</span>
+                            <span class="stat-value">@data.MaintenanceAnalytics.TotalTickets</span>
+                        </div>
+                        <div class="stat-row">
+                            <span class="stat-label">Open Tickets</span>
+                            <span class="stat-value text-warning">@data.MaintenanceAnalytics.OpenTickets</span>
+                        </div>
+                        <div class="stat-row">
+                            <span class="stat-label">Avg Cost / Ticket</span>
+                            <span class="stat-value">@data.MaintenanceAnalytics.AverageCostPerTicket.ToString("C2")</span>
+                        </div>
+                        <div class="stat-row">
+                            <span class="stat-label">Total Cost</span>
+                            <span class="stat-value text-primary">@data.MaintenanceAnalytics.TotalMaintenanceCost.ToString("C2")</span>
+                        </div>
+                    </div>
+
+                    @if (data.MaintenanceAnalytics.TicketsByType.Count > 0)
+                    {
+                        <h3 class="section-title-sm">Tickets by Priority</h3>
+                        <div class="stats-list">
+                            @foreach (var kvp in data.MaintenanceAnalytics.TicketsByType)
+                            {
+                                <div class="stat-row">
+                                    <span class="stat-label">@kvp.Key</span>
+                                    <span class="stat-value">@kvp.Value</span>
+                                </div>
+                            }
+                        </div>
+                    }
+                </div>
+            </div>
+
+            <div class="content-section">
+                <h2 class="section-title">Recent Health Predictions</h2>
+                <p class="section-subtitle">Latest AI-powered health score predictions for all assets.</p>
+
+                @if (data.RecentPredictions.Count == 0)
+                {
+                    <RadzenAlert AlertStyle="AlertStyle.Info" Variant="Variant.Flat">No predictions available yet. Run the Asset Health service first.</RadzenAlert>
+                }
+                else
+                {
+                    <RadzenDataGrid Data="@data.RecentPredictions" AllowFiltering="true" AllowPaging="true" PageSize="5"
+                                    AllowSorting="true" class="rz-grid-full">
+                        <RadzenDataGridColumn Property="Materiel.MaterielName" Title="Asset" Sortable="true" />
+                        <RadzenDataGridColumn Property="HealthScore" Title="Score" Sortable="true" Width="120px">
+                            <Template Context="p">
+                                <div class="health-bar-wrapper">
+                                    <div class="health-bar" style="width: @((double)p.HealthScore)%"></div>
+                                </div>
+                                <small>@p.HealthScore.ToString("F1")%</small>
+                            </Template>
+                        </RadzenDataGridColumn>
+                        <RadzenDataGridColumn Property="HealthStatus" Title="Status" Sortable="true" Width="100px">
+                            <Template Context="p">
+                                <span class="health-status health-@p.HealthStatus.ToLowerInvariant()">@p.HealthStatus</span>
+                            </Template>
+                        </RadzenDataGridColumn>
+                        <RadzenDataGridColumn Title="Predicted Failure" Sortable="true" Width="140px">
+                            <Template Context="p">
+                                @(p.PredictedFailureDate?.ToString("dd/MM/yyyy") ?? "â€”")
+                            </Template>
+                        </RadzenDataGridColumn>
+                        <RadzenDataGridColumn Property="EstimatedReplacementCost" Title="Est. Cost" Sortable="true" Width="100px">
+                            <Template Context="p">
+                                @(p.EstimatedReplacementCost?.ToString("C0") ?? "â€”")
+                            </Template>
+                        </RadzenDataGridColumn>
+                    </RadzenDataGrid>
+                }
+            </div>
+        </div>
+    }
+</div>
+
+@code {
+    private DecisionDashboardData? data;
+    private bool isLoading;
+    private string loadError = "";
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadDataAsync();
+    }
+
+    private async Task LoadDataAsync()
+    {
+        isLoading = true;
+        loadError = "";
+        try
+        {
+            data = await AnalyticsService.GetDashboardDataAsync();
+        }
+        catch (Exception ex)
+        {
+            loadError = $"Failed to load dashboard data: {ex.Message}";
+            Logger.LogError(ex, "Error loading decision dashboard");
+        }
+        finally
+        {
+            isLoading = false;
+        }
+    }
+
+    private async Task ResolveAlertAsync(int alertId)
+    {
+        try
+        {
+            await AnomalyService.ResolveAlertAsync(alertId);
+            Notification.Notify(NotificationSeverity.Success, "Alert resolved");
+            await LoadDataAsync();
+        }
+        catch (Exception ex)
+        {
+            Notification.Notify(NotificationSeverity.Error, $"Failed to resolve: {ex.Message}");
+        }
+    }
+
+    private async Task ApplyRecommendationAsync(int recommendationId)
+    {
+        try
+        {
+            await RecommendationEngine.ApplyRecommendationAsync(recommendationId);
+            Notification.Notify(NotificationSeverity.Success, "Recommendation applied");
+            await LoadDataAsync();
+        }
+        catch (Exception ex)
+        {
+            Notification.Notify(NotificationSeverity.Error, $"Failed to apply: {ex.Message}");
+        }
+    }
+}
+

@@ -1,0 +1,830 @@
+@page "/materials-view-interface"
+@using ITStockM.Domain.Entities
+@using ITStockM.Services.Materiels
+@using ITStockM.Services.Suppliers
+@using Microsoft.AspNetCore.Authorization
+@using ITStockM.Application.Common.Interfaces
+@attribute [Authorize(Roles = "Admin,Purchasing,IT")]
+@inject IMaterielService MaterielService
+@inject ISupplierService SupplierService
+@inject IQrCodeService QrCodeService
+@inject NotificationService ISnackbar
+@inject NavigationManager Navigation
+@inject IJSRuntime JS
+
+<PageTitle>Materials View - IT Stock Management</PageTitle>
+
+<div class="page-container">
+    <div class="page-header">
+        <div class="flex-between page-header-wrap">
+            <div>
+                <h1>Materials Inventory</h1>
+                <p class="page-subtitle">Full inventory management for IT, Purchasing, and Admin roles.</p>
+            </div>
+            <RadzenButton Icon="add_circle"
+                          Text="Add Material"
+                          ButtonStyle="ButtonStyle.Primary"
+                          Shade="Shade.Lighter"
+                          Click="@OpenCreateModal" />
+        </div>
+    </div>
+
+    <div class="grid-3">
+        <div class="content-section metric-card">
+            <span class="metric-label">Visible Materials</span>
+            <span class="metric-value">@filteredMateriels.Count</span>
+        </div>
+        <div class="content-section metric-card">
+            <span class="metric-label">IT Stock Units</span>
+            <span class="metric-value">@filteredMateriels.Sum(m => m.QuantityITStock)</span>
+        </div>
+        <div class="content-section metric-card">
+            <span class="metric-label">Low Stock Alerts</span>
+            <span class="metric-value text-warning">@filteredMateriels.Count(m => m.QuantityITStock <= 10)</span>
+        </div>
+    </div>
+
+    <div class="content-section">
+        <div class="page-toolbar">
+            <div class="toolbar-group">
+                <span class="toolbar-label">Search</span>
+                <div class="search-box">
+                    <input type="text"
+                           placeholder="Search by name, type, serial..."
+                           value="@searchText"
+                           @oninput="OnSearchChanged" />
+                </div>
+            </div>
+
+            <div class="toolbar-group">
+                <span class="toolbar-label">Type</span>
+                <select class="filter-select" value="@selectedType" @onchange="OnTypeChanged">
+                    <option value="">All Types</option>
+                    @foreach (var type in typeOptions)
+                    {
+                        <option value="@type">@type</option>
+                    }
+                </select>
+            </div>
+
+            <div class="toolbar-group toolbar-group-end">
+                <RadzenButton Icon="file_download"
+                              Text="Export Excel"
+                              ButtonStyle="ButtonStyle.Success"
+                              Shade="Shade.Lighter"
+                              Click="@ExportExcelAsync" />
+                <RadzenButton Icon="refresh"
+                              Text="Refresh"
+                              ButtonStyle="ButtonStyle.Light"
+                              Shade="Shade.Lighter"
+                              Click="@ReloadAsync" />
+            </div>
+        </div>
+
+        @if (!string.IsNullOrWhiteSpace(loadError))
+        {
+            <RadzenAlert AlertStyle="AlertStyle.Danger"
+                         Variant="Variant.Flat"
+                         Shade="Shade.Lighter"
+                         Text="@loadError" />
+        }
+
+        @if (isLoading)
+        {
+            <div class="content-placeholder loading">
+                <RadzenIcon Icon="inventory_2" Style="font-size: 42px;" />
+                <h2>Loading inventory...</h2>
+            </div>
+        }
+        else if (filteredMateriels.Count == 0)
+        {
+            <div class="content-placeholder">
+                <RadzenIcon Icon="search_off" Style="font-size: 42px;" />
+                <h2>No materials found</h2>
+                <p>Try a different search or filter, or add a new material.</p>
+            </div>
+        }
+        else
+        {
+            <RadzenDataGrid Data="@filteredMateriels"
+                            TItem="Materiel"
+                            AllowPaging="true"
+                            AllowSorting="true"
+                            PageSize="10"
+                            Responsive="true"
+                            Class="inventory-grid">
+                <Columns>
+                    <RadzenDataGridColumn TItem="Materiel" Title="Asset Tag" Sortable="true" Width="110px">
+                        <Template Context="item">
+                            <span class="asset-tag">AST-@item.Id.ToString("D5")</span>
+                        </Template>
+                    </RadzenDataGridColumn>
+                    <RadzenDataGridColumn TItem="Materiel" Property="MaterielName" Title="Name" />
+                    <RadzenDataGridColumn TItem="Materiel" Property="Type" Title="Category" />
+                    <RadzenDataGridColumn TItem="Materiel" Title="Status" Width="130px">
+                        <Template Context="item">
+                            <span class="lifecycle-badge lifecycle-@(item.LifecycleStatus?.Replace(" ", "") ?? "unknown")">
+                                @(item.LifecycleStatus ?? "—")
+                            </span>
+                        </Template>
+                    </RadzenDataGridColumn>
+                    <RadzenDataGridColumn TItem="Materiel" Title="Assigned Employee" Sortable="false">
+                        <Template Context="item">
+                            @GetAssignedEmployee(item)
+                        </Template>
+                    </RadzenDataGridColumn>
+                    <RadzenDataGridColumn TItem="Materiel" Title="Actions" Filterable="false" Sortable="false" Width="200px">
+                        <Template Context="item">
+                            <div class="table-actions">
+                                <RadzenButton Icon="visibility"
+                                              Size="ButtonSize.Small"
+                                              ButtonStyle="ButtonStyle.Info"
+                                              Shade="Shade.Lighter"
+                                              Tooltip="View details"
+                                              Click="@(() => Navigation.NavigateTo($"/materiel/{item.Id}"))" />
+                                <RadzenButton Icon="edit"
+                                              Size="ButtonSize.Small"
+                                              ButtonStyle="ButtonStyle.Light"
+                                              Shade="Shade.Lighter"
+                                              Tooltip="Edit"
+                                              Click="@(() => OpenEditModal(item))" />
+                                <RadzenButton Icon="delete"
+                                              Size="ButtonSize.Small"
+                                              ButtonStyle="ButtonStyle.Danger"
+                                              Shade="Shade.Lighter"
+                                              Tooltip="Delete"
+                                              Click="@(() => AskDelete(item))" />
+                                <RadzenButton Icon="qr_code"
+                                              Size="ButtonSize.Small"
+                                              ButtonStyle="ButtonStyle.Light"
+                                              Shade="Shade.Lighter"
+                                              Variant="Variant.Flat"
+                                              Tooltip="QR Code"
+                                              Click="@(() => OpenQrModal(item))" />
+                            </div>
+                        </Template>
+                    </RadzenDataGridColumn>
+                </Columns>
+            </RadzenDataGrid>
+        }
+    </div>
+</div>
+
+@if (showEditorModal)
+{
+    <div class="modal-overlay" @onclick="CloseEditorModal">
+        <div class="modal-content modal-content-wide" @onclick:stopPropagation="true">
+            <div class="modal-header">
+                <h2>@(isEditMode ? "Edit Material" : "Add Material")</h2>
+                <RadzenButton type="button" class="modal-close" @onclick="CloseEditorModal">×</RadzenButton>
+            </div>
+
+            @if (!string.IsNullOrWhiteSpace(formError))
+            {
+                <RadzenAlert AlertStyle="AlertStyle.Danger"
+                             Variant="Variant.Flat"
+                             Shade="Shade.Lighter"
+                             Text="@formError" />
+            }
+
+            <EditForm Model="@editorModel" OnValidSubmit="@SaveMaterielAsync">
+                <DataAnnotationsValidator />
+
+                <div class="grid-2">
+                    <div class="form-group">
+                        <label for="mat-name">Material Name</label>
+                        <InputText id="mat-name" @bind-Value="editorModel.MaterielName" />
+                    </div>
+                    <div class="form-group">
+                        <label for="mat-type">Type</label>
+                        <InputSelect id="mat-type" @bind-Value="editorModel.Type" class="filter-select" style="width:100%">
+                            <option value="">— Select type —</option>
+                            <option value="Laptop">Laptop</option>
+                            <option value="Desktop">Desktop</option>
+                            <option value="Server">Server</option>
+                            <option value="Switch">Switch</option>
+                            <option value="Router">Router</option>
+                            <option value="Firewall">Firewall</option>
+                            <option value="Printer">Printer</option>
+                            <option value="Monitor">Monitor</option>
+                            <option value="Phone">Phone</option>
+                            <option value="Tablet">Tablet</option>
+                            <option value="Projector">Projector</option>
+                            <option value="UPS">UPS</option>
+                            <option value="Scanner">Scanner</option>
+                            <option value="Headset">Headset</option>
+                            <option value="Other">Other</option>
+                        </InputSelect>
+                    </div>
+                    <div class="form-group">
+                        <label for="mat-serial">Serial Number</label>
+                        <InputText id="mat-serial" @bind-Value="editorModel.SerialNumber" />
+                    </div>
+                    <div class="form-group">
+                        <label for="mat-lifecycle">Lifecycle Status</label>
+                        <InputSelect id="mat-lifecycle" @bind-Value="editorModel.LifecycleStatus" class="filter-select" style="width:100%">
+                            <option value="">— Select status —</option>
+                            <option value="Active">Active</option>
+                            <option value="In Repair">In Repair</option>
+                            <option value="Reserved">Reserved</option>
+                            <option value="Decommissioned">Decommissioned</option>
+                            <option value="End of Life">End of Life</option>
+                            <option value="Lost">Lost</option>
+                        </InputSelect>
+                    </div>
+                    <div class="form-group">
+                        <label for="mat-it">IT Stock</label>
+                        <InputNumber id="mat-it" @bind-Value="editorModel.QuantityITStock" />
+                    </div>
+                    <div class="form-group">
+                        <label for="mat-irreparable">Irreparable Qty</label>
+                        <InputNumber id="mat-irreparable" @bind-Value="editorModel.IrreparableQuantity" />
+                    </div>
+                    <div class="form-group">
+                        <label for="mat-repairing">Repairing Qty</label>
+                        <InputNumber id="mat-repairing" @bind-Value="editorModel.Repairing_Quantity" />
+                    </div>
+                    <div class="form-group">
+                        <label for="mat-warranty">Warranty Date</label>
+                        <InputDate id="mat-warranty" @bind-Value="editorModel.Warranty" />
+                    </div>
+                    <div class="form-group">
+                        <label for="mat-purchase">Purchase Date</label>
+                        <InputDate id="mat-purchase" @bind-Value="editorModel.PurchaseDate" />
+                    </div>
+                </div>
+
+                <div class="form-group" style="margin-top:0.75rem;">
+                    <label>Supplier</label>
+                    <select class="filter-select" style="width:100%"
+                            value="@(editorModel.SupplierId?.ToString() ?? "")"
+                            @onchange="OnSupplierChanged">
+                        <option value="">— No Supplier —</option>
+                        @foreach (var s in allSuppliers)
+                        {
+                            <option value="@s.Id">@s.SupplierName</option>
+                        }
+                    </select>
+                    <RadzenButton type="button"
+                            class="btn-link-inline"
+                            style="margin-top:0.35rem;font-size:0.82rem;"
+                            @onclick="ToggleNewSupplierForm">
+                        <RadzenIcon Icon="@(showNewSupplierForm ? "expand_less" : "add_circle_outline")" Style="font-size:1rem;vertical-align:middle;" />
+                        @(showNewSupplierForm ? "Hide" : "Add new supplier")
+                    </RadzenButton>
+
+                    @if (showNewSupplierForm)
+                    {
+                        <div class="new-supplier-form">
+                            @if (!string.IsNullOrWhiteSpace(supplierFormError))
+                            {
+                                <p class="form-error-text">@supplierFormError</p>
+                            }
+                            <div class="grid-2" style="margin-top:0.5rem;">
+                                <div class="form-group">
+                                    <label>Name *</label>
+                                    <input type="text" @bind="newSupplierModel.SupplierName" placeholder="Supplier name" />
+                                </div>
+                                <div class="form-group">
+                                    <label>Email *</label>
+                                    <input type="email" @bind="newSupplierModel.Email" placeholder="supplier@example.com" />
+                                </div>
+                                <div class="form-group">
+                                    <label>Phone</label>
+                                    <input type="text" @bind="newSupplierModel.PhoneNumber" placeholder="+33 ..." />
+                                </div>
+                                <div class="form-group">
+                                    <label>Address</label>
+                                    <input type="text" @bind="newSupplierModel.Adress" placeholder="Address" />
+                                </div>
+                            </div>
+                            <RadzenButton Icon="save"
+                                          Text="Create Supplier"
+                                          ButtonStyle="ButtonStyle.Success"
+                                          Shade="Shade.Lighter"
+                                          Size="ButtonSize.Small"
+                                          Click="@CreateNewSupplierAsync" />
+                        </div>
+                    }
+                </div>
+
+                <div class="form-actions">
+                    <RadzenButton ButtonType="ButtonType.Submit"
+                                  Icon="save"
+                                  Text="Save"
+                                  ButtonStyle="ButtonStyle.Primary"
+                                  Shade="Shade.Lighter" />
+                    <RadzenButton Icon="cancel"
+                                  Text="Cancel"
+                                  ButtonStyle="ButtonStyle.Light"
+                                  Shade="Shade.Lighter"
+                                  Click="@(_ => CloseEditorModal())" />
+                </div>
+            </EditForm>
+        </div>
+    </div>
+}
+
+@if (showQrModal && qrTarget is not null)
+{
+    <div class="qr-modal-overlay" @onclick="CloseQrModal">
+        <div class="qr-modal-content" @onclick:stopPropagation="true">
+            <div class="modal-header">
+                <h2>QR Code</h2>
+                <RadzenButton type="button" class="modal-close" @onclick="CloseQrModal">×</RadzenButton>
+            </div>
+            <div class="qr-modal-body">
+                @if (!string.IsNullOrEmpty(qrCodeBase64))
+                {
+                    <img src="data:image/png;base64,@qrCodeBase64" alt="QR Code for @qrTarget.MaterielName" class="qr-code-img-large" />
+                    <div class="qr-asset-info">
+                        <span class="qr-asset-tag">AST-@qrTarget.Id.ToString("D5")</span>
+                        <span class="qr-asset-name">@qrTarget.MaterielName</span>
+                    </div>
+                }
+                else
+                {
+                    <RadzenAlert AlertStyle="AlertStyle.Info"
+                                 Variant="Variant.Flat"
+                                 Text="Generating QR code..." />
+                }
+            </div>
+            <div class="form-actions qr-modal-actions">
+                <RadzenButton Icon="download"
+                              Text="Download"
+                              ButtonStyle="ButtonStyle.Primary"
+                              Shade="Shade.Lighter"
+                              Click="@DownloadQrCode" />
+                <RadzenButton Icon="print"
+                              Text="Print"
+                              ButtonStyle="ButtonStyle.Light"
+                              Shade="Shade.Lighter"
+                              Click="@PrintQrCode" />
+                <RadzenButton Icon="close"
+                              Text="Close"
+                              ButtonStyle="ButtonStyle.Light"
+                              Shade="Shade.Lighter"
+                              Click="@(_ => CloseQrModal())" />
+            </div>
+        </div>
+    </div>
+}
+
+@if (showDeleteModal && deleteTarget is not null)
+{
+    <div class="modal-overlay" @onclick="CloseDeleteModal">
+        <div class="modal-content" @onclick:stopPropagation="true">
+            <div class="modal-header">
+                <h2>Delete Material</h2>
+                <RadzenButton type="button" class="modal-close" @onclick="CloseDeleteModal">×</RadzenButton>
+            </div>
+            <p>
+                Delete <strong>@deleteTarget.MaterielName</strong> (@deleteTarget.Type)?
+                This action cannot be undone.
+            </p>
+            <div class="form-actions">
+                <RadzenButton Icon="delete"
+                              Text="Delete"
+                              ButtonStyle="ButtonStyle.Danger"
+                              Shade="Shade.Lighter"
+                              Click="@DeleteMaterielAsync" />
+                <RadzenButton Icon="cancel"
+                              Text="Cancel"
+                              ButtonStyle="ButtonStyle.Light"
+                              Shade="Shade.Lighter"
+                              Click="@(_ => CloseDeleteModal())" />
+            </div>
+        </div>
+    </div>
+}
+
+@code {
+    private readonly List<Materiel> allMateriels = [];
+    private List<Materiel> filteredMateriels = [];
+    private List<string> typeOptions = [];
+    private List<Supplier> allSuppliers = [];
+
+    private bool isLoading = true;
+    private bool showEditorModal;
+    private bool showDeleteModal;
+    private bool isEditMode;
+    private bool showNewSupplierForm;
+
+    private string searchText = string.Empty;
+    private string selectedType = string.Empty;
+    private string? loadError;
+    private string? formError;
+    private string? supplierFormError;
+
+    private int? editingMaterielId;
+    private Materiel editorModel = CreateDefaultMateriel();
+    private Materiel? deleteTarget;
+    private Materiel? qrTarget;
+    private Supplier newSupplierModel = new();
+
+    private bool showQrModal;
+    private string qrCodeBase64 = "";
+
+    protected override async Task OnInitializedAsync()
+    {
+        await ReloadAsync();
+    }
+
+    private async Task ReloadAsync()
+    {
+        isLoading = true;
+        loadError = null;
+
+        try
+        {
+            var query = await MaterielService.GetMateriels();
+            allMateriels.Clear();
+            allMateriels.AddRange(query.ToList());
+            typeOptions = allMateriels
+                .Select(m => m.Type?.Trim())
+                .Where(t => !string.IsNullOrWhiteSpace(t))
+                .Select(t => t!)
+                .Distinct(StringComparer.OrdinalIgnoreCase)
+                .OrderBy(t => t)
+                .ToList();
+
+            allSuppliers = await SupplierService.GetSuppliersList();
+
+            ApplyFilters();
+        }
+        catch (Exception ex)
+        {
+            loadError = $"Failed to load materials: {ex.Message}";
+            ISnackbar.Notify(new NotificationMessage
+            {
+                Severity = NotificationSeverity.Error,
+                Summary = "Load failed",
+                Detail = loadError,
+                Duration = 5000
+            });
+        }
+        finally
+        {
+            isLoading = false;
+        }
+    }
+
+    private void OnSearchChanged(ChangeEventArgs args)
+    {
+        searchText = args.Value?.ToString() ?? string.Empty;
+        ApplyFilters();
+    }
+
+    private void OnTypeChanged(ChangeEventArgs args)
+    {
+        selectedType = args.Value?.ToString() ?? string.Empty;
+        ApplyFilters();
+    }
+
+    private void ApplyFilters()
+    {
+        IEnumerable<Materiel> query = allMateriels;
+        var term = searchText.Trim();
+
+        if (!string.IsNullOrWhiteSpace(term))
+        {
+            query = query.Where(m =>
+                Contains(m.MaterielName, term) ||
+                Contains(m.Type, term) ||
+                Contains(m.SerialNumber, term) ||
+                Contains(m.LifecycleStatus, term));
+        }
+
+        if (!string.IsNullOrWhiteSpace(selectedType))
+        {
+            query = query.Where(m => string.Equals(m.Type, selectedType, StringComparison.OrdinalIgnoreCase));
+        }
+
+        filteredMateriels = query
+            .OrderBy(m => m.MaterielName)
+            .ThenBy(m => m.Type)
+            .ToList();
+    }
+
+    private void OpenCreateModal()
+    {
+        isEditMode = false;
+        editingMaterielId = null;
+        formError = null;
+        showNewSupplierForm = false;
+        newSupplierModel = new();
+        editorModel = CreateDefaultMateriel();
+        showEditorModal = true;
+    }
+
+    private void OpenEditModal(Materiel materiel)
+    {
+        isEditMode = true;
+        editingMaterielId = materiel.Id;
+        formError = null;
+        showNewSupplierForm = false;
+        newSupplierModel = new();
+        editorModel = CloneMateriel(materiel);
+        showEditorModal = true;
+    }
+
+    private void AskDelete(Materiel materiel)
+    {
+        deleteTarget = materiel;
+        showDeleteModal = true;
+    }
+
+    private void CloseEditorModal()
+    {
+        showEditorModal = false;
+        formError = null;
+        showNewSupplierForm = false;
+    }
+
+    private void CloseDeleteModal()
+    {
+        showDeleteModal = false;
+        deleteTarget = null;
+    }
+
+    private async Task SaveMaterielAsync()
+    {
+        if (!ValidateEditor(out var validationError))
+        {
+            formError = validationError;
+            return;
+        }
+
+        formError = null;
+        var payload = CloneMateriel(editorModel);
+        payload.MaterielName = payload.MaterielName.Trim();
+        payload.Type = payload.Type.Trim();
+        payload.SerialNumber = string.IsNullOrWhiteSpace(payload.SerialNumber) ? null : payload.SerialNumber.Trim();
+        payload.LifecycleStatus = string.IsNullOrWhiteSpace(payload.LifecycleStatus) ? "InStock" : payload.LifecycleStatus.Trim();
+        payload.ExpectedLifetimeMonths ??= 48;
+
+        try
+        {
+            if (isEditMode && editingMaterielId.HasValue)
+            {
+                await MaterielService.UpdateMateriel(editingMaterielId.Value, payload);
+                ISnackbar.Notify(new NotificationMessage
+                {
+                    Severity = NotificationSeverity.Success,
+                    Summary = "Material updated",
+                    Detail = $"{payload.MaterielName} has been updated.",
+                    Duration = 3000
+                });
+            }
+            else
+            {
+                await MaterielService.CreateMateriel(payload);
+                ISnackbar.Notify(new NotificationMessage
+                {
+                    Severity = NotificationSeverity.Success,
+                    Summary = "Material created",
+                    Detail = $"{payload.MaterielName} has been added.",
+                    Duration = 3000
+                });
+            }
+
+            CloseEditorModal();
+            await ReloadAsync();
+        }
+        catch (Exception ex)
+        {
+            formError = $"Unable to save material: {ex.Message}";
+        }
+    }
+
+    private async Task DeleteMaterielAsync()
+    {
+        if (deleteTarget is null)
+        {
+            return;
+        }
+
+        try
+        {
+            await MaterielService.DeleteMateriel(deleteTarget.Id);
+            ISnackbar.Notify(new NotificationMessage
+            {
+                Severity = NotificationSeverity.Success,
+                Summary = "Material deleted",
+                Detail = $"{deleteTarget.MaterielName} has been deleted.",
+                Duration = 3000
+            });
+            CloseDeleteModal();
+            await ReloadAsync();
+        }
+        catch (Exception ex)
+        {
+            ISnackbar.Notify(new NotificationMessage
+            {
+                Severity = NotificationSeverity.Error,
+                Summary = "Delete failed",
+                Detail = ex.Message,
+                Duration = 5000
+            });
+        }
+    }
+
+    private void OnSupplierChanged(ChangeEventArgs args)
+    {
+        if (int.TryParse(args.Value?.ToString(), out var id))
+            editorModel.SupplierId = id;
+        else
+            editorModel.SupplierId = null;
+    }
+
+    private void ToggleNewSupplierForm()
+    {
+        showNewSupplierForm = !showNewSupplierForm;
+        supplierFormError = null;
+        if (showNewSupplierForm) newSupplierModel = new();
+    }
+
+    private async Task CreateNewSupplierAsync()
+    {
+        supplierFormError = null;
+        if (string.IsNullOrWhiteSpace(newSupplierModel.SupplierName))
+        {
+            supplierFormError = "Supplier name is required.";
+            return;
+        }
+        if (string.IsNullOrWhiteSpace(newSupplierModel.Email))
+        {
+            supplierFormError = "Email is required.";
+            return;
+        }
+
+        newSupplierModel.Adress ??= string.Empty;
+        newSupplierModel.PhoneNumber ??= string.Empty;
+
+        try
+        {
+            var created = await SupplierService.CreateSupplier(newSupplierModel);
+            allSuppliers.Add(created);
+            editorModel.SupplierId = created.Id;
+            showNewSupplierForm = false;
+            newSupplierModel = new();
+            ISnackbar.Notify(new NotificationMessage
+            {
+                Severity = NotificationSeverity.Success,
+                Summary = "Supplier created",
+                Detail = $"{created.SupplierName} added and selected.",
+                Duration = 3000
+            });
+        }
+        catch (Exception ex)
+        {
+            supplierFormError = $"Failed to create supplier: {ex.Message}";
+        }
+    }
+
+    private bool ValidateEditor(out string? error)
+    {
+        if (string.IsNullOrWhiteSpace(editorModel.MaterielName))
+        {
+            error = "Material name is required.";
+            return false;
+        }
+
+        if (string.IsNullOrWhiteSpace(editorModel.Type))
+        {
+            error = "Type is required.";
+            return false;
+        }
+
+        if (editorModel.QuantityITStock < 0 ||
+            editorModel.IrreparableQuantity < 0 ||
+            editorModel.Repairing_Quantity < 0)
+        {
+            error = "Stock values cannot be negative.";
+            return false;
+        }
+
+        error = null;
+        return true;
+    }
+
+    private static bool Contains(string? source, string term) =>
+        !string.IsNullOrWhiteSpace(source) &&
+        source.Contains(term, StringComparison.OrdinalIgnoreCase);
+
+    private static Materiel CreateDefaultMateriel() =>
+        new()
+        {
+            MaterielName = string.Empty,
+            Type = string.Empty,
+            SerialNumber = null,
+            QuantityITStock = 0,
+            QuantityPDRStock = 0,
+            IrreparableQuantity = 0,
+            Repairing_Quantity = 0,
+            Warranty = DateTime.Today.AddYears(1),
+            PurchaseDate = DateTime.Today,
+            LifecycleStatus = "InStock",
+            ExpectedLifetimeMonths = 48,
+            SupplierId = null
+        };
+
+    private static Materiel CloneMateriel(Materiel source) =>
+        new()
+        {
+            Id = source.Id,
+            MaterielName = source.MaterielName,
+            Type = source.Type,
+            SerialNumber = source.SerialNumber,
+            QuantityITStock = source.QuantityITStock,
+            QuantityPDRStock = source.QuantityPDRStock,
+            IrreparableQuantity = source.IrreparableQuantity,
+            Repairing_Quantity = source.Repairing_Quantity,
+            Warranty = source.Warranty,
+            PurchaseDate = source.PurchaseDate,
+            ExpectedLifetimeMonths = source.ExpectedLifetimeMonths,
+            CurrentHealthScore = source.CurrentHealthScore,
+            LifecycleStatus = source.LifecycleStatus,
+            SupplierId = source.SupplierId
+        };
+
+    private static string GetAssignedEmployee(Materiel item)
+    {
+        var active = item.AssignmentMateriels?
+            .Where(am => am.Assignment != null && !am.IsDeleted)
+            .OrderByDescending(am => am.Assignment.Date)
+            .FirstOrDefault(am => am.Assignment.RestoreDate == null || am.Assignment.OnMission);
+
+        return active?.Assignment?.AssignedEmployee?.FullName ?? "—";
+    }
+
+    private async Task OpenQrModal(Materiel item)
+    {
+        qrTarget = item;
+        qrCodeBase64 = "";
+        try
+        {
+            qrCodeBase64 = QrCodeService.GenerateMaterielQrCodeBase64(item, Navigation.BaseUri, 300);
+        }
+        catch (Exception ex)
+        {
+            ISnackbar.Notify(new NotificationMessage
+            {
+                Severity = NotificationSeverity.Error,
+                Summary = "QR generation failed",
+                Detail = ex.Message,
+                Duration = 5000
+            });
+        }
+        showQrModal = true;
+    }
+
+    private void CloseQrModal()
+    {
+        showQrModal = false;
+        qrTarget = null;
+        qrCodeBase64 = "";
+    }
+
+    private async Task DownloadQrCode()
+    {
+        if (string.IsNullOrEmpty(qrCodeBase64) || qrTarget is null) return;
+        await JS.InvokeVoidAsync("downloadFileFromBase64",
+            $"QR_{qrTarget.MaterielName}_{qrTarget.Id}.png",
+            "image/png",
+            qrCodeBase64);
+    }
+
+    private async Task PrintQrCode()
+    {
+        if (string.IsNullOrEmpty(qrCodeBase64)) return;
+        await JS.InvokeVoidAsync("window.open",
+            $"data:image/png;base64,{qrCodeBase64}", "_blank");
+    }
+
+    private async Task ExportExcelAsync()
+    {
+        try
+        {
+            var bytes = ITStockM.Services.ExcelExportService.ExportMaterials(filteredMateriels);
+            var b64 = Convert.ToBase64String(bytes);
+            await JS.InvokeVoidAsync("downloadFileFromBase64",
+                $"Materials_{DateTime.Now:yyyyMMdd_HHmm}.xlsx",
+                "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                b64);
+        }
+        catch (Exception ex)
+        {
+            ISnackbar.Notify(new NotificationMessage
+            {
+                Severity = NotificationSeverity.Error,
+                Summary = "Export failed",
+                Detail = ex.Message,
+                Duration = 5000
+            });
+        }
+    }
+}
+
+
+

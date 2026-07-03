@@ -1,0 +1,92 @@
+@page "/lifecycle-dashboard"
+
+@using ITStockM.Application.Common.DTOs.LifecycleDashboard
+@using ITStockM.Application.Common.Interfaces
+@using Microsoft.AspNetCore.Authorization
+@using MudBlazor
+
+@attribute [Authorize(Roles = "Admin,IT,Infrastructure")]
+
+@inject ILifecycleDashboardService DashboardService
+@inject ILogger Logger
+
+<PageTitle>Lifecycle Dashboard</PageTitle>
+
+<h3>Lifecycle & Prediction</h3>
+
+@if (isLoading)
+{
+    <MudProgressCircular Indeterminate="true" />
+}
+else if (!string.IsNullOrEmpty(errorMessage))
+{
+    <MudAlert Severity="Severity.Error">
+        @errorMessage
+    </MudAlert>
+}
+else
+{
+    <MudTabs>
+
+        <MudTabPanel Text="Predictions">
+            <PredictionCenter 
+                Predictions="predictions" 
+                TotalCount="totalPredictionCount" />
+        </MudTabPanel>
+
+        <MudTabPanel Text="Analytics">
+            <AnalyticsDashboard />
+        </MudTabPanel>
+
+        <MudTabPanel Text="Recommendations">
+            <RecommendationCenter />
+        </MudTabPanel>
+
+        <MudTabPanel Text="End of Life">
+            <EndOfLifeAssets Assets="endOfLifeAssets" />
+        </MudTabPanel>
+
+    </MudTabs>
+}
+
+@code {
+    private List<AssetPredictionDetailDto> predictions = new();
+    private int totalPredictionCount;
+
+    private List<AssetPredictionDetailDto> endOfLifeAssets = new();
+
+    private bool isLoading = true;
+    private string errorMessage = "";
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadData();
+    }
+
+    private async Task LoadData()
+    {
+        try
+        {
+            isLoading = true;
+            errorMessage = "";
+
+            var result = await DashboardService.GetAssetPredictionsAsync(pageSize: 1000);
+
+            predictions = result.Assets;
+            totalPredictionCount = result.TotalCount;
+
+            endOfLifeAssets = result.Assets
+                .Where(p => p.RemainingUsefulLifeMonths <= 6 || p.RiskLevel is "Red" or "Orange")
+                .ToList();
+        }
+        catch (Exception ex)
+        {
+            Logger.LogError(ex, "Lifecycle dashboard error");
+            errorMessage = ex.Message;
+        }
+        finally
+        {
+            isLoading = false;
+        }
+    }
+}

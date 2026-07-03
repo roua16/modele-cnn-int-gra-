@@ -1,0 +1,45 @@
+@using ITStockM.Application.Common.DTOs.LifecycleDashboard
+@using MudBlazor
+
+<MudStack Spacing="3" Class="py-4">
+    @if (Recommendations == null || Recommendations.Count == 0)
+    {
+        <MudPaper Class="py-8 text-center" Elevation="0">
+            <MudStack AlignItems="AlignItems.Center" Spacing="2">
+                <MudIcon Icon="@Icons.Material.Filled.CheckCircle" Size="Size.Large" Color="Color.Success" />
+                <MudText Typo="Typo.h6">No recommendations at this time</MudText>
+                <MudText Typo="Typo.body2" Class="mud-text-secondary">
+                    All assets are operating normally. Check back later for AI-driven recommendations.
+                </MudText>
+            </MudStack>
+        </MudPaper>
+    }
+    else
+    {
+        <!-- Group by Priority -->
+        @foreach (var group in Recommendations.GroupBy(r => r.Priority))
+        {
+            <div>
+                <MudText Typo="Typo.h6" Class="font-weight-bold mb-3">
+                    @group.Key Priority (@group.Count())
+                </MudText>
+
+                <MudGrid Spacing="2">
+                    @foreach (var rec in group)
+                    {
+                        <MudItem xs="12" sm="6" md="4">
+                            <RecommendationCard Recommendation="@rec" />
+                        </MudItem>
+                    }
+                </MudGrid>
+            </div>
+
+            <MudDivider Class="my-6" />
+        }
+    }
+</MudStack>
+
+@code {
+    [Parameter]
+    public List<RecommendationDto>? Recommendations { get; set; }
+}

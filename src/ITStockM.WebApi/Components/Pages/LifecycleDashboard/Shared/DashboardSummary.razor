@@ -1,0 +1,138 @@
+@using ITStockM.Application.Common.DTOs.LifecycleDashboard
+@using MudBlazor
+
+<MudGrid Spacing="3" Class="mb-6">
+    <!-- Total Assets -->
+    <MudItem xs="12" sm="6" md="3">
+        <KpiCard
+            Title="Total Assets"
+            Value="@(Metrics?.TotalAssets.ToString() ?? "0")"
+            Icon="@Icons.Material.Filled.Inventory2"
+            Color="Color.Info"
+            Trend="+5.2%"
+            Subtitle="Active in system" />
+    </MudItem>
+
+    <!-- Healthy Assets -->
+    <MudItem xs="12" sm="6" md="3">
+        <KpiCard
+            Title="Healthy"
+            Value="@(Metrics?.HealthyAssets.ToString() ?? "0")"
+            Icon="@Icons.Material.Filled.CheckCircle"
+            Color="Color.Success"
+            Percentage="@CalculatePercentage(Metrics?.HealthyAssets ?? 0, Metrics?.TotalAssets ?? 1)"
+            Subtitle="Green status" />
+    </MudItem>
+
+    <!-- Warning Assets -->
+    <MudItem xs="12" sm="6" md="3">
+        <KpiCard
+            Title="Warning"
+            Value="@(Metrics?.WarningAssets.ToString() ?? "0")"
+            Icon="@Icons.Material.Filled.Warning"
+            Color="Color.Warning"
+            Percentage="@CalculatePercentage(Metrics?.WarningAssets ?? 0, Metrics?.TotalAssets ?? 1)"
+            Subtitle="Needs attention" />
+    </MudItem>
+
+    <!-- Critical Assets -->
+    <MudItem xs="12" sm="6" md="3">
+        <KpiCard
+            Title="Critical"
+            Value="@(Metrics?.CriticalAssets.ToString() ?? "0")"
+            Icon="@Icons.Material.Filled.ErrorOutline"
+            Color="Color.Error"
+            Percentage="@CalculatePercentage(Metrics?.CriticalAssets ?? 0, Metrics?.TotalAssets ?? 1)"
+            Subtitle="Action required" />
+    </MudItem>
+
+    <!-- Under Maintenance -->
+    <MudItem xs="12" sm="6" md="3">
+        <KpiCard
+            Title="In Maintenance"
+            Value="@(Metrics?.AssetsUnderMaintenance.ToString() ?? "0")"
+            Icon="@Icons.Material.Filled.BuildCircle"
+            Color="Color.Secondary"
+            Subtitle="Being serviced" />
+    </MudItem>
+
+    <!-- End of Life -->
+    <MudItem xs="12" sm="6" md="3">
+        <KpiCard
+            Title="Near EOL"
+            Value="@(Metrics?.AssetsNearEndOfLife.ToString() ?? "0")"
+            Icon="@Icons.Material.Filled.HourglassEmpty"
+            Color="Color.Error"
+            Subtitle="Within 6 months" />
+    </MudItem>
+
+    <!-- Predicted Failures -->
+    <MudItem xs="12" sm="6" md="3">
+        <KpiCard
+            Title="Predicted Failures"
+            Value="@(Metrics?.PredictedFailuresInThreeMonths.ToString() ?? "0")"
+            Icon="@Icons.Material.Filled.TrendingDown"
+            Color="Color.Error"
+            Subtitle="Next 3 months" />
+    </MudItem>
+
+    <!-- Average Health -->
+    <MudItem xs="12" sm="6" md="3">
+        <KpiCard
+            Title="Avg Health Score"
+            Value="@($"{Metrics?.AverageHealthScore.ToString("F1") ?? "0"}%")"
+            Icon="@Icons.Material.Filled.MonitorHeart"
+            Color="Color.Info"
+            Subtitle="All assets" />
+    </MudItem>
+
+    <!-- Warranty Coverage -->
+    <MudItem xs="12" sm="6" md="3">
+        <KpiCard
+            Title="Warranty Coverage"
+            Value="@($"{Metrics?.WarrantyCoveragePercentage.ToString("F1") ?? "0"}%")"
+            Icon="@Icons.Material.Filled.Shield"
+            Color="Color.Success"
+            Subtitle="Protected" />
+    </MudItem>
+
+    <!-- Budget Forecast -->
+    <MudItem xs="12" sm="6" md="3">
+        <KpiCard
+            Title="Est. Replacement"
+            Value="@(Metrics?.EstimatedReplacementBudget.ToString("C0") ?? "$0")"
+            Icon="@Icons.Material.Filled.AttachMoney"
+            Color="Color.Warning"
+            Subtitle="Next 12 months" />
+    </MudItem>
+
+    <!-- Maintenance Cost -->
+    <MudItem xs="12" sm="6" md="3">
+        <KpiCard
+            Title="Est. Maintenance"
+            Value="@(Metrics?.EstimatedMaintenanceCost.ToString("C0") ?? "$0")"
+            Icon="@Icons.Material.Filled.Handyman"
+            Color="Color.Info"
+            Subtitle="Preventive care" />
+    </MudItem>
+
+    <!-- Remaining Useful Life -->
+    <MudItem xs="12" sm="6" md="3">
+        <KpiCard
+            Title="Avg Remaining Life"
+            Value="@($"{Metrics?.AverageRemainingUsefulLifeMonths.ToString("F0") ?? "0"}m")"
+            Icon="@Icons.Material.Filled.Timer"
+            Color="Color.Secondary"
+            Subtitle="Average lifecycle" />
+    </MudItem>
+</MudGrid>
+
+@code {
+    [Parameter]
+    public DashboardMetricsDto? Metrics { get; set; }
+
+    private decimal CalculatePercentage(int value, int total)
+    {
+        return total > 0 ? (decimal)value * 100 / total : 0;
+    }
+}
