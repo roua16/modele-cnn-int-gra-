@@ -20,13 +20,13 @@
     <div class="page-header">
         <div class="flex-between page-header-wrap">
             <div>
-                <h1>Maintenance Prioritization</h1>
-                <p class="page-subtitle">ML.NET-powered priority prediction for open maintenance tickets.</p>
+                <h1 style="font-family:'Sora',sans-serif;font-weight:700;letter-spacing:-0.02em;">Maintenance Prioritization</h1>
+                <p class="page-subtitle" style="font-family:'Manrope',sans-serif;font-size:0.95rem;">AI-driven priority classification using ML.NET for open maintenance tickets.</p>
             </div>
             <div class="toolbar-group">
-                <RadzenButton Icon="model_training"
-                              Text="Train Model"
-                              ButtonStyle="ButtonStyle.Light"
+                <RadzenButton Icon="analytics"
+                              Text="Analyze"
+                              ButtonStyle="ButtonStyle.Info"
                               Shade="Shade.Lighter"
                               Click="@TrainModelAsync" />
                 <RadzenButton Icon="refresh"
@@ -38,25 +38,123 @@
         </div>
     </div>
 
-    <div class="grid-4">
+    @if (showTopPriorityCard && topPriorityTicket != null)
+    {
+        <div class="content-section" style="margin-bottom:1.5rem;border:2px solid var(--app-info,#0d6efd);border-radius:16px;padding:1.75rem;background:var(--app-surface-1,linear-gradient(135deg,rgba(13,110,253,0.03),transparent));font-family:'Manrope',sans-serif;">
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1.25rem;">
+                <div style="display:flex;align-items:center;gap:0.85rem;">
+                    <div style="width:44px;height:44px;border-radius:12px;background:linear-gradient(135deg,var(--app-info,#0d6efd),var(--app-primary,#6610f2));display:flex;align-items:center;justify-content:center;">
+                        <RadzenIcon Icon="star" Style="font-size:22px;color:#fff;" />
+                    </div>
+                    <div>
+                        <h3 style="margin:0;font-family:'Sora',sans-serif;font-size:1.15rem;font-weight:700;">Highest Priority Asset</h3>
+                        <span style="font-size:0.8rem;color:var(--app-muted,#888);">Top priority maintenance target identified by AI</span>
+                    </div>
+                </div>
+                <RadzenButton Icon="close" Size="ButtonSize.Small" ButtonStyle="ButtonStyle.Light" Shade="Shade.Lighter" Click="@(() => showTopPriorityCard = false)" />
+            </div>
+
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:2rem;">
+                <div style="display:flex;flex-direction:column;gap:0.875rem;">
+                    <div style="display:flex;align-items:flex-start;gap:0.75rem;">
+                        <RadzenIcon Icon="inventory_2" Style="font-size:18px;color:var(--app-info,#0d6efd);margin-top:2px;" />
+                        <div>
+                            <span style="font-size:0.7rem;text-transform:uppercase;letter-spacing:0.05em;color:var(--app-muted,#888);font-weight:600;">Asset</span>
+                            <div style="font-weight:700;font-size:1.1rem;">@topPriorityTicket.MaterielName</div>
+                        </div>
+                    </div>
+                    <div style="display:flex;align-items:flex-start;gap:0.75rem;">
+                        <RadzenIcon Icon="confirmation_number" Style="font-size:18px;color:var(--app-muted,#888);margin-top:2px;" />
+                        <div>
+                            <span style="font-size:0.7rem;text-transform:uppercase;letter-spacing:0.05em;color:var(--app-muted,#888);font-weight:600;">Ticket</span>
+                            <div style="font-weight:600;">#@topPriorityTicket.Ticket.Id</div>
+                        </div>
+                    </div>
+                    <div style="display:flex;align-items:flex-start;gap:0.75rem;">
+                        <RadzenIcon Icon="bug_report" Style="font-size:18px;color:var(--app-warning,#ffc107);margin-top:2px;" />
+                        <div>
+                            <span style="font-size:0.7rem;text-transform:uppercase;letter-spacing:0.05em;color:var(--app-muted,#888);font-weight:600;">Issue</span>
+                            <div>@topPriorityTicket.Ticket.ProblemDescription</div>
+                        </div>
+                    </div>
+                    <div style="display:flex;align-items:flex-start;gap:0.75rem;">
+                        <RadzenIcon Icon="person" Style="font-size:18px;color:var(--app-muted,#888);margin-top:2px;" />
+                        <div>
+                            <span style="font-size:0.7rem;text-transform:uppercase;letter-spacing:0.05em;color:var(--app-muted,#888);font-weight:600;">Reported By</span>
+                            <div>@topPriorityTicket.ReportedByName</div>
+                        </div>
+                    </div>
+                    <div style="display:flex;align-items:flex-start;gap:0.75rem;">
+                        <RadzenIcon Icon="schedule" Style="font-size:18px;color:var(--app-muted,#888);margin-top:2px;" />
+                        <div>
+                            <span style="font-size:0.7rem;text-transform:uppercase;letter-spacing:0.05em;color:var(--app-muted,#888);font-weight:600;">Days Open</span>
+                            <div style="font-weight:600;">@((int)(DateTime.UtcNow - topPriorityTicket.Ticket.ReportedAt).TotalDays) days</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div style="display:flex;flex-direction:column;gap:1rem;">
+                    <div style="background:var(--app-surface-2,rgba(0,0,0,0.03));border-radius:12px;padding:1rem;">
+                        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:0.5rem;">
+                            <span style="font-size:0.7rem;text-transform:uppercase;letter-spacing:0.05em;color:var(--app-muted,#888);font-weight:600;">AI Predicted Priority</span>
+                            <span class="badge @PriorityBadge(topPriorityTicket.PredictedPriority)" style="font-size:0.85rem;padding:0.3rem 0.7rem;border-radius:20px;">@topPriorityTicket.PredictedPriority</span>
+                        </div>
+                    </div>
+
+                    <div style="background:var(--app-surface-2,rgba(0,0,0,0.03));border-radius:12px;padding:1rem;">
+                        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:0.5rem;">
+                            <span style="font-size:0.7rem;text-transform:uppercase;letter-spacing:0.05em;color:var(--app-muted,#888);font-weight:600;">Confidence Level</span>
+                            <span style="font-weight:700;font-family:'Sora',sans-serif;">@(topPriorityTicket.Confidence.ToString("P1"))</span>
+                        </div>
+                        <div style="height:10px;background:var(--app-surface-1,#eee);border-radius:6px;overflow:hidden;">
+                            <div style="height:100%;width:@(topPriorityTicket.Confidence * 100)%;background:linear-gradient(90deg,var(--app-success,#28a745),var(--app-info,#0d6efd));border-radius:6px;transition:width 0.6s ease;"></div>
+                        </div>
+                    </div>
+
+                    <div style="background:var(--app-surface-2,rgba(0,0,0,0.03));border-radius:12px;padding:1rem;">
+                        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:0.25rem;">
+                            <span style="font-size:0.7rem;text-transform:uppercase;letter-spacing:0.05em;color:var(--app-muted,#888);font-weight:600;">ML Score</span>
+                            <span style="font-weight:700;font-family:'Sora',sans-serif;font-size:1.15rem;">@topPriorityTicket.Score.ToString("N4")</span>
+                        </div>
+                    </div>
+
+                    @if (topPriorityTicket.ClassProbabilities.Count > 0)
+                    {
+                        <div style="background:var(--app-surface-2,rgba(0,0,0,0.03));border-radius:12px;padding:1rem;">
+                            <span style="font-size:0.7rem;text-transform:uppercase;letter-spacing:0.05em;color:var(--app-muted,#888);font-weight:600;display:block;margin-bottom:0.625rem;">Class Probabilities</span>
+                            @foreach (var kvp in topPriorityTicket.ClassProbabilities.OrderByDescending(k => k.Value))
+                            {
+                                <div style="display:flex;align-items:center;gap:0.625rem;margin-bottom:0.375rem;">
+                                    <span style="width:72px;font-size:0.8rem;font-weight:500;">@kvp.Key</span>
+                                    <div style="flex:1;height:7px;background:var(--app-surface-1,#eee);border-radius:4px;overflow:hidden;">
+                                        <div style="height:100%;width:@(kvp.Value * 100)%;background:@(kvp.Key switch { "Critical" => "var(--app-danger,#dc3545)", "High" => "var(--app-warning,#ffc107)", "Medium" => "var(--app-info,#0d6efd)", _ => "var(--app-success,#28a745)" });border-radius:4px;transition:width 0.5s ease;"></div>
+                                    </div>
+                                    <span style="width:56px;text-align:right;font-size:0.8rem;font-weight:600;font-family:'Sora',sans-serif;">@(kvp.Value.ToString("P1"))</span>
+                                </div>
+                            }
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    }
+
+    <div class="grid-3">
         <div class="content-section metric-card">
-            <span class="metric-label">Open Tickets</span>
-            <span class="metric-value text-warning">@openTickets.Count</span>
+            <RadzenIcon Icon="confirmation_number" Style="font-size:20px;color:var(--app-warning,#ffc107);margin-bottom:0.25rem;" />
+            <span class="metric-label" style="font-family:'Manrope',sans-serif;">Open Tickets</span>
+            <span class="metric-value text-warning" style="font-family:'Sora',sans-serif;font-weight:700;">@openTickets.Count</span>
+        </div>
+
+        <div class="content-section metric-card">
+            <RadzenIcon Icon="error" Style="font-size:20px;color:var(--app-danger,#dc3545);margin-bottom:0.25rem;" />
+            <span class="metric-label" style="font-family:'Manrope',sans-serif;">Predicted Critical</span>
+            <span class="metric-value health-critical" style="font-family:'Sora',sans-serif;font-weight:700;">@predictedCriticalCount</span>
         </div>
         <div class="content-section metric-card">
-            <span class="metric-label">ML Model</span>
-            <span class="metric-value @(modelTrained ? "health-excellent" : "health-critical")" style="font-size:0.9rem">
-                @(modelTrained ? "Trained" : "Not Trained")
-            </span>
-            <span class="metric-detail">@(modelTrained ? "SDCA Maximum Entropy" : "Train to enable predictions")</span>
-        </div>
-        <div class="content-section metric-card">
-            <span class="metric-label">Predicted Critical</span>
-            <span class="metric-value health-critical">@predictedCriticalCount</span>
-        </div>
-        <div class="content-section metric-card">
-            <span class="metric-label">Predicted High</span>
-            <span class="metric-value health-poor">@predictedHighCount</span>
+            <RadzenIcon Icon="warning" Style="font-size:20px;color:var(--app-warning,#ffc107);margin-bottom:0.25rem;" />
+            <span class="metric-label" style="font-family:'Manrope',sans-serif;">Predicted High</span>
+            <span class="metric-value health-poor" style="font-family:'Sora',sans-serif;font-weight:700;">@predictedHighCount</span>
         </div>
     </div>
 
@@ -65,24 +163,25 @@
             @if (isTraining)
             {
                 <div class="content-placeholder loading">
-                    <RadzenIcon Icon="model_training" Style="font-size: 42px;" />
-                    <h2>Training ML model...</h2>
-                    <p>This may take a moment.</p>
+                    <RadzenIcon Icon="analytics" Style="font-size: 46px;color:var(--app-info,#0d6efd);" />
+                    <h2 style="font-family:'Sora',sans-serif;font-weight:700;">Analyzing...</h2>
+                    <p style="font-family:'Manrope',sans-serif;">Training model and predicting priorities. This may take a moment.</p>
                 </div>
             }
             else if (isLoading)
             {
                 <div class="content-placeholder loading">
-                    <RadzenIcon Icon="priority_high" Style="font-size: 42px;" />
-                    <h2>Analyzing tickets...</h2>
+                    <RadzenIcon Icon="priority_high" Style="font-size: 46px;color:var(--app-info,#0d6efd);" />
+                    <h2 style="font-family:'Sora',sans-serif;font-weight:700;">Analyzing tickets...</h2>
+                    <p style="font-family:'Manrope',sans-serif;">Running predictions across all open tickets.</p>
                 </div>
             }
             else if (openTickets.Count == 0)
             {
                 <div class="content-placeholder">
-                    <RadzenIcon Icon="check_circle" Style="font-size: 42px; color: var(--app-success);" />
-                    <h2>No open tickets</h2>
-                    <p>All maintenance tickets are resolved.</p>
+                    <RadzenIcon Icon="check_circle" Style="font-size: 46px; color: var(--app-success);" />
+                    <h2 style="font-family:'Sora',sans-serif;font-weight:700;">No open tickets</h2>
+                    <p style="font-family:'Manrope',sans-serif;">All maintenance tickets are resolved.</p>
                 </div>
             }
             else
@@ -116,7 +215,7 @@
                                 <span class="badge @PriorityBadge(row.Ticket.Priority)">@row.Ticket.Priority</span>
                             </Template>
                         </RadzenDataGridColumn>
-                        <RadzenDataGridColumn TItem="PrioritizedTicket" Title="ML Predicted" Sortable="true" Property="PredictedPriority">
+                        <RadzenDataGridColumn TItem="PrioritizedTicket" Title="AI Predicted Priority" Sortable="true" Property="PredictedPriority">
                             <Template Context="row">
                                 @if (row.PredictedPriority != null)
                                 {
@@ -167,6 +266,8 @@
     private bool modelTrained;
     private int predictedCriticalCount;
     private int predictedHighCount;
+    private bool showTopPriorityCard;
+    private PrioritizedTicket? topPriorityTicket;
 
     [Inject] private IJSRuntime JS { get; set; } = default!;
 
@@ -195,30 +296,31 @@
             foreach (var t in tickets)
             {
                 var daysOpen = (int)(DateTime.UtcNow - t.ReportedAt).TotalDays;
-                string? predicted = null;
-                float confidence = 0;
+                TicketPredictionResult? predictionResult = null;
 
                 if (modelTrained)
                 {
                     try
                     {
-                        predicted = await PriorityPredictor.PredictPriorityAsync(
+                        predictionResult = await PriorityPredictor.PredictPriorityAsync(
                             t.MaterielId, t.ProblemDescription ?? "", t.Status ?? "", daysOpen);
 
-                        if (string.Equals(predicted, TicketPriority.Critical, StringComparison.OrdinalIgnoreCase))
+                        if (string.Equals(predictionResult.PredictedPriority, TicketPriority.Critical, StringComparison.OrdinalIgnoreCase))
                             predictedCriticalCount++;
-                        else if (string.Equals(predicted, TicketPriority.High, StringComparison.OrdinalIgnoreCase))
+                        else if (string.Equals(predictionResult.PredictedPriority, TicketPriority.High, StringComparison.OrdinalIgnoreCase))
                             predictedHighCount++;
                     }
-                    catch { predicted = null; }
+                    catch { }
                 }
 
                 openTickets.Add(new PrioritizedTicket(
                     t,
                     ResolveMaterielName(t.MaterielId),
                     ResolveEmployeeName(t.ReportedByEmployeeId),
-                    predicted,
-                    confidence
+                    predictionResult?.PredictedPriority,
+                    predictionResult?.Confidence ?? 0,
+                    predictionResult?.Score ?? 0,
+                    predictionResult?.ClassProbabilities ?? []
                 ));
             }
 
@@ -236,7 +338,7 @@
         }
         catch (Exception ex)
         {
-            NotificationService.Notify(new NotificationMessage { Severity = NotificationSeverity.Error, Summary = "Load failed", Detail = ex.Message, Duration = 5000 });
+            NotificationService.Notify(new NotificationMessage { Severity = NotificationSeverity.Error, Summary = "Data Load Error", Detail = ex.Message, Duration = 5000 });
         }
         finally
         {
@@ -247,16 +349,46 @@
     private async Task TrainModelAsync()
     {
         isTraining = true;
+        showTopPriorityCard = false;
+        topPriorityTicket = null;
         try
         {
             await PriorityPredictor.TrainModelAsync();
             modelTrained = PriorityPredictor.IsModelTrained;
-            NotificationService.Notify(new NotificationMessage { Severity = NotificationSeverity.Success, Summary = "Model trained", Detail = "ML model trained successfully.", Duration = 3000 });
             await ReloadAsync();
+
+            topPriorityTicket = openTickets.FirstOrDefault();
+            if (topPriorityTicket != null)
+            {
+                showTopPriorityCard = true;
+                NotificationService.Notify(new NotificationMessage
+                {
+                    Severity = NotificationSeverity.Success,
+                    Summary = "Analysis Complete",
+                    Detail = $"The asset \"{topPriorityTicket.MaterielName}\" has been identified as the highest maintenance priority with {topPriorityTicket.Confidence:P0} confidence.",
+                    Duration = 5000
+                });
+            }
+            else
+            {
+                NotificationService.Notify(new NotificationMessage
+                {
+                    Severity = NotificationSeverity.Info,
+                    Summary = "Analysis Complete",
+                    Detail = "Model trained successfully. No open tickets to prioritize.",
+                    Duration = 4000
+                });
+            }
         }
         catch (Exception ex)
         {
-            NotificationService.Notify(new NotificationMessage { Severity = NotificationSeverity.Error, Summary = "Training failed", Detail = ex.Message, Duration = 5000 });
+            NotificationService.Notify(new NotificationMessage
+            {
+                Severity = NotificationSeverity.Error,
+                Summary = "Analysis Failed",
+                Detail = ex.Message,
+                Duration = 5000
+            });
         }
         finally
         {
@@ -273,13 +405,13 @@
             {
                 ticket.Status = MaintenanceTicketStatus.InProgress;
                 await MaintenanceService.UpdateTicketAsync(ticketId, ticket);
-                NotificationService.Notify(new NotificationMessage { Severity = NotificationSeverity.Success, Summary = "In Progress", Detail = $"Ticket #{ticketId} moved to In Progress.", Duration = 3000 });
+                NotificationService.Notify(new NotificationMessage { Severity = NotificationSeverity.Success, Summary = "Status Updated", Detail = $"Ticket #{ticketId} moved to In Progress.", Duration = 3000 });
                 await ReloadAsync();
             }
         }
         catch (Exception ex)
         {
-            NotificationService.Notify(new NotificationMessage { Severity = NotificationSeverity.Error, Summary = "Failed", Detail = ex.Message, Duration = 5000 });
+            NotificationService.Notify(new NotificationMessage { Severity = NotificationSeverity.Error, Summary = "Operation Failed", Detail = ex.Message, Duration = 5000 });
         }
     }
 
@@ -290,12 +422,12 @@
         {
             row.Ticket.Priority = row.PredictedPriority;
             await MaintenanceService.UpdateTicketAsync(row.Ticket.Id, row.Ticket);
-            NotificationService.Notify(new NotificationMessage { Severity = NotificationSeverity.Success, Summary = "Priority updated", Detail = $"Ticket #{row.Ticket.Id} priority set to {row.PredictedPriority}.", Duration = 3000 });
+            NotificationService.Notify(new NotificationMessage { Severity = NotificationSeverity.Success, Summary = "Priority Applied", Detail = $"Ticket #{row.Ticket.Id} priority updated to {row.PredictedPriority} based on ML analysis.", Duration = 3000 });
             await ReloadAsync();
         }
         catch (Exception ex)
         {
-            NotificationService.Notify(new NotificationMessage { Severity = NotificationSeverity.Error, Summary = "Failed", Detail = ex.Message, Duration = 5000 });
+            NotificationService.Notify(new NotificationMessage { Severity = NotificationSeverity.Error, Summary = "Operation Failed", Detail = ex.Message, Duration = 5000 });
         }
     }
 
@@ -321,5 +453,12 @@
         _ => "badge-medium"
     };
 
-    private sealed record PrioritizedTicket(MaintenanceTicket Ticket, string MaterielName, string ReportedByName, string? PredictedPriority, float Confidence);
+    private sealed record PrioritizedTicket(
+        MaintenanceTicket Ticket,
+        string MaterielName,
+        string ReportedByName,
+        string? PredictedPriority,
+        float Confidence,
+        float Score = 0,
+        Dictionary<string, float> ClassProbabilities = null);
 }

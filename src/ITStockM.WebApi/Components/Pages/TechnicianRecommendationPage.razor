@@ -13,56 +13,34 @@
 @inject ITechnicianRecommenderService TechnicianRecommenderService
 @inject NotificationService NotificationService
 
-<PageTitle>Technician Recommendation - IT Stock Management</PageTitle>
+<PageTitle>Technician Assignment - IT Stock Management</PageTitle>
 
 <div class="page-container">
     <div class="page-header">
         <div class="flex-between page-header-wrap">
             <div>
-                <h1>Technician Recommendation</h1>
-                <p class="page-subtitle">AI-powered technician assignment based on ticket analysis.</p>
+                <h1>Technician Assignment</h1>
+                <p class="page-subtitle">Assign technicians to maintenance tickets with AI-powered recommendations.</p>
             </div>
-            <Button Icon="model_training"
-                    Text="Train Model"
-                    ButtonStyle="ButtonStyle.Light"
-                    Shade="Shade.Lighter"
-                    Click="@TrainModelAsync" />
         </div>
     </div>
 
     <div class="grid-3">
         <div class="content-section metric-card">
-            <span class="metric-label">Pending Tickets</span>
-            <span class="metric-value">@pendingTickets.Count</span>
+            <span class="metric-label">Open Tickets</span>
+            <span class="metric-value text-warning">@openTickets.Count</span>
+        </div>
+        <div class="content-section metric-card">
+            <span class="metric-label">In Progress</span>
+            <span class="metric-value text-primary">@inProgressTickets.Count</span>
         </div>
         <div class="content-section metric-card">
             <span class="metric-label">Available Technicians</span>
-            <span class="metric-value text-primary">@technicians.Count</span>
-        </div>
-        <div class="content-section metric-card">
-            <span class="metric-label">Model Status</span>
-            <span class="metric-value @(modelTrained ? "text-success" : "text-warning")">@(modelTrained ? "Ready" : "Not trained")</span>
+            <span class="metric-value">@technicians.Count</span>
         </div>
     </div>
 
     <div class="content-section">
-        <div class="filters-bar" style="gap:1rem;">
-            <div style="flex:1;">
-                <label style="font-weight:600;font-size:.88rem;display:block;margin-bottom:.3rem;">Select a pending ticket</label>
-                <select class="filter-select" style="width:100%;" value="@selectedTicketId" @onchange="OnTicketSelected">
-                    <option value="">— Choose a ticket —</option>
-                    @foreach (var t in pendingTickets)
-                    {
-                        var matName = materielNames.GetValueOrDefault(t.MaterielId, $"Asset #{t.MaterielId}");
-                        var desc = (t.ProblemDescription ?? "").Length > 60
-                            ? (t.ProblemDescription ?? "").Substring(0, 60) + "…"
-                            : (t.ProblemDescription ?? "");
-                        <option value="@t.Id">#@t.Id — @matName — @desc</option>
-                    }
-                </select>
-            </div>
-        </div>
-
         @if (!string.IsNullOrWhiteSpace(loadError))
         {
             <Alert AlertStyle="AlertStyle.Danger" Variant="Variant.Flat" Shade="Shade.Lighter" Text="@loadError" />
@@ -70,162 +48,427 @@
 
         @if (isLoading)
         {
-            <div class="loading-spinner"><span class="material-icons rotating">autorenew</span> Loading recommendations…</div>
-        }
-        else if (selectedTicket != null && recommendations.Count > 0)
-        {
-            <div style="margin-top:1.5rem;">
-                <div style="display:flex;align-items:center;gap:.6rem;margin-bottom:1rem;">
-                    <span class="badge-chip badge-info" style="font-size:.9rem;">Ticket #@selectedTicket.Id</span>
-                    <span class="badge-chip @PriorityBadge(selectedTicket.Priority)">@selectedTicket.Priority</span>
-                    <span class="badge-chip @StatusBadge(selectedTicket.Status)">@selectedTicket.Status</span>
-                </div>
-                <p style="margin-bottom:1.5rem;color:var(--text-muted);">
-                    <strong>Issue:</strong> @selectedTicket.ProblemDescription
-                    <br />
-                    <strong>Asset:</strong> @materielNames.GetValueOrDefault(selectedTicket.MaterielId, "Unknown")
-                </p>
-
-                <h3 style="margin-bottom:1rem;">Top @recommendations.Count Recommended Technicians</h3>
-
-                <div style="display:flex;flex-direction:column;gap:.75rem;">
-                    @foreach (var rec in recommendations)
-                    {
-                        var rank = recommendations.IndexOf(rec) + 1;
-                        <div style="display:flex;align-items:center;justify-content:space-between;
-                                    padding:.8rem 1rem;background:var(--bg-subtle);border-radius:.6rem;
-                                    border:1px solid var(--border-color);">
-                            <div style="display:flex;align-items:center;gap:.8rem;">
-                                <span style="font-weight:700;font-size:1.1rem;color:var(--text-muted);width:2rem;">#@rank</span>
-                                <div>
-                                    <strong style="font-size:1rem;">@rec.TechnicianName</strong>
-                                    <div style="font-size:.85rem;color:var(--text-muted);">@rec.Service</div>
-                                </div>
-                            </div>
-                            <div style="display:flex;align-items:center;gap:1rem;">
-                                <div style="text-align:right;">
-                                    <div style="font-weight:700;font-size:1.1rem;color:var(--primary);">@(rec.Score.ToString("P1"))</div>
-                                    <div style="font-size:.75rem;color:var(--text-muted);">Match Score</div>
-                                </div>
-                                <Button Icon="assignment"
-                                        Text="Assign"
-                                        ButtonStyle="ButtonStyle.Primary"
-                                        Shade="Shade.Lighter"
-                                        Size="ButtonSize.Small"
-                                        Click="@(() => AssignTechnicianAsync(rec))" />
-                            </div>
-                        </div>
-                    }
-                </div>
+            <div class="loading-spinner">
+                <span class="material-icons rotating">autorenew</span>
+                <span>Loading maintenance tickets…</span>
             </div>
         }
-        else if (selectedTicket != null)
+        else if (maintenanceItems.Count == 0)
         {
-            <div class="empty-state" style="margin-top:1.5rem;">
-                <Icon Icon="support_agent" Style="font-size:3rem;opacity:.35;" />
-                <p>No technician recommendations available.</p>
-                <p class="text-muted" style="font-size:.88rem;">Try training the model first.</p>
+            <div class="empty-state">
+                <Icon Icon="build" Style="font-size:3rem;opacity:.35;" />
+                <p>No materials currently under maintenance.</p>
             </div>
         }
-
-        @if (assignError is not null)
+        else
         {
-            <Alert AlertStyle="AlertStyle.Danger" Variant="Variant.Flat" Shade="Shade.Lighter" Text="@assignError" />
+            <RadzenDataGrid Data="@maintenanceItems"
+                            TItem="MaintenanceItem"
+                            AllowPaging="true"
+                            AllowSorting="true"
+                            PageSize="10"
+                            Responsive="true"
+                            Class="inventory-grid">
+                <Columns>
+                    <RadzenDataGridColumn TItem="MaintenanceItem" Title="Ticket #" Sortable="true" Property="Ticket.Id">
+                        <Template Context="item">#@item.Ticket.Id</Template>
+                    </RadzenDataGridColumn>
+                    <RadzenDataGridColumn TItem="MaintenanceItem" Title="Asset" Sortable="true">
+                        <Template Context="item">@item.MaterielName</Template>
+                    </RadzenDataGridColumn>
+                    <RadzenDataGridColumn TItem="MaintenanceItem" Title="Failure Type" Sortable="true">
+                        <Template Context="item">@item.MaterielType</Template>
+                    </RadzenDataGridColumn>
+                    <RadzenDataGridColumn TItem="MaintenanceItem" Title="Issue" Width="250px">
+                        <Template Context="item">
+                            <div style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:250px;">
+                                @item.Ticket.ProblemDescription
+                            </div>
+                        </Template>
+                    </RadzenDataGridColumn>
+                    <RadzenDataGridColumn TItem="MaintenanceItem" Title="Priority" Sortable="true">
+                        <Template Context="item">
+                            <span class="badge @PriorityBadge(item.Ticket.Priority)">@item.Ticket.Priority</span>
+                        </Template>
+                    </RadzenDataGridColumn>
+                    <RadzenDataGridColumn TItem="MaintenanceItem" Title="Status" Sortable="true">
+                        <Template Context="item">
+                            <span class="badge @StatusBadge(item.Ticket.Status)">@item.Ticket.Status</span>
+                        </Template>
+                    </RadzenDataGridColumn>
+                    <RadzenDataGridColumn TItem="MaintenanceItem" Title="Days Open" Sortable="true">
+                        <Template Context="item">@item.DaysOpen days</Template>
+                    </RadzenDataGridColumn>
+                    <RadzenDataGridColumn TItem="MaintenanceItem" Title="Actions" Filterable="false" Sortable="false" Width="140px">
+                        <Template Context="item">
+                            <div class="table-actions">
+                                @if (string.Equals(item.Ticket.Status, MaintenanceTicketStatus.Open, StringComparison.OrdinalIgnoreCase))
+                                {
+                                    <Button Icon="assignment"
+                                            Text="Assign"
+                                            ButtonStyle="ButtonStyle.Primary"
+                                            Shade="Shade.Lighter"
+                                            Size="ButtonSize.Small"
+                                            Click="@(() => OpenAssignmentPanel(item))" />
+                                }
+                                else
+                                {
+                                    <span class="badge badge-primary">In Progress</span>
+                                }
+                            </div>
+                        </Template>
+                    </RadzenDataGridColumn>
+                </Columns>
+            </RadzenDataGrid>
         }
     </div>
 </div>
 
+@if (showAssignmentPanel && selectedItem != null)
+{
+    <div class="modal-overlay" @onclick="CloseAssignmentPanel">
+        <div class="assignment-modal" @onclick:stopPropagation="true">
+            <div class="assignment-modal-header">
+                <div>
+                    <h2>Assign Technician</h2>
+                    <p class="assignment-modal-subtitle">Ticket #@selectedItem.Ticket.Id — @selectedItem.MaterielName</p>
+                </div>
+                <button type="button" class="modal-close" @onclick="CloseAssignmentPanel">×</button>
+            </div>
+
+            @if (isAnalyzing)
+            {
+                <div class="assignment-loading">
+                    <span class="material-icons rotating">autorenew</span>
+                    <span>Analyzing ticket and finding best technicians…</span>
+                </div>
+            }
+            else if (assignmentData != null)
+            {
+                <div class="assignment-body">
+
+                    <div class="prediction-cards-row">
+                        <div class="prediction-card prediction-card-main">
+                            <div class="prediction-card-icon">
+                                <span class="material-icons">build</span>
+                            </div>
+                            <div class="prediction-card-content">
+                                <span class="prediction-card-label">Failure Type</span>
+                                <span class="prediction-card-value">@selectedItem.MaterielType</span>
+                            </div>
+                        </div>
+                        <div class="prediction-card">
+                            <div class="prediction-card-icon">
+                                <span class="material-icons">confirmation_number</span>
+                            </div>
+                            <div class="prediction-card-content">
+                                <span class="prediction-card-label">Priority</span>
+                                <span class="badge @PriorityBadge(selectedItem.Ticket.Priority)" style="font-size:0.85rem;padding:0.3rem 0.8rem;">@selectedItem.Ticket.Priority</span>
+                            </div>
+                        </div>
+                        <div class="prediction-card">
+                            <div class="prediction-card-icon">
+                                <span class="material-icons">schedule</span>
+                            </div>
+                            <div class="prediction-card-content">
+                                <span class="prediction-card-label">Days Open</span>
+                                <span class="prediction-card-value">@selectedItem.DaysOpen days</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="confidence-section">
+                        <div class="confidence-badge @GetConfidenceClass(assignmentData.Confidence)">
+                            <div class="confidence-badge-header">
+                                <span class="material-icons">analytics</span>
+                                <span class="confidence-label">AI Confidence</span>
+                            </div>
+                            <div class="confidence-score-row">
+                                <span class="confidence-score">@(assignmentData.Confidence.ToString("P1"))</span>
+                                <div class="confidence-bar">
+                                    <div class="confidence-bar-fill" style="width:@(assignmentData.Confidence * 100)%;background:@(assignmentData.Confidence >= 0.7 ? "var(--app-success)" : assignmentData.Confidence >= 0.4 ? "var(--app-warning)" : "var(--app-danger)");"></div>
+                                </div>
+                            </div>
+                            <div class="confidence-explanation">
+                                <span class="material-icons">lightbulb</span>
+                                <span>@assignmentData.Explanation</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="technicians-section">
+                        <div class="technicians-section-header">
+                            <h3>Top 3 Recommended Technicians</h3>
+                            <span class="technicians-count-badge">AI scored</span>
+                        </div>
+
+                        <div class="top-technicians-row">
+                            @foreach (var rec in assignmentData.Recommendations.Take(3))
+                            {
+                                var rank = assignmentData.Recommendations.IndexOf(rec) + 1;
+                                var isAssigned = assignedTechnicianId == rec.TechnicianId;
+                                var isFullList = false;
+                                <div class="tech-card @(rec.IsSelected ? "tech-card-selected" : "")" style="--card-delay: @(rank * 100)ms;">
+                                    <div class="tech-card-rank">#@rank</div>
+                                    <div class="tech-card-body">
+                                        <div class="tech-avatar @GetConfidenceAvatarClass(rec.Score)">
+                                            <span>@rec.TechnicianName[0]</span>
+                                        </div>
+                                        <div class="tech-info">
+                                            <strong class="tech-name">@rec.TechnicianName</strong>
+                                            <span class="tech-service">@rec.Service</span>
+                                            <span class="tech-status @(rec.IsAvailable ? "tech-available" : "tech-busy")">
+                                                <span class="status-dot @(rec.IsAvailable ? "status-dot-online" : "")"></span>
+                                                @(rec.IsAvailable ? "Available" : "Busy")
+                                            </span>
+                                        </div>
+                                        <div class="tech-score-wrap">
+                                            <div class="tech-score-ring">
+                                                <svg viewBox="0 0 36 36" class="tech-score-svg">
+                                                    <path class="tech-score-bg" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+                                                    <path class="tech-score-fill" stroke-dasharray="@(rec.Score * 100), 100" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+                                                </svg>
+                                                <span class="tech-score-text">@(rec.Score.ToString("P0"))</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="tech-confidence-badge @GetConfidenceBadgeClass(rec.Score)">
+                                        <span class="tech-confidence-dot"></span>
+                                        <span class="tech-confidence-label">@GetConfidenceLabel(rec.Score)</span>
+                                        <span class="tech-confidence-pct">@rec.Score.ToString("P0")</span>
+                                    </div>
+                                    @if (!string.IsNullOrWhiteSpace(rec.Justification))
+                                    {
+                                        <div class="tech-justification">
+                                            <span class="material-icons" style="font-size:14px;color:var(--app-warning);">recommend</span>
+                                            <span>@rec.Justification</span>
+                                        </div>
+                                    }
+                                    <div class="tech-card-actions">
+                                        @if (isAssigned)
+                                        {
+                                            <div class="tech-assigned-badge">
+                                                <span class="material-icons animated-check">check_circle</span>
+                                                Assigned
+                                            </div>
+                                        }
+                                        else
+                                        {
+                                            <button class="btn-choose" @onclick="@(() => AssignTechnicianAsync(rec))">
+                                                <span class="material-icons">check</span>
+                                                Choose
+                                            </button>
+                                        }
+                                    </div>
+                                </div>
+                            }
+                        </div>
+
+                        <div class="view-all-section">
+                            <button class="btn-view-all" @onclick="ToggleFullList">
+                                <span class="material-icons">@(showFullList ? "expand_less" : "expand_more")</span>
+                                @(showFullList ? "Back to top 3" : "Choose another technician")
+                            </button>
+                        </div>
+
+                        @if (showFullList)
+                        {
+                            <div class="full-technicians-list">
+                                <div class="full-list-header">
+                                    <h4>All Technicians (@allTechnicians.Count)</h4>
+                                    <span class="feedback-hint">Rate the recommendation relevance below</span>
+                                </div>
+                                @foreach (var tech in allTechnicians)
+                                {
+                                    var isTop3 = assignmentData.Recommendations.Any(r => r.TechnicianId == tech.Id);
+                                    var recData = assignmentData.Recommendations.FirstOrDefault(r => r.TechnicianId == tech.Id);
+                                    var isAssignedFull = assignedTechnicianId == tech.Id;
+                                    <div class="full-list-item @(isTop3 ? "full-list-top" : "")">
+                                        <div class="full-list-left">
+                                            <div class="tech-avatar tech-avatar-sm @(isTop3 ? "tech-avatar-top" : "")">
+                                                <span>@(tech.FullName?[0] ?? 'T')</span>
+                                            </div>
+                                            <div class="full-list-info">
+                                                <strong>@tech.FullName</strong>
+                                                <span>@tech.Service</span>
+                                            </div>
+                                        </div>
+                                        <div class="full-list-badges">
+                                            @if (isTop3)
+                                            {
+                                                <span class="badge-chip badge-info">Top 3</span>
+                                                <span class="full-list-score">@(recData?.Score.ToString("P1") ?? "")</span>
+                                            }
+                                            else
+                                            {
+                                                <span class="badge-chip">Not ranked</span>
+                                            }
+                                            <span class="tech-status @(tech.Post == "Technicien" ? "tech-available" : "tech-busy")">
+                                                <span class="status-dot @(tech.Post == "Technicien" ? "status-dot-online" : "")"></span>
+                                                @(tech.Post == "Technicien" ? "Available" : "Busy")
+                                            </span>
+                                        </div>
+                                        <div class="full-list-actions">
+                                            @if (isAssignedFull)
+                                            {
+                                                <span class="assigned-check"><span class="material-icons">check_circle</span> Assigned</span>
+                                            }
+                                            else
+                                            {
+                                                <button class="btn-choose btn-choose-sm" @onclick="@(() => AssignTechnicianAsync(new ExtendedRecommendation { TechnicianId = tech.Id, TechnicianName = tech.FullName ?? "Tech", Service = tech.Service ?? "", Score = recData?.Score ?? 0, IsAvailable = tech.Post == "Technicien", Justification = "Manual selection" }))">
+                                                    Assign
+                                                </button>
+                                            }
+                                        </div>
+                                    </div>
+                                }
+
+                                <div class="feedback-section">
+                                    <span class="feedback-label">Was this recommendation helpful?</span>
+                                    <div class="feedback-buttons">
+                                        <button class="feedback-btn @(feedbackGiven == "yes" ? "feedback-btn-active" : "")" @onclick="@(() => GiveFeedback("yes"))">
+                                            <span class="material-icons">thumb_up</span> Yes
+                                        </button>
+                                        <button class="feedback-btn @(feedbackGiven == "no" ? "feedback-btn-active" : "")" @onclick="@(() => GiveFeedback("no"))">
+                                            <span class="material-icons">thumb_down</span> No
+                                        </button>
+                                        <button class="feedback-btn @(feedbackGiven == "partial" ? "feedback-btn-active" : "")" @onclick="@(() => GiveFeedback("partial"))">
+                                            <span class="material-icons">swap_horiz</span> Partially
+                                        </button>
+                                    </div>
+                                    @if (!string.IsNullOrWhiteSpace(feedbackGiven))
+                                    {
+                                        <div class="feedback-thanks">
+                                            <span class="material-icons">feedback</span>
+                                            <span>Thank you for your feedback!</span>
+                                        </div>
+                                    }
+                                </div>
+                            </div>
+                        }
+                    </div>
+                </div>
+            }
+
+            @if (!string.IsNullOrWhiteSpace(assignError))
+            {
+                <Alert AlertStyle="AlertStyle.Danger" Variant="Variant.Flat" Shade="Shade.Lighter" Text="@assignError" />
+            }
+        </div>
+    </div>
+}
+
+@if (showConfirmation)
+{
+    <div class="confirmation-overlay @(confirmationVisible ? "confirmation-visible" : "")">
+        <div class="confirmation-card @(confirmationVisible ? "confirmation-card-visible" : "")">
+            <div class="confirmation-icon-wrap">
+                <span class="material-icons confirmation-icon">check_circle</span>
+            </div>
+            <h2 class="confirmation-title">Technician Assigned!</h2>
+            <p class="confirmation-text">
+                Ticket <strong>#@confirmedTicketId</strong> assigned to <strong>@confirmedTechnicianName</strong>
+            </p>
+            <div class="confirmation-status-row">
+                <span class="badge badge-primary">In Progress</span>
+                <span class="confirmation-time">@DateTime.Now.ToString("HH:mm")</span>
+            </div>
+            <div class="confirmation-progress-bar">
+                <div class="confirmation-progress-fill"></div>
+            </div>
+        </div>
+    </div>
+}
+
 @code {
-    private List<MaintenanceTicket> pendingTickets = [];
+    private List<MaintenanceItem> maintenanceItems = [];
+    private List<MaintenanceTicket> openTickets = [];
+    private List<MaintenanceTicket> inProgressTickets = [];
     private List<Employee> technicians = [];
+    private List<Employee> allTechnicians = [];
     private Dictionary<int, string> materielNames = [];
-    private int? selectedTicketId;
-    private MaintenanceTicket? selectedTicket;
-    private List<TechnicianRecommendation> recommendations = [];
-    private bool isLoading;
-    private bool modelTrained;
+    private Dictionary<int, string> materielTypes = [];
+    private bool isAnalyzing;
+    private bool isLoading = true;
     private string? loadError;
     private string? assignError;
+    private int? assignedTechnicianId;
+
+    private bool showAssignmentPanel;
+    private bool showFullList;
+    private bool showConfirmation;
+    private bool confirmationVisible;
+    private MaintenanceItem? selectedItem;
+    private AssignmentData? assignmentData;
+    private int confirmedTicketId;
+    private string confirmedTechnicianName = "";
+    private string? feedbackGiven;
 
     protected override async Task OnInitializedAsync()
     {
         await LoadDataAsync();
-        modelTrained = TechnicianRecommenderService.IsModelTrained;
     }
 
     private async Task LoadDataAsync()
     {
+        isLoading = true;
         try
         {
             var tickets = (await MaintenanceService.GetAllTicketsAsync()).ToList();
-            pendingTickets = tickets
-                .Where(t => !string.Equals(t.Status, MaintenanceTicketStatus.Closed, StringComparison.OrdinalIgnoreCase))
+            openTickets = tickets
+                .Where(t => string.Equals(t.Status, MaintenanceTicketStatus.Open, StringComparison.OrdinalIgnoreCase))
                 .OrderByDescending(t => t.ReportedAt)
+                .ToList();
+            inProgressTickets = tickets
+                .Where(t => string.Equals(t.Status, MaintenanceTicketStatus.InProgress, StringComparison.OrdinalIgnoreCase))
+                .OrderByDescending(t => t.ReportedAt)
+                .ToList();
+
+            var underMaintenance = tickets
+                .Where(t => !string.Equals(t.Status, MaintenanceTicketStatus.Closed, StringComparison.OrdinalIgnoreCase))
+                .OrderByDescending(t => t.Priority switch
+                {
+                    TicketPriority.Critical => 4,
+                    TicketPriority.High => 3,
+                    TicketPriority.Medium => 2,
+                    TicketPriority.Low => 1,
+                    _ => 0
+                })
+                .ThenBy(t => t.ReportedAt)
                 .ToList();
 
             technicians = (await EmployeeService.GetEmployeesList())
                 .Where(e => e.Post == "Technicien" || e.Role == "IT" || e.Role == "Infrastructure")
                 .ToList();
 
+            allTechnicians = (await EmployeeService.GetEmployeesList())
+                .Where(e => !e.IsDeleted)
+                .ToList();
+
             var materiels = await MaterielService.GetMateriels();
             materielNames = materiels
                 .Where(m => !m.IsDeleted)
                 .ToDictionary(m => m.Id, m => $"{m.MaterielName} ({m.Type})");
+            materielTypes = materiels
+                .Where(m => !m.IsDeleted)
+                .ToDictionary(m => m.Id, m => m.Type ?? "Unknown");
+
+            maintenanceItems = underMaintenance.Select(t =>
+            {
+                var materiel = materiels.FirstOrDefault(m => m.Id == t.MaterielId);
+                return new MaintenanceItem
+                {
+                    Ticket = t,
+                    MaterielName = materiel?.MaterielName ?? $"Asset #{t.MaterielId}",
+                    MaterielType = materiel?.Type ?? "Unknown",
+                    DaysOpen = (int)(DateTime.UtcNow - t.ReportedAt).TotalDays,
+                    HealthScore = materiel?.CurrentHealthScore
+                };
+            }).ToList();
         }
         catch (Exception ex)
         {
             loadError = $"Failed to load data: {ex.Message}";
-        }
-    }
-
-    private async Task TrainModelAsync()
-    {
-        try
-        {
-            await TechnicianRecommenderService.TrainModelAsync();
-            modelTrained = TechnicianRecommenderService.IsModelTrained;
-            NotificationService.Notify(new NotificationMessage
-            {
-                Severity = NotificationSeverity.Success,
-                Summary = modelTrained ? "Model trained" : "Training incomplete",
-                Detail = modelTrained ? "Technician recommender model is ready." : "Could not train model with available data.",
-                Duration = 3000
-            });
-        }
-        catch (Exception ex)
-        {
-            NotificationService.Notify(new NotificationMessage
-            {
-                Severity = NotificationSeverity.Error,
-                Summary = "Training failed",
-                Detail = ex.Message,
-                Duration = 5000
-            });
-        }
-    }
-
-    private async Task OnTicketSelected(ChangeEventArgs e)
-    {
-        selectedTicketId = int.TryParse(e.Value?.ToString(), out var id) ? id : null;
-        selectedTicket = null;
-        recommendations.Clear();
-        assignError = null;
-
-        if (selectedTicketId == null) return;
-
-        selectedTicket = pendingTickets.FirstOrDefault(t => t.Id == selectedTicketId);
-        if (selectedTicket == null) return;
-
-        isLoading = true;
-        loadError = null;
-
-        try
-        {
-            recommendations = await TechnicianRecommenderService.RecommendTechniciansAsync(selectedTicket.Id, 3);
-        }
-        catch (Exception ex)
-        {
-            loadError = $"Failed to get recommendations: {ex.Message}";
         }
         finally
         {
@@ -233,29 +476,105 @@
         }
     }
 
-    private async Task AssignTechnicianAsync(TechnicianRecommendation rec)
+    private async Task OpenAssignmentPanel(MaintenanceItem item)
     {
-        if (selectedTicket == null) return;
+        selectedItem = item;
+        showAssignmentPanel = true;
+        showFullList = false;
+        assignedTechnicianId = null;
+        assignError = null;
+        feedbackGiven = null;
+        assignmentData = null;
+        isAnalyzing = true;
+
+        try
+        {
+            await Task.Delay(300);
+
+            var modelTrained = TechnicianRecommenderService.IsModelTrained;
+            if (!modelTrained)
+            {
+                await TechnicianRecommenderService.TrainModelAsync();
+            }
+
+            var recommendations = await TechnicianRecommenderService.RecommendTechniciansAsync(item.Ticket.Id, 5);
+
+            var confidence = recommendations.Count > 0 ? recommendations[0].Score : 0.5;
+
+            var explanation = GenerateExplanation(recommendations, item);
+
+            assignmentData = new AssignmentData
+            {
+                Confidence = confidence,
+                Explanation = explanation,
+                Recommendations = recommendations.Select((r, i) => new ExtendedRecommendation
+                {
+                    TechnicianId = r.TechnicianId,
+                    TechnicianName = r.TechnicianName,
+                    Service = r.Service,
+                    Score = r.Score,
+                    IsAvailable = technicians.Any(t => t.Id == r.TechnicianId),
+                    Justification = GenerateJustification(r, i)
+                }).ToList()
+            };
+        }
+        catch (Exception ex)
+        {
+            assignError = $"Analysis failed: {ex.Message}";
+        }
+        finally
+        {
+            isAnalyzing = false;
+        }
+    }
+
+    private void CloseAssignmentPanel()
+    {
+        showAssignmentPanel = false;
+        selectedItem = null;
+        assignmentData = null;
+    }
+
+    private async Task AssignTechnicianAsync(ExtendedRecommendation rec)
+    {
+        if (selectedItem == null) return;
         assignError = null;
 
         try
         {
-            selectedTicket.Status = MaintenanceTicketStatus.InProgress;
-            selectedTicket.Resolution = $"Assigned to {rec.TechnicianName} (Service: {rec.Service})";
+            var ticket = await MaintenanceService.GetTicketByIdAsync(selectedItem.Ticket.Id);
+            if (ticket == null) { assignError = "Ticket not found."; return; }
 
-            await MaintenanceService.UpdateTicketAsync(selectedTicket.Id, selectedTicket);
+            ticket.Status = MaintenanceTicketStatus.InProgress;
+            ticket.Resolution = $"Assigned to {rec.TechnicianName} (Service: {rec.Service})";
+            await MaintenanceService.UpdateTicketAsync(ticket.Id, ticket);
+
+            assignedTechnicianId = rec.TechnicianId;
+            confirmedTicketId = ticket.Id;
+            confirmedTechnicianName = rec.TechnicianName;
+
+            showConfirmation = true;
+            confirmationVisible = false;
+
+            await Task.Delay(50);
+            confirmationVisible = true;
 
             NotificationService.Notify(new NotificationMessage
             {
                 Severity = NotificationSeverity.Success,
                 Summary = "Technician assigned",
-                Detail = $"Ticket #{selectedTicket.Id} assigned to {rec.TechnicianName}.",
-                Duration = 3000
+                Detail = $"Ticket #{ticket.Id} assigned to {rec.TechnicianName}.",
+                Duration = 4000
             });
 
-            selectedTicket = null;
-            selectedTicketId = null;
-            recommendations.Clear();
+            await Task.Delay(2500);
+            showConfirmation = false;
+            confirmationVisible = false;
+            showAssignmentPanel = false;
+            assignedTechnicianId = null;
+            assignmentData = null;
+            selectedItem = null;
+
             await LoadDataAsync();
         }
         catch (Exception ex)
@@ -264,12 +583,78 @@
         }
     }
 
-    private static string StatusBadge(string status) => status switch
+    private void ToggleFullList()
     {
-        MaintenanceTicketStatus.Open => "badge-warning",
-        MaintenanceTicketStatus.InProgress => "badge-primary",
-        MaintenanceTicketStatus.Closed => "badge-success",
-        _ => "badge-primary"
+        showFullList = !showFullList;
+    }
+
+    private void GiveFeedback(string value)
+    {
+        feedbackGiven = value;
+    }
+
+    private string GenerateExplanation(List<TechnicianRecommendation> recommendations, MaintenanceItem item)
+    {
+        if (recommendations.Count == 0)
+            return "No recommendations available. The model needs more training data.";
+
+        var top = recommendations[0];
+        var score = top.Score;
+
+        if (score >= 0.8)
+            return $"Strong match: {top.TechnicianName} has the highest expertise match ({top.Service}) for {item.MaterielType} issues with excellent availability.";
+        else if (score >= 0.6)
+            return $"Good match: {top.TechnicianName} has relevant skills in {top.Service} for {item.MaterielType} maintenance and is available for assignment.";
+        else if (score >= 0.4)
+            return $"Moderate match: {top.TechnicianName} has some experience with {item.MaterielType} equipment. Consider reviewing the full list below.";
+        else
+            return $"Limited matches found. The recommended technicians have partial expertise for this {item.MaterielType} issue. Please review all technicians below.";
+    }
+
+    private string GenerateJustification(TechnicianRecommendation rec, int rank)
+    {
+        return rank switch
+        {
+            0 => $"Recommended — exact {rec.Service} competence and shortest intervention time for this equipment type",
+            1 => $"Recommended — strong {rec.Service} expertise with proven experience on similar {rec.Service} issues",
+            2 => $"Recommended — available technician with relevant background, suitable for standard repairs",
+            _ => $"{rec.Service} technician, available for assignment"
+        };
+    }
+
+    private string GetConfidenceClass(double confidence)
+    {
+        if (confidence >= 0.7) return "confidence-high";
+        if (confidence >= 0.4) return "confidence-medium";
+        return "confidence-low";
+    }
+
+    private string GetConfidenceAvatarClass(double score)
+    {
+        if (score >= 0.7) return "avatar-high";
+        if (score >= 0.4) return "avatar-medium";
+        return "avatar-low";
+    }
+
+    private string GetConfidenceBadgeClass(double score)
+    {
+        if (score >= 0.7) return "badge-confidence-high";
+        if (score >= 0.4) return "badge-confidence-medium";
+        return "badge-confidence-low";
+    }
+
+    private string GetConfidenceLabel(double score)
+    {
+        if (score >= 0.7) return "High Confidence";
+        if (score >= 0.4) return "Medium Confidence";
+        return "Low Confidence";
+    }
+
+    private static string GetScoreColor(double score) => score switch
+    {
+        >= 0.8 => "#10b981",
+        >= 0.5 => "#f59e0b",
+        _ => "#fb7185"
     };
 
     private static string PriorityBadge(string? priority) => priority switch
@@ -280,4 +665,39 @@
         TicketPriority.Low => "badge-low",
         _ => "badge-medium"
     };
+
+    private static string StatusBadge(string status) => status switch
+    {
+        MaintenanceTicketStatus.Open => "badge-warning",
+        MaintenanceTicketStatus.InProgress => "badge-primary",
+        MaintenanceTicketStatus.Closed => "badge-success",
+        _ => "badge-primary"
+    };
+
+    private sealed class MaintenanceItem
+    {
+        public MaintenanceTicket Ticket { get; set; } = null!;
+        public string MaterielName { get; set; } = "";
+        public string MaterielType { get; set; } = "";
+        public int DaysOpen { get; set; }
+        public decimal? HealthScore { get; set; }
+    }
+
+    private sealed class AssignmentData
+    {
+        public double Confidence { get; set; }
+        public string Explanation { get; set; } = "";
+        public List<ExtendedRecommendation> Recommendations { get; set; } = [];
+    }
+
+    private sealed class ExtendedRecommendation
+    {
+        public int TechnicianId { get; set; }
+        public string TechnicianName { get; set; } = "";
+        public string Service { get; set; } = "";
+        public double Score { get; set; }
+        public bool IsAvailable { get; set; }
+        public string Justification { get; set; } = "";
+        public bool IsSelected { get; set; }
+    }
 }

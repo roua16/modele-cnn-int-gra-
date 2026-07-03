@@ -8,6 +8,7 @@
 @inject IMaterielService MaterielService
 @inject ISupplierService SupplierService
 @inject IQrCodeService QrCodeService
+@inject ITechnicianRecommenderService TechnicianRecommenderService
 @inject NotificationService ISnackbar
 @inject NavigationManager Navigation
 @inject IJSRuntime JS
@@ -161,6 +162,13 @@
                                               Variant="Variant.Flat"
                                               Tooltip="QR Code"
                                               Click="@(() => OpenQrModal(item))" />
+                                <RadzenButton Icon="recommend"
+                                              Size="ButtonSize.Small"
+                                              ButtonStyle="ButtonStyle.Success"
+                                              Shade="Shade.Lighter"
+                                              Variant="Variant.Flat"
+                                              Tooltip="Recommend technicians"
+                                              Click="@(() => OpenRecommendationPanel(item))" />
                             </div>
                         </Template>
                     </RadzenDataGridColumn>
@@ -398,6 +406,139 @@
     </div>
 }
 
+@if (showRecommendPanel && recommendTarget is not null)
+{
+    <div class="modal-overlay" @onclick="CloseRecommendPanel">
+        <div class="assignment-modal" @onclick:stopPropagation="true">
+            <div class="assignment-modal-header">
+                <div>
+                    <h2>Technician Recommendations</h2>
+                    <p class="assignment-modal-subtitle">@recommendTarget.MaterielName — @recommendTarget.Type</p>
+                </div>
+                <button type="button" class="modal-close" @onclick="CloseRecommendPanel">×</button>
+            </div>
+
+            @if (isRecommendLoading)
+            {
+                <div class="assignment-loading">
+                    <span class="material-icons rotating">autorenew</span>
+                    <span>Analyzing material and finding best technicians…</span>
+                </div>
+            }
+            else if (recommendError is not null)
+            {
+                <RadzenAlert AlertStyle="AlertStyle.Danger" Variant="Variant.Flat" Shade="Shade.Lighter" Text="@recommendError" />
+            }
+            else if (recommendResult is not null)
+            {
+                <div class="assignment-body">
+
+                    <div class="prediction-cards-row">
+                        <div class="prediction-card prediction-card-main">
+                            <div class="prediction-card-icon">
+                                <span class="material-icons">inventory_2</span>
+                            </div>
+                            <div class="prediction-card-content">
+                                <span class="prediction-card-label">Material</span>
+                                <span class="prediction-card-value">@recommendTarget.MaterielName</span>
+                            </div>
+                        </div>
+                        <div class="prediction-card">
+                            <div class="prediction-card-icon">
+                                <span class="material-icons">category</span>
+                            </div>
+                            <div class="prediction-card-content">
+                                <span class="prediction-card-label">Type</span>
+                                <span class="prediction-card-value">@recommendTarget.Type</span>
+                            </div>
+                        </div>
+                        <div class="prediction-card">
+                            <div class="prediction-card-icon">
+                                <span class="material-icons">build</span>
+                            </div>
+                            <div class="prediction-card-content">
+                                <span class="prediction-card-label">Status</span>
+                                <span class="lifecycle-badge lifecycle-@(recommendTarget.LifecycleStatus?.Replace(" ", "") ?? "unknown")">
+                                    @(recommendTarget.LifecycleStatus ?? "—")
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="confidence-section">
+                        <div class="confidence-badge @GetConfidenceClass(recommendResult.Confidence)">
+                            <div class="confidence-badge-header">
+                                <span class="material-icons">analytics</span>
+                                <span class="confidence-label">AI Confidence</span>
+                            </div>
+                            <div class="confidence-score-row">
+                                <span class="confidence-score">@(recommendResult.Confidence.ToString("P1"))</span>
+                                <div class="confidence-bar">
+                                    <div class="confidence-bar-fill" style="width:@(recommendResult.Confidence * 100)%;background:@(recommendResult.Confidence >= 0.7 ? "var(--app-success)" : recommendResult.Confidence >= 0.4 ? "var(--app-warning)" : "var(--app-danger)");"></div>
+                                </div>
+                            </div>
+                            <div class="confidence-explanation">
+                                <span class="material-icons">lightbulb</span>
+                                <span>@recommendResult.Explanation</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="technicians-section">
+                        <div class="technicians-section-header">
+                            <h3>Top 3 Recommended Technicians</h3>
+                            <span class="technicians-count-badge">AI scored</span>
+                        </div>
+
+                        <div class="top-technicians-row">
+                            @foreach (var rec in recommendResult.Technicians.Take(3))
+                            {
+                                var rank = recommendResult.Technicians.IndexOf(rec) + 1;
+                                <div class="tech-card" style="--card-delay: @(rank * 100)ms;">
+                                    <div class="tech-card-rank">#@rank</div>
+                                    <div class="tech-card-body">
+                                        <div class="tech-avatar @GetConfidenceAvatarClass(rec.Score)">
+                                            <span>@rec.TechnicianName[0]</span>
+                                        </div>
+                                        <div class="tech-info">
+                                            <strong class="tech-name">@rec.TechnicianName</strong>
+                                            <span class="tech-service">@rec.Service</span>
+                                        </div>
+                                        <div class="tech-score-wrap">
+                                            <div class="tech-score-ring">
+                                                <svg viewBox="0 0 36 36" class="tech-score-svg">
+                                                    <path class="tech-score-bg" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+                                                    <path class="tech-score-fill" stroke-dasharray="@(rec.Score * 100), 100" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+                                                </svg>
+                                                <span class="tech-score-text">@(rec.Score.ToString("P0"))</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="tech-confidence-badge @GetConfidenceBadgeClass(rec.Score)">
+                                        <span class="tech-confidence-dot"></span>
+                                        <span class="tech-confidence-label">@GetConfidenceLabel(rec.Score)</span>
+                                        <span class="tech-confidence-pct">@rec.Score.ToString("P0")</span>
+                                    </div>
+                                    @{
+                                        var justification = GenerateJustification(rec, rank - 1);
+                                    }
+                                    @if (!string.IsNullOrWhiteSpace(justification))
+                                    {
+                                        <div class="tech-justification">
+                                            <span class="material-icons" style="font-size:14px;color:var(--app-warning);">recommend</span>
+                                            <span>@justification</span>
+                                        </div>
+                                    }
+                                </div>
+                            }
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+}
+
 @code {
     private readonly List<Materiel> allMateriels = [];
     private List<Materiel> filteredMateriels = [];
@@ -424,6 +565,12 @@
 
     private bool showQrModal;
     private string qrCodeBase64 = "";
+
+    private bool showRecommendPanel;
+    private bool isRecommendLoading;
+    private string? recommendError;
+    private Materiel? recommendTarget;
+    private MaterielTechRecommendation? recommendResult;
 
     protected override async Task OnInitializedAsync()
     {
@@ -823,6 +970,115 @@
                 Duration = 5000
             });
         }
+    }
+
+    private async Task OpenRecommendationPanel(Materiel item)
+    {
+        recommendTarget = item;
+        showRecommendPanel = true;
+        isRecommendLoading = true;
+        recommendError = null;
+        recommendResult = null;
+
+        try
+        {
+            await Task.Delay(300);
+
+            var modelTrained = TechnicianRecommenderService.IsModelTrained;
+            if (!modelTrained)
+            {
+                await TechnicianRecommenderService.TrainModelAsync();
+            }
+
+            var recommendations = await TechnicianRecommenderService.RecommendTechniciansForMaterielAsync(item.Id, 3);
+
+            var confidence = recommendations.Count > 0 ? recommendations[0].Score : 0.5;
+
+            var explanation = GenerateRecommendExplanation(recommendations, item);
+
+            recommendResult = new MaterielTechRecommendation
+            {
+                MaterielId = item.Id,
+                MaterielName = item.MaterielName,
+                MaterielType = item.Type ?? "",
+                Confidence = confidence,
+                Explanation = explanation,
+                Technicians = recommendations
+            };
+        }
+        catch (Exception ex)
+        {
+            recommendError = $"Failed to get recommendations: {ex.Message}";
+        }
+        finally
+        {
+            isRecommendLoading = false;
+        }
+    }
+
+    private void CloseRecommendPanel()
+    {
+        showRecommendPanel = false;
+        recommendTarget = null;
+        recommendResult = null;
+        recommendError = null;
+    }
+
+    private string GenerateRecommendExplanation(List<TechnicianRecommendation> recommendations, Materiel item)
+    {
+        if (recommendations.Count == 0)
+            return "No recommendations available. The model needs more training data.";
+
+        var top = recommendations[0];
+        var score = top.Score;
+
+        if (score >= 0.8)
+            return $"Strong match: {top.TechnicianName} has the highest expertise match ({top.Service}) for {item.Type} equipment with excellent suitability.";
+        else if (score >= 0.6)
+            return $"Good match: {top.TechnicianName} has relevant skills in {top.Service} for {item.Type} maintenance and is well-suited for this material.";
+        else if (score >= 0.4)
+            return $"Moderate match: {top.TechnicianName} has some experience with {item.Type} equipment. Consider reviewing the list below.";
+        else
+            return $"Limited matches found. The recommended technicians have partial expertise for this {item.Type} equipment. Please review all options.";
+    }
+
+    private static string GenerateJustification(TechnicianRecommendation rec, int rank)
+    {
+        return rank switch
+        {
+            0 => $"Recommended — expert {rec.Service} competence and best match for this equipment type",
+            1 => $"Recommended — strong {rec.Service} expertise with proven experience on similar equipment",
+            2 => $"Recommended — available technician with relevant background, suitable for standard repairs",
+            _ => $"{rec.Service} technician, suitable for assignment"
+        };
+    }
+
+    private string GetConfidenceClass(double confidence)
+    {
+        if (confidence >= 0.7) return "confidence-high";
+        if (confidence >= 0.4) return "confidence-medium";
+        return "confidence-low";
+    }
+
+    private string GetConfidenceAvatarClass(double score)
+    {
+        if (score >= 0.7) return "avatar-high";
+        if (score >= 0.4) return "avatar-medium";
+        return "avatar-low";
+    }
+
+    private string GetConfidenceBadgeClass(double score)
+    {
+        if (score >= 0.7) return "badge-confidence-high";
+        if (score >= 0.4) return "badge-confidence-medium";
+        return "badge-confidence-low";
+    }
+
+    private string GetConfidenceLabel(double score)
+    {
+        if (score >= 0.7) return "High Confidence";
+        if (score >= 0.4) return "Medium Confidence";
+        return "Low Confidence";
     }
 }
 

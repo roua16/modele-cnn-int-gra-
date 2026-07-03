@@ -13,6 +13,7 @@
 @inject IMaterielService MaterielService
 @inject IEmployeeService EmployeeService
 @inject IStockRecommendationService StockRecommendationService
+@inject IMatrixFactorizationService MatrixFactorizationService
 @inject NotificationService ISnackbar
 
 <PageTitle>Provisional Loans - IT Stock Management</PageTitle>
@@ -153,6 +154,45 @@
                     }
                 </select>
             </div>
+
+            @if (mfRecommendations.Count > 0)
+            {
+                <div class="mf-recommendations-card">
+                    <div class="mf-reco-header">
+                        <span class="material-icons">smart_toy</span>
+                        <span>AI Recommended Materials</span>
+                        <span class="mf-reco-badge">Matrix Factorization</span>
+                    </div>
+                    <p class="mf-reco-subtitle">Based on @selectedEmployeeName's role, history and past assignments</p>
+                    <div class="mf-reco-list">
+                        @foreach (var rec in mfRecommendations)
+                        {
+                            <div class="mf-reco-item">
+                                <div class="mf-reco-icon">
+                                    <span class="material-icons">inventory_2</span>
+                                </div>
+                                <div class="mf-reco-info">
+                                    <strong>@rec.MaterielName</strong>
+                                    <span class="mf-reco-type">@rec.MaterielType</span>
+                                    <span class="mf-reco-reason">@rec.Reason</span>
+                                </div>
+                                <div class="mf-reco-score">
+                                    <div class="mf-score-value" style="color: @GetScoreColor(rec.PredictedScore);">
+                                        @(rec.PredictedScore.ToString("P0"))
+                                    </div>
+                                    <div class="mf-score-label">Match</div>
+                                </div>
+                                <Button Icon="add"
+                                        Text="Select"
+                                        ButtonStyle="ButtonStyle.Primary"
+                                        Shade="Shade.Lighter"
+                                        Size="ButtonSize.Small"
+                                        Click="@(() => AddRecommendedMaterialFromMF(rec))" />
+                            </div>
+                        }
+                    </div>
+                </div>
+            }
 
             <div class="form-field">
                 <label>Managed By <span class="text-danger">*</span></label>
@@ -299,6 +339,11 @@
     private int? newMaterialId;
     private int newMaterialQty = 1;
 
+    // Matrix Factorization recommendations
+    private List<MaterialFactorRecommendation> mfRecommendations = [];
+    private string? selectedEmployeeName;
+    private bool isLoadingMF;
+
     // Stock recommendations
     private string stockSearchText = string.Empty;
     private List<StockRecommendation> stockRecommendations = [];
@@ -379,8 +424,19 @@
 
     private void CloseCreateModal() => showCreateModal = false;
 
-    private void OnEmployeeChanged(ChangeEventArgs e) =>
+    private async void OnEmployeeChanged(ChangeEventArgs e)
+    {
         newLoan.EmployeeId = int.TryParse(e.Value?.ToString(), out var v) ? v : null;
+        mfRecommendations.Clear();
+        selectedEmployeeName = null;
+
+        if (newLoan.EmployeeId.HasValue)
+        {
+            var emp = employees.FirstOrDefault(x => x.Id == newLoan.EmployeeId.Value);
+            selectedEmployeeName = emp?.FullName;
+            await LoadMFRecommendationsAsync(newLoan.EmployeeId.Value);
+        }
+    }
 
     private void OnManagedByChanged(ChangeEventArgs e) =>
         newLoan.ManagedById = int.TryParse(e.Value?.ToString(), out var v) ? v : null;
@@ -411,6 +467,42 @@
     }
 
     private void RemoveMaterialLine(LoanLine line) => newLoan.Lines.Remove(line);
+
+    private async Task LoadMFRecommendationsAsync(int employeeId)
+    {
+        isLoadingMF = true;
+        try
+        {
+            if (!MatrixFactorizationService.IsModelTrained)
+                await MatrixFactorizationService.TrainModelAsync();
+
+            mfRecommendations = await MatrixFactorizationService.RecommendForEmployeeAsync(employeeId, 3);
+        }
+        catch
+        {
+            mfRecommendations.Clear();
+        }
+        finally
+        {
+            isLoadingMF = false;
+        }
+    }
+
+    private void AddRecommendedMaterialFromMF(MaterialFactorRecommendation rec)
+    {
+        var existing = newLoan.Lines.FirstOrDefault(l => l.MaterielId == rec.MaterielId);
+        if (existing is not null)
+            existing.Qty += 1;
+        else
+            newLoan.Lines.Add(new LoanLine { MaterielId = rec.MaterielId, MaterialName = rec.MaterielName, Qty = 1 });
+    }
+
+    private static string GetScoreColor(double score) => score switch
+    {
+        >= 0.8 => "#10b981",
+        >= 0.5 => "#f59e0b",
+        _ => "#fb7185"
+    };
 
     private async Task OnStockSearchChanged(ChangeEventArgs e)
     {

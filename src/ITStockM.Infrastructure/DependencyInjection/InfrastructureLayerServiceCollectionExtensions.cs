@@ -114,6 +114,7 @@ public static class InfrastructureLayerServiceCollectionExtensions
         services.AddScoped<IMaterielRecommender, MaterielRecommender>();
         services.AddScoped<IStockRecommendationService, StockRecommendationService>();
         services.AddScoped<ITechnicianRecommenderService, TechnicianRecommenderService>();
+        services.AddScoped<IMatrixFactorizationService, MatrixFactorizationService>();
 
         services.AddScoped<IQrCodeService, QrCodeService>();
         services.AddScoped<IAnomalyDetectionService, AnomalyDetectionService>();

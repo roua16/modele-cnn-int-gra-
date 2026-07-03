@@ -91,6 +91,77 @@ public class TechnicianRecommenderService : ITechnicianRecommenderService
         }
     }
 
+    public async Task<List<TechnicianRecommendation>> RecommendTechniciansForMaterielAsync(int materielId, int topN = 3)
+    {
+        if (!_isTrained)
+        {
+            await TrainModelAsync();
+        }
+
+        if (!_isTrained || _predictionEngine == null)
+        {
+            return await FallbackRecommendationForMaterielAsync(materielId, topN);
+        }
+
+        try
+        {
+            var materiel = await _context.Materiels
+                .FirstOrDefaultAsync(m => m.Id == materielId);
+
+            if (materiel == null)
+                return new List<TechnicianRecommendation>();
+
+            var materialType = materiel.Type ?? "Unknown";
+
+            if (_technicians.Count == 0)
+            {
+                _technicians = await _context.Employees
+                    .Where(e => !e.IsDeleted && (e.Post == "Technicien" || e.Role == "IT" || e.Role == "Infrastructure"))
+                    .ToListAsync();
+            }
+
+            var predictions = new List<(Employee tech, float score)>();
+            foreach (var tech in _technicians)
+            {
+                var input = new TechnicianInput
+                {
+                    MaterielType = materialType,
+                    TechnicianService = tech.Service ?? "Unknown",
+                    TechnicianRole = tech.Role ?? "Unknown",
+                    Label = false
+                };
+
+                try
+                {
+                    var pred = _predictionEngine.Predict(input);
+                    predictions.Add((tech, pred.Probability));
+                }
+                catch (Exception ex)
+                {
+                    _logger.LogWarning(ex, "Failed to predict for technician {TechId}", tech.Id);
+                }
+            }
+
+            var topTechs = predictions
+                .OrderByDescending(p => p.score)
+                .Take(topN)
+                .ToList();
+
+            return topTechs.Select(t => new TechnicianRecommendation
+            {
+                TechnicianId = t.tech.Id,
+                TechnicianName = t.tech.FullName ?? $"Tech #{t.tech.Id}",
+                Service = t.tech.Service ?? "Unknown",
+                Score = t.score
+            }).ToList();
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Failed to recommend technicians for materiel {MaterielId}", materielId);
+            return await FallbackRecommendationForMaterielAsync(materielId, topN);
+        }
+    }
+
     public async Task<List<TechnicianRecommendation>> RecommendTechniciansAsync(int ticketId, int topN = 3)
     {
         if (!_isTrained)
@@ -160,6 +231,49 @@ public class TechnicianRecommenderService : ITechnicianRecommenderService
         {
             _logger.LogError(ex, "Failed to recommend technicians for ticket {TicketId}", ticketId);
             return await FallbackRecommendationAsync(ticketId, topN);
+        }
+    }
+
+    private async Task<List<TechnicianRecommendation>> FallbackRecommendationForMaterielAsync(int materielId, int topN)
+    {
+        try
+        {
+            var materiel = await _context.Materiels
+                .FirstOrDefaultAsync(m => m.Id == materielId);
+
+            if (materiel == null)
+                return new List<TechnicianRecommendation>();
+
+            var technicians = await _context.Employees
+                .Where(e => !e.IsDeleted && (e.Post == "Technicien" || e.Role == "IT" || e.Role == "Infrastructure"))
+                .ToListAsync();
+
+            var scored = new List<(Employee tech, double score)>();
+            foreach (var tech in technicians)
+            {
+                double score = 0.5;
+                if (tech.Service == "IT") score += 0.3;
+                if (tech.Role == "IT" || tech.Role == "Infrastructure") score += 0.2;
+                if (string.Equals(tech.Service, materiel.Type, StringComparison.OrdinalIgnoreCase)) score += 0.2;
+                scored.Add((tech, score));
+            }
+
+            return scored
+                .OrderByDescending(s => s.score)
+                .Take(topN)
+                .Select(s => new TechnicianRecommendation
+                {
+                    TechnicianId = s.tech.Id,
+                    TechnicianName = s.tech.FullName ?? $"Tech #{s.tech.Id}",
+                    Service = s.tech.Service ?? "Unknown",
+                    Score = s.score
+                })
+                .ToList();
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Fallback recommendation failed for materiel {MaterielId}", materielId);
+            return new List<TechnicianRecommendation>();
         }
     }
 

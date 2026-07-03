@@ -16,6 +16,7 @@ public class TicketPriorityPredictor : ITicketPriorityPredictor
     private ITransformer _model;
     private PredictionEngine<TicketInput, TicketPriorityPrediction> _predictionEngine;
     private bool _isTrained;
+    private string[] _classLabels = { "Low", "Medium", "High", "Critical" };
     private static readonly string ModelPath = Path.Combine(AppContext.BaseDirectory, "ticket_priority_model.zip");
 
     public bool IsModelTrained => _isTrained;
@@ -76,6 +77,8 @@ public class TicketPriorityPredictor : ITicketPriorityPredictor
 
             _model = pipeline.Fit(trainTest.TrainSet);
 
+            _classLabels = data.Select(d => d.Label).Distinct().OrderBy(l => l).ToArray();
+
             var predictions = _model.Transform(trainTest.TestSet);
             var metrics = _mlContext.MulticlassClassification.Evaluate(predictions);
             _logger.LogInformation("Ticket priority model trained. Accuracy: {Accuracy:P2}, LogLoss: {LogLoss:F4}",
@@ -92,7 +95,7 @@ public class TicketPriorityPredictor : ITicketPriorityPredictor
         }
     }
 
-    public async Task<string> PredictPriorityAsync(int materielId, string problemDescription, string status, int daysOpen)
+    public async Task<TicketPredictionResult> PredictPriorityAsync(int materielId, string problemDescription, string status, int daysOpen)
     {
         if (!_isTrained)
         {
@@ -101,7 +104,7 @@ public class TicketPriorityPredictor : ITicketPriorityPredictor
 
         if (!_isTrained || _predictionEngine == null)
         {
-            return TicketPriority.Medium;
+            return new TicketPredictionResult { PredictedPriority = TicketPriority.Medium, Score = 0, Confidence = 0 };
         }
 
         try
@@ -116,12 +119,33 @@ public class TicketPriorityPredictor : ITicketPriorityPredictor
             };
 
             var prediction = _predictionEngine.Predict(input);
-            return prediction.PredictedLabel;
+
+            var result = new TicketPredictionResult
+            {
+                PredictedPriority = prediction.PredictedLabel,
+                AllScores = prediction.Score ?? Array.Empty<float>()
+            };
+
+            if (prediction.Score is { Length: > 0 })
+            {
+                result.Score = prediction.Score.Max();
+                var expScores = prediction.Score.Select(s => (float)Math.Exp(s)).ToArray();
+                var sumExp = expScores.Sum();
+                result.Confidence = sumExp > 0 ? expScores.Max() / sumExp : 0;
+
+                for (int i = 0; i < prediction.Score.Length && i < _classLabels.Length; i++)
+                {
+                    var prob = sumExp > 0 ? expScores[i] / sumExp : 0;
+                    result.ClassProbabilities[_classLabels[i]] = prob;
+                }
+            }
+
+            return result;
         }
         catch (Exception ex)
         {
             _logger.LogError(ex, "Failed to predict ticket priority");
-            return TicketPriority.Medium;
+            return new TicketPredictionResult { PredictedPriority = TicketPriority.Medium, Score = 0, Confidence = 0 };
         }
     }
 
@@ -163,6 +187,7 @@ public class TicketPriorityPredictor : ITicketPriorityPredictor
             .Append(_mlContext.Transforms.Conversion.MapKeyToValue("PredictedLabel"));
 
         _model = pipeline.Fit(trainTest.TrainSet);
+        _classLabels = synthetic.Select(d => d.Label).Distinct().OrderBy(l => l).ToArray();
         _mlContext.Model.Save(_model, trainTest.TrainSet.Schema, ModelPath);
         _predictionEngine = _mlContext.Model.CreatePredictionEngine<TicketInput, TicketPriorityPrediction>(_model);
         _isTrained = true;
