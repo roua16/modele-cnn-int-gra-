@@ -1,0 +1,283 @@
+@page "/technician-recommendation"
+@using ITStockM.Domain.Entities
+@using ITStockM.Domain.Enums
+@using ITStockM.Services.Interfaces
+@using ITStockM.Services.Employees
+@using ITStockM.Services.Materiels
+@using ITStockM.Application.Common.Interfaces
+@using Microsoft.AspNetCore.Authorization
+@attribute [Authorize(Roles = "Admin,IT,Infrastructure")]
+@inject IMaintenanceService MaintenanceService
+@inject IEmployeeService EmployeeService
+@inject IMaterielService MaterielService
+@inject ITechnicianRecommenderService TechnicianRecommenderService
+@inject NotificationService NotificationService
+
+<PageTitle>Technician Recommendation - IT Stock Management</PageTitle>
+
+<div class="page-container">
+    <div class="page-header">
+        <div class="flex-between page-header-wrap">
+            <div>
+                <h1>Technician Recommendation</h1>
+                <p class="page-subtitle">AI-powered technician assignment based on ticket analysis.</p>
+            </div>
+            <Button Icon="model_training"
+                    Text="Train Model"
+                    ButtonStyle="ButtonStyle.Light"
+                    Shade="Shade.Lighter"
+                    Click="@TrainModelAsync" />
+        </div>
+    </div>
+
+    <div class="grid-3">
+        <div class="content-section metric-card">
+            <span class="metric-label">Pending Tickets</span>
+            <span class="metric-value">@pendingTickets.Count</span>
+        </div>
+        <div class="content-section metric-card">
+            <span class="metric-label">Available Technicians</span>
+            <span class="metric-value text-primary">@technicians.Count</span>
+        </div>
+        <div class="content-section metric-card">
+            <span class="metric-label">Model Status</span>
+            <span class="metric-value @(modelTrained ? "text-success" : "text-warning")">@(modelTrained ? "Ready" : "Not trained")</span>
+        </div>
+    </div>
+
+    <div class="content-section">
+        <div class="filters-bar" style="gap:1rem;">
+            <div style="flex:1;">
+                <label style="font-weight:600;font-size:.88rem;display:block;margin-bottom:.3rem;">Select a pending ticket</label>
+                <select class="filter-select" style="width:100%;" value="@selectedTicketId" @onchange="OnTicketSelected">
+                    <option value="">— Choose a ticket —</option>
+                    @foreach (var t in pendingTickets)
+                    {
+                        var matName = materielNames.GetValueOrDefault(t.MaterielId, $"Asset #{t.MaterielId}");
+                        var desc = (t.ProblemDescription ?? "").Length > 60
+                            ? (t.ProblemDescription ?? "").Substring(0, 60) + "…"
+                            : (t.ProblemDescription ?? "");
+                        <option value="@t.Id">#@t.Id — @matName — @desc</option>
+                    }
+                </select>
+            </div>
+        </div>
+
+        @if (!string.IsNullOrWhiteSpace(loadError))
+        {
+            <Alert AlertStyle="AlertStyle.Danger" Variant="Variant.Flat" Shade="Shade.Lighter" Text="@loadError" />
+        }
+
+        @if (isLoading)
+        {
+            <div class="loading-spinner"><span class="material-icons rotating">autorenew</span> Loading recommendations…</div>
+        }
+        else if (selectedTicket != null && recommendations.Count > 0)
+        {
+            <div style="margin-top:1.5rem;">
+                <div style="display:flex;align-items:center;gap:.6rem;margin-bottom:1rem;">
+                    <span class="badge-chip badge-info" style="font-size:.9rem;">Ticket #@selectedTicket.Id</span>
+                    <span class="badge-chip @PriorityBadge(selectedTicket.Priority)">@selectedTicket.Priority</span>
+                    <span class="badge-chip @StatusBadge(selectedTicket.Status)">@selectedTicket.Status</span>
+                </div>
+                <p style="margin-bottom:1.5rem;color:var(--text-muted);">
+                    <strong>Issue:</strong> @selectedTicket.ProblemDescription
+                    <br />
+                    <strong>Asset:</strong> @materielNames.GetValueOrDefault(selectedTicket.MaterielId, "Unknown")
+                </p>
+
+                <h3 style="margin-bottom:1rem;">Top @recommendations.Count Recommended Technicians</h3>
+
+                <div style="display:flex;flex-direction:column;gap:.75rem;">
+                    @foreach (var rec in recommendations)
+                    {
+                        var rank = recommendations.IndexOf(rec) + 1;
+                        <div style="display:flex;align-items:center;justify-content:space-between;
+                                    padding:.8rem 1rem;background:var(--bg-subtle);border-radius:.6rem;
+                                    border:1px solid var(--border-color);">
+                            <div style="display:flex;align-items:center;gap:.8rem;">
+                                <span style="font-weight:700;font-size:1.1rem;color:var(--text-muted);width:2rem;">#@rank</span>
+                                <div>
+                                    <strong style="font-size:1rem;">@rec.TechnicianName</strong>
+                                    <div style="font-size:.85rem;color:var(--text-muted);">@rec.Service</div>
+                                </div>
+                            </div>
+                            <div style="display:flex;align-items:center;gap:1rem;">
+                                <div style="text-align:right;">
+                                    <div style="font-weight:700;font-size:1.1rem;color:var(--primary);">@(rec.Score.ToString("P1"))</div>
+                                    <div style="font-size:.75rem;color:var(--text-muted);">Match Score</div>
+                                </div>
+                                <Button Icon="assignment"
+                                        Text="Assign"
+                                        ButtonStyle="ButtonStyle.Primary"
+                                        Shade="Shade.Lighter"
+                                        Size="ButtonSize.Small"
+                                        Click="@(() => AssignTechnicianAsync(rec))" />
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+        }
+        else if (selectedTicket != null)
+        {
+            <div class="empty-state" style="margin-top:1.5rem;">
+                <Icon Icon="support_agent" Style="font-size:3rem;opacity:.35;" />
+                <p>No technician recommendations available.</p>
+                <p class="text-muted" style="font-size:.88rem;">Try training the model first.</p>
+            </div>
+        }
+
+        @if (assignError is not null)
+        {
+            <Alert AlertStyle="AlertStyle.Danger" Variant="Variant.Flat" Shade="Shade.Lighter" Text="@assignError" />
+        }
+    </div>
+</div>
+
+@code {
+    private List<MaintenanceTicket> pendingTickets = [];
+    private List<Employee> technicians = [];
+    private Dictionary<int, string> materielNames = [];
+    private int? selectedTicketId;
+    private MaintenanceTicket? selectedTicket;
+    private List<TechnicianRecommendation> recommendations = [];
+    private bool isLoading;
+    private bool modelTrained;
+    private string? loadError;
+    private string? assignError;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadDataAsync();
+        modelTrained = TechnicianRecommenderService.IsModelTrained;
+    }
+
+    private async Task LoadDataAsync()
+    {
+        try
+        {
+            var tickets = (await MaintenanceService.GetAllTicketsAsync()).ToList();
+            pendingTickets = tickets
+                .Where(t => !string.Equals(t.Status, MaintenanceTicketStatus.Closed, StringComparison.OrdinalIgnoreCase))
+                .OrderByDescending(t => t.ReportedAt)
+                .ToList();
+
+            technicians = (await EmployeeService.GetEmployeesList())
+                .Where(e => e.Post == "Technicien" || e.Role == "IT" || e.Role == "Infrastructure")
+                .ToList();
+
+            var materiels = await MaterielService.GetMateriels();
+            materielNames = materiels
+                .Where(m => !m.IsDeleted)
+                .ToDictionary(m => m.Id, m => $"{m.MaterielName} ({m.Type})");
+        }
+        catch (Exception ex)
+        {
+            loadError = $"Failed to load data: {ex.Message}";
+        }
+    }
+
+    private async Task TrainModelAsync()
+    {
+        try
+        {
+            await TechnicianRecommenderService.TrainModelAsync();
+            modelTrained = TechnicianRecommenderService.IsModelTrained;
+            NotificationService.Notify(new NotificationMessage
+            {
+                Severity = NotificationSeverity.Success,
+                Summary = modelTrained ? "Model trained" : "Training incomplete",
+                Detail = modelTrained ? "Technician recommender model is ready." : "Could not train model with available data.",
+                Duration = 3000
+            });
+        }
+        catch (Exception ex)
+        {
+            NotificationService.Notify(new NotificationMessage
+            {
+                Severity = NotificationSeverity.Error,
+                Summary = "Training failed",
+                Detail = ex.Message,
+                Duration = 5000
+            });
+        }
+    }
+
+    private async Task OnTicketSelected(ChangeEventArgs e)
+    {
+        selectedTicketId = int.TryParse(e.Value?.ToString(), out var id) ? id : null;
+        selectedTicket = null;
+        recommendations.Clear();
+        assignError = null;
+
+        if (selectedTicketId == null) return;
+
+        selectedTicket = pendingTickets.FirstOrDefault(t => t.Id == selectedTicketId);
+        if (selectedTicket == null) return;
+
+        isLoading = true;
+        loadError = null;
+
+        try
+        {
+            recommendations = await TechnicianRecommenderService.RecommendTechniciansAsync(selectedTicket.Id, 3);
+        }
+        catch (Exception ex)
+        {
+            loadError = $"Failed to get recommendations: {ex.Message}";
+        }
+        finally
+        {
+            isLoading = false;
+        }
+    }
+
+    private async Task AssignTechnicianAsync(TechnicianRecommendation rec)
+    {
+        if (selectedTicket == null) return;
+        assignError = null;
+
+        try
+        {
+            selectedTicket.Status = MaintenanceTicketStatus.InProgress;
+            selectedTicket.Resolution = $"Assigned to {rec.TechnicianName} (Service: {rec.Service})";
+
+            await MaintenanceService.UpdateTicketAsync(selectedTicket.Id, selectedTicket);
+
+            NotificationService.Notify(new NotificationMessage
+            {
+                Severity = NotificationSeverity.Success,
+                Summary = "Technician assigned",
+                Detail = $"Ticket #{selectedTicket.Id} assigned to {rec.TechnicianName}.",
+                Duration = 3000
+            });
+
+            selectedTicket = null;
+            selectedTicketId = null;
+            recommendations.Clear();
+            await LoadDataAsync();
+        }
+        catch (Exception ex)
+        {
+            assignError = $"Failed to assign technician: {ex.Message}";
+        }
+    }
+
+    private static string StatusBadge(string status) => status switch
+    {
+        MaintenanceTicketStatus.Open => "badge-warning",
+        MaintenanceTicketStatus.InProgress => "badge-primary",
+        MaintenanceTicketStatus.Closed => "badge-success",
+        _ => "badge-primary"
+    };
+
+    private static string PriorityBadge(string? priority) => priority switch
+    {
+        TicketPriority.Critical => "badge-critical",
+        TicketPriority.High => "badge-high",
+        TicketPriority.Medium => "badge-medium",
+        TicketPriority.Low => "badge-low",
+        _ => "badge-medium"
+    };
+}

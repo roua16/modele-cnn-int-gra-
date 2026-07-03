@@ -6,6 +6,8 @@
 @using ITStockM.Services.Materiels
 @using Microsoft.AspNetCore.Authorization
 @using ITStockM.Services
+@using QuestPDF.Fluent
+@using QuestPDF.Helpers
 @inject IMaintenanceService MaintenanceService
 @inject IMaterielService MaterielService
 @inject IEmployeeService EmployeeService
@@ -324,7 +326,7 @@
         {
             container.Page(page =>
             {
-                page.Size(QuestPDF.Infrastructure.PageSizes.A4.Landscape());
+                page.Size(PageSizes.A4.Landscape());
                 page.Margin(20);
                 page.DefaultTextStyle(x => x.FontSize(9));
 

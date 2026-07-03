@@ -112,6 +112,8 @@ public static class InfrastructureLayerServiceCollectionExtensions
 
         services.AddScoped<ITicketPriorityPredictor, TicketPriorityPredictor>();
         services.AddScoped<IMaterielRecommender, MaterielRecommender>();
+        services.AddScoped<IStockRecommendationService, StockRecommendationService>();
+        services.AddScoped<ITechnicianRecommenderService, TechnicianRecommenderService>();
 
         services.AddScoped<IQrCodeService, QrCodeService>();
         services.AddScoped<IAnomalyDetectionService, AnomalyDetectionService>();

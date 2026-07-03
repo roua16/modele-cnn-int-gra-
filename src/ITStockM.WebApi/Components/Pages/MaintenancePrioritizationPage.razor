@@ -101,9 +101,11 @@
                         <RadzenDataGridColumn TItem="PrioritizedTicket" Title="Asset" Sortable="true">
                             <Template Context="row">@row.MaterielName</Template>
                         </RadzenDataGridColumn>
-                        <RadzenDataGridColumn TItem="PrioritizedTicket" Title="Issue" Sortable="true">
-                            <Template Context="row" Style="max-width:250px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">
-                                @row.Ticket.ProblemDescription
+                        <RadzenDataGridColumn TItem="PrioritizedTicket" Title="Issue" Sortable="true" Width="250px">
+                            <Template Context="row">
+                                <div style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:250px;">
+                                    @row.Ticket.ProblemDescription
+                                </div>
                             </Template>
                         </RadzenDataGridColumn>
                         <RadzenDataGridColumn TItem="PrioritizedTicket" Title="Days Open" Sortable="true">

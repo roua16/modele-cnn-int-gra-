@@ -5,12 +5,14 @@
 @using ITStockM.Services.AssignmentMateriels
 @using ITStockM.Services.Materiels
 @using ITStockM.Services.Employees
+@using ITStockM.Application.Common.Interfaces
 @using Microsoft.AspNetCore.Authorization
 @attribute [Authorize(Roles = "Admin,IT,Infrastructure,Employee")]
 @inject IAssignmentService AssignmentService
 @inject IAssignmentMaterielService AssignmentMaterielService
 @inject IMaterielService MaterielService
 @inject IEmployeeService EmployeeService
+@inject IStockRecommendationService StockRecommendationService
 @inject NotificationService ISnackbar
 
 <PageTitle>Provisional Loans - IT Stock Management</PageTitle>
@@ -192,6 +194,42 @@
                                   Click="@AddMaterialLine" />
                 </div>
 
+                <div style="margin-top:.6rem;">
+                    <input type="text" class="form-control" placeholder="Search stock recommendations…"
+                           value="@stockSearchText" @oninput="@OnStockSearchChanged" />
+                </div>
+
+                @if (stockRecommendations.Count > 0)
+                {
+                    <div style="margin-top:.6rem;display:flex;flex-direction:column;gap:.4rem;
+                                border:1px solid var(--border-color);border-radius:.5rem;padding:.6rem;">
+                        <div style="font-size:.8rem;font-weight:600;color:var(--text-muted);text-transform:uppercase;letter-spacing:.04em;">
+                            Recommended from stock
+                        </div>
+                        @foreach (var rec in stockRecommendations)
+                        {
+                            <div style="display:flex;align-items:center;justify-content:space-between;
+                                        padding:.4rem .6rem;background:var(--bg-subtle);border-radius:.4rem;">
+                                <div>
+                                    <strong>@rec.MaterielName</strong>
+                                    <span class="text-muted" style="font-size:.85rem;"> (@rec.Type)</span>
+                                </div>
+                                <div style="display:flex;align-items:center;gap:.6rem;">
+                                    <span class="badge-chip badge-info" style="font-size:.75rem;">
+                                        Stock: @rec.AvailableStock
+                                    </span>
+                                    <span style="font-size:.75rem;color:var(--text-muted);">
+                                        @(rec.Score.ToString("P0"))
+                                    </span>
+                                    <Button Icon="add" Text="Add" ButtonStyle="ButtonStyle.Primary"
+                                            Shade="Shade.Lighter" Size="ButtonSize.Small"
+                                            Click="@(() => AddRecommendedMaterial(rec))" />
+                                </div>
+                            </div>
+                        }
+                    </div>
+                }
+
                 @if (newLoan.Lines.Count > 0)
                 {
                     <div style="margin-top:.6rem;display:flex;flex-wrap:wrap;gap:.4rem;">
@@ -260,6 +298,11 @@
     private NewLoanModel newLoan = new();
     private int? newMaterialId;
     private int newMaterialQty = 1;
+
+    // Stock recommendations
+    private string stockSearchText = string.Empty;
+    private List<StockRecommendation> stockRecommendations = [];
+    private CancellationTokenSource? _stockRecoCts;
 
     // Return
     private bool showReturnModal;
@@ -368,6 +411,46 @@
     }
 
     private void RemoveMaterialLine(LoanLine line) => newLoan.Lines.Remove(line);
+
+    private async Task OnStockSearchChanged(ChangeEventArgs e)
+    {
+        stockSearchText = e.Value?.ToString() ?? string.Empty;
+        _stockRecoCts?.Cancel();
+        _stockRecoCts = new CancellationTokenSource();
+        var token = _stockRecoCts.Token;
+
+        if (string.IsNullOrWhiteSpace(stockSearchText) || stockSearchText.Length < 2)
+        {
+            stockRecommendations.Clear();
+            return;
+        }
+
+        try
+        {
+            await Task.Delay(300, token);
+            if (!token.IsCancellationRequested)
+            {
+                stockRecommendations = await StockRecommendationService.RecommendAsync(stockSearchText, 3);
+            }
+        }
+        catch (TaskCanceledException) { }
+        catch (Exception ex)
+        {
+            stockRecommendations.Clear();
+        }
+    }
+
+    private void AddRecommendedMaterial(StockRecommendation rec)
+    {
+        var existing = newLoan.Lines.FirstOrDefault(l => l.MaterielId == rec.MaterielId);
+        if (existing is not null)
+            existing.Qty += newMaterialQty;
+        else
+            newLoan.Lines.Add(new LoanLine { MaterielId = rec.MaterielId, MaterialName = rec.MaterielName, Qty = newMaterialQty });
+
+        stockSearchText = string.Empty;
+        stockRecommendations.Clear();
+    }
 
     private async Task SaveLoanAsync()
     {

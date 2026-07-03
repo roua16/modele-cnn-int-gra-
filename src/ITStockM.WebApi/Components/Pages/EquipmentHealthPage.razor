@@ -159,7 +159,7 @@
                                     <div class="health-card-metric">
                                         <span class="health-card-metric-label">Last Maint.</span>
                                         <span class="health-card-metric-value">
-                                            @(lastMaintenance != default ? lastMaintenance.ToString("yyyy-MM-dd") : "Never")
+                                            @(lastMaintenance.HasValue ? lastMaintenance.Value.ToString("yyyy-MM-dd") : "Never")
                                         </span>
                                     </div>
                                 </div>
