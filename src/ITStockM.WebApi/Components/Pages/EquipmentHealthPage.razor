@@ -1,0 +1,293 @@
+@page "/equipment-health"
+@using ITStockM.Domain.Entities
+@using ITStockM.Domain.Enums
+@using ITStockM.Services.Interfaces
+@using ITStockM.Services.Materiels
+@using Microsoft.AspNetCore.Authorization
+@using ITStockM.Services
+@inject IMaterielService MaterielService
+@inject IMaintenanceService MaintenanceService
+@inject NotificationService NotificationService
+@attribute [Authorize(Roles = "Admin,IT,Infrastructure")]
+
+<PageTitle>Equipment Health - IT Stock Management</PageTitle>
+
+<div class="page-container">
+    <div class="page-header">
+        <div class="flex-between page-header-wrap">
+            <div>
+                <h1>Equipment Health Dashboard</h1>
+                <p class="page-subtitle">Health scores (0-100) based on age, warranty, ticket history, repair costs, and maintenance recency.</p>
+            </div>
+            <div class="toolbar-group">
+                <RadzenButton Icon="file_download"
+                              Text="Export Excel"
+                              ButtonStyle="ButtonStyle.Light"
+                              Shade="Shade.Lighter"
+                              Click="@ExportToExcel" />
+                <RadzenButton Icon="print"
+                              Text="Print Report"
+                              ButtonStyle="ButtonStyle.Light"
+                              Shade="Shade.Lighter"
+                              Click="@PrintReport" />
+            </div>
+        </div>
+    </div>
+
+    <div class="grid-5">
+        <div class="content-section metric-card">
+            <span class="metric-label">Total Assets</span>
+            <span class="metric-value">@allMateriels.Count</span>
+        </div>
+        <div class="content-section metric-card">
+            <span class="metric-label">Avg Health Score</span>
+            <span class="metric-value health-excellent">@averageScore.ToString("F1")%</span>
+        </div>
+        <div class="content-section metric-card">
+            <span class="metric-label">Excellent / Good</span>
+            <span class="metric-value health-excellent">@excellentCount</span>
+            <span class="metric-detail">@goodCount good</span>
+        </div>
+        <div class="content-section metric-card">
+            <span class="metric-label">Average / Poor</span>
+            <span class="metric-value health-average">@averageCount</span>
+            <span class="metric-detail">@poorCount poor</span>
+        </div>
+        <div class="content-section metric-card">
+            <span class="metric-label">Critical</span>
+            <span class="metric-value health-critical">@criticalCount</span>
+            <span class="metric-detail">Needs immediate attention</span>
+        </div>
+    </div>
+
+    <div class="page-content">
+        <div class="content-section">
+            <div class="page-toolbar">
+                <div class="toolbar-group">
+                    <span class="toolbar-label">Search</span>
+                    <div class="search-box">
+                        <input type="text"
+                               placeholder="Search asset name, type..."
+                               value="@searchText"
+                               @oninput="OnSearchChanged" />
+                    </div>
+                </div>
+                <div class="toolbar-group">
+                    <span class="toolbar-label">Health</span>
+                    <select class="filter-select" value="@healthFilter" @onchange="OnHealthFilterChanged">
+                        <option value="">All Statuses</option>
+                        <option value="Excellent">Excellent</option>
+                        <option value="Good">Good</option>
+                        <option value="Average">Average</option>
+                        <option value="Poor">Poor</option>
+                        <option value="Critical">Critical</option>
+                    </select>
+                </div>
+                <div class="toolbar-group toolbar-group-end">
+                    <RadzenButton Icon="refresh"
+                                  Text="Refresh"
+                                  ButtonStyle="ButtonStyle.Light"
+                                  Shade="Shade.Lighter"
+                                  Click="@ReloadAsync" />
+                </div>
+            </div>
+
+            @if (isLoading)
+            {
+                <div class="content-placeholder loading">
+                    <RadzenIcon Icon="monitor_heart" Style="font-size: 42px;" />
+                    <h2>Loading health data...</h2>
+                </div>
+            }
+            else if (filteredMateriels.Count == 0)
+            {
+                <div class="content-placeholder">
+                    <RadzenIcon Icon="search_off" Style="font-size: 42px;" />
+                    <h2>No equipment found</h2>
+                    <p>Add equipment or adjust filters.</p>
+                </div>
+            }
+            else
+            {
+                <div class="health-grid">
+                    @foreach (var materiel in filteredMateriels)
+                    {
+                        var status = HealthStatus.FromScore(materiel.CurrentHealthScore ?? 0);
+                        var healthColor = HealthStatus.ToColor(status);
+                        var (cssClass, badgeClass, progressClass) = HealthStatus.GetClasses(status);
+                        var ticketCount = materiel.MaintenanceTickets?.Count ?? 0;
+                        var lastMaintenance = materiel.MaintenanceTickets?
+                            .Where(t => t.ResolvedAt.HasValue)
+                            .OrderByDescending(t => t.ResolvedAt)
+                            .Select(t => t.ResolvedAt!.Value)
+                            .FirstOrDefault();
+                        var warrantyInfo = materiel.Warranty != default
+                            ? (materiel.Warranty > DateTime.UtcNow
+                                ? $"Expires {materiel.Warranty:yyyy-MM-dd}"
+                                : "Expired")
+                            : "No warranty";
+
+                        <div class="health-card" style="border-left: 4px solid @healthColor;">
+                            <div class="health-card-header">
+                                <div>
+                                    <h3 class="health-card-title">@materiel.MaterielName</h3>
+                                    <span class="health-card-subtitle">@materiel.Type @(!string.IsNullOrEmpty(materiel.SerialNumber) ? $"- {materiel.SerialNumber}" : "")</span>
+                                </div>
+                                <span class="badge @badgeClass">@status</span>
+                            </div>
+                            <div class="health-card-body">
+                                <div class="health-progress-wrapper">
+                                    <div class="health-progress-track">
+                                        <div class="health-progress-fill @progressClass"
+                                             style="width: @(materiel.CurrentHealthScore ?? 0)%"></div>
+                                    </div>
+                                    <span class="health-progress-label @cssClass">@(materiel.CurrentHealthScore?.ToString("F0") ?? "—")%</span>
+                                </div>
+                                <div class="health-card-metrics">
+                                    <div class="health-card-metric">
+                                        <span class="health-card-metric-label">Tickets</span>
+                                        <span class="health-card-metric-value">@ticketCount</span>
+                                    </div>
+                                    <div class="health-card-metric">
+                                        <span class="health-card-metric-label">Warranty</span>
+                                        <span class="health-card-metric-value">@warrantyInfo</span>
+                                    </div>
+                                    <div class="health-card-metric">
+                                        <span class="health-card-metric-label">Lifecycle</span>
+                                        <span class="health-card-metric-value">@(materiel.LifecycleStatus ?? "—")</span>
+                                    </div>
+                                    <div class="health-card-metric">
+                                        <span class="health-card-metric-label">Last Maint.</span>
+                                        <span class="health-card-metric-value">
+                                            @(lastMaintenance != default ? lastMaintenance.ToString("yyyy-MM-dd") : "Never")
+                                        </span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+@code {
+    private List<Materiel> allMateriels = [];
+    private List<Materiel> filteredMateriels = [];
+    private bool isLoading = true;
+    private string searchText = string.Empty;
+    private string healthFilter = string.Empty;
+    private decimal averageScore = 0;
+    private int excellentCount, goodCount, averageCount, poorCount, criticalCount;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await ReloadAsync();
+    }
+
+    private async Task ReloadAsync()
+    {
+        isLoading = true;
+        try
+        {
+            var materiels = (await MaterielService.GetMateriels())
+                .Where(m => !m.IsDeleted)
+                .ToList();
+
+            var tickets = (await MaintenanceService.GetAllTicketsAsync()).ToList();
+
+            foreach (var m in materiels)
+            {
+                m.MaintenanceTickets = tickets.Where(t => t.MaterielId == m.Id).ToList();
+            }
+
+            allMateriels = materiels;
+            ComputeStats();
+            ApplyFilters();
+        }
+        catch (Exception ex)
+        {
+            NotificationService.Notify(new NotificationMessage
+            {
+                Severity = NotificationSeverity.Error,
+                Summary = "Load failed",
+                Detail = ex.Message,
+                Duration = 5000
+            });
+        }
+        finally
+        {
+            isLoading = false;
+        }
+    }
+
+    private void ComputeStats()
+    {
+        var withScores = allMateriels.Where(m => m.CurrentHealthScore.HasValue).ToList();
+        averageScore = withScores.Count > 0 ? withScores.Average(m => m.CurrentHealthScore!.Value) : 0;
+        excellentCount = withScores.Count(m => m.CurrentHealthScore >= 90);
+        goodCount = withScores.Count(m => m.CurrentHealthScore >= 75 && m.CurrentHealthScore < 90);
+        averageCount = withScores.Count(m => m.CurrentHealthScore >= 50 && m.CurrentHealthScore < 75);
+        poorCount = withScores.Count(m => m.CurrentHealthScore >= 25 && m.CurrentHealthScore < 50);
+        criticalCount = withScores.Count(m => m.CurrentHealthScore < 25);
+    }
+
+    private void OnSearchChanged(ChangeEventArgs args)
+    {
+        searchText = args.Value?.ToString() ?? string.Empty;
+        ApplyFilters();
+    }
+
+    private void OnHealthFilterChanged(ChangeEventArgs args)
+    {
+        healthFilter = args.Value?.ToString() ?? string.Empty;
+        ApplyFilters();
+    }
+
+    private void ApplyFilters()
+    {
+        IEnumerable<Materiel> query = allMateriels;
+        var term = searchText.Trim();
+
+        if (!string.IsNullOrWhiteSpace(term))
+        {
+            query = query.Where(m =>
+                (m.MaterielName?.Contains(term, StringComparison.OrdinalIgnoreCase) ?? false) ||
+                (m.Type?.Contains(term, StringComparison.OrdinalIgnoreCase) ?? false) ||
+                (m.SerialNumber?.Contains(term, StringComparison.OrdinalIgnoreCase) ?? false));
+        }
+
+        if (!string.IsNullOrWhiteSpace(healthFilter))
+        {
+            query = query.Where(m =>
+                string.Equals(HealthStatus.FromScore(m.CurrentHealthScore ?? 0), healthFilter, StringComparison.OrdinalIgnoreCase));
+        }
+
+        filteredMateriels = query
+            .OrderByDescending(m => m.CurrentHealthScore ?? 0)
+            .ToList();
+    }
+
+    private async Task ExportToExcel()
+    {
+        try
+        {
+            var data = ExcelExportService.ExportEquipmentHealth(filteredMateriels);
+            var base64 = Convert.ToBase64String(data);
+            await JS.InvokeVoidAsync("downloadFileFromBase64", "EquipmentHealth.xlsx", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", base64);
+            NotificationService.Notify(new NotificationMessage { Severity = NotificationSeverity.Success, Summary = "Exported", Detail = "Excel file downloaded.", Duration = 3000 });
+        }
+        catch (Exception ex)
+        {
+            NotificationService.Notify(new NotificationMessage { Severity = NotificationSeverity.Error, Summary = "Export failed", Detail = ex.Message, Duration = 5000 });
+        }
+    }
+
+    private async Task PrintReport()
+    {
+        await JS.InvokeVoidAsync("window.print");
+    }
+
+    [Inject] private IJSRuntime JS { get; set; } = default!;
+}

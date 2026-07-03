@@ -1,0 +1,133 @@
+@using ITStockM.Application.Common.DTOs.LifecycleDashboard
+@using MudBlazor
+
+<MudStack Spacing="3" Class="py-4">
+    @if (Assets == null || Assets.Count == 0)
+    {
+        <MudPaper Class="py-8 text-center" Elevation="0">
+            <MudStack AlignItems="AlignItems.Center" Spacing="2">
+                <MudIcon Icon="@Icons.Material.Filled.AssignmentTurnedIn" Size="Size.Large" Color="Color.Success" />
+                <MudText Typo="Typo.h6">No assets approaching End Of Life</MudText>
+                <MudText Typo="Typo.body2" Class="mud-text-secondary">
+                    All assets are healthy and operating within their expected lifecycle. Great asset management!
+                </MudText>
+            </MudStack>
+        </MudPaper>
+    }
+    else
+    {
+        <!-- Data Grid of EOL Assets -->
+        <MudDataGrid Items="@Assets" Hover="true" Dense="false" Elevation="1" Filterable="true" 
+                    Sortable="true" Striped="false" Class="rounded-lg">
+            <PropertyColumn Property="x => x.AssetName" Title="Asset Name" />
+            <PropertyColumn Property="x => x.SerialNumber" Title="Serial Number" />
+            <PropertyColumn Property="x => x.Department" Title="Department" />
+            <PropertyColumn Property="x => x.AssignedEmployee" Title="Assigned To" />
+            <PropertyColumn Property="x => x.Category" Title="Category" />
+            
+            <PropertyColumn Property="x => x.PurchaseDate" Title="Purchase Date">
+                <CellTemplate>
+                    @if (context.Item.PurchaseDate.HasValue)
+                    {
+                        <MudText Typo="Typo.body2">
+                            @context.Item.PurchaseDate.Value.ToString("MMM dd, yyyy")
+                        </MudText>
+                    }
+                </CellTemplate>
+            </PropertyColumn>
+
+            <PropertyColumn Property="x => x.WarrantyExpiration" Title="Warranty Expires">
+                <CellTemplate>
+                    @if (context.Item.WarrantyExpiration.HasValue)
+                    {
+                        var daysUntilExpiry = (context.Item.WarrantyExpiration.Value - DateTime.UtcNow).Days;
+                        <MudStack Spacing="0">
+                            <MudText Typo="Typo.body2">
+                                @context.Item.WarrantyExpiration.Value.ToString("MMM dd, yyyy")
+                            </MudText>
+                            <MudText Typo="Typo.caption" Color="@(daysUntilExpiry < 30 ? Color.Error : Color.Warning)">
+                                @if (daysUntilExpiry >= 0)
+                                {
+                                    @($"{daysUntilExpiry} days remaining")
+                                }
+                                else
+                                {
+                                    @($"Expired {Math.Abs(daysUntilExpiry)} days ago")
+                                }
+                            </MudText>
+                        </MudStack>
+                    }
+                </CellTemplate>
+            </PropertyColumn>
+
+            <PropertyColumn Property="x => x.HealthScore" Title="Health Score">
+                <CellTemplate>
+                    <MudStack Spacing="1">
+                        <MudProgressLinear Value="(double)context.Item.HealthScore" 
+                                         Color="@GetHealthColor(context.Item.HealthScore)"
+                                         Class="rounded" />
+                        <MudText Typo="Typo.caption" Class="font-weight-bold">
+                            @context.Item.HealthScore.ToString("F1")%
+                        </MudText>
+                    </MudStack>
+                </CellTemplate>
+            </PropertyColumn>
+
+            <PropertyColumn Property="x => x.FailureProbability" Title="Failure Risk">
+                <CellTemplate>
+                    <MudChip T="string" Size="Size.Small" Color="@GetRiskColor(context.Item.FailureProbability)" 
+                            Variant="Variant.Outlined">
+                        @context.Item.FailureProbability.ToString("F0")%
+                    </MudChip>
+                </CellTemplate>
+            </PropertyColumn>
+
+            <PropertyColumn Property="x => x.RiskLevel" Title="Risk Level">
+                <CellTemplate>
+                    <MudChip T="string" Size="Size.Small" 
+                            Color="@(context.Item.RiskLevel switch { "Red" => Color.Error, "Orange" => Color.Warning, "Yellow" => Color.Info, _ => Color.Success })"
+                            Variant="Variant.Outlined">
+                        @context.Item.RiskLevel
+                    </MudChip>
+                </CellTemplate>
+            </PropertyColumn>
+
+            <PropertyColumn Property="x => x.RecommendedReplacementDate" Title="Recommended Action" Width="150px">
+                <CellTemplate>
+                    <MudStack Row="true" Spacing="1">
+                        <MudIconButton Icon="@Icons.Material.Filled.Preview" Size="Size.Small" 
+                                      Variant="Variant.Outlined" />
+                        <MudIconButton Icon="@Icons.Material.Filled.Download" Size="Size.Small" 
+                                      Variant="Variant.Outlined" />
+                    </MudStack>
+                </CellTemplate>
+            </PropertyColumn>
+        </MudDataGrid>
+    }
+</MudStack>
+
+@code {
+    [Parameter]
+    public List<AssetPredictionDetailDto>? Assets { get; set; }
+
+    private Color GetHealthColor(decimal score)
+    {
+        return score switch
+        {
+            >= 80 => Color.Success,
+            >= 50 => Color.Warning,
+            _ => Color.Error
+        };
+    }
+
+    private Color GetRiskColor(decimal probability)
+    {
+        return probability switch
+        {
+            >= 75 => Color.Error,
+            >= 50 => Color.Warning,
+            >= 25 => Color.Info,
+            _ => Color.Success
+        };
+    }
+}

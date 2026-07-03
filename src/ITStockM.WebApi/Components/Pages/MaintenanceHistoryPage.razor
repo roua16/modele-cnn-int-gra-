@@ -1,0 +1,393 @@
+@page "/maintenance-history"
+@using ITStockM.Domain.Entities
+@using ITStockM.Domain.Enums
+@using ITStockM.Services.Employees
+@using ITStockM.Services.Interfaces
+@using ITStockM.Services.Materiels
+@using Microsoft.AspNetCore.Authorization
+@using ITStockM.Services
+@inject IMaintenanceService MaintenanceService
+@inject IMaterielService MaterielService
+@inject IEmployeeService EmployeeService
+@inject NotificationService NotificationService
+@attribute [Authorize(Roles = "Admin,IT,Infrastructure")]
+
+<PageTitle>Maintenance History - IT Stock Management</PageTitle>
+
+<div class="page-container">
+    <div class="page-header">
+        <div class="flex-between page-header-wrap">
+            <div>
+                <h1>Maintenance History</h1>
+                <p class="page-subtitle">Closed ticket history with resolutions, costs, and detailed records.</p>
+            </div>
+            <div class="toolbar-group">
+                <RadzenButton Icon="picture_as_pdf"
+                              Text="Export PDF"
+                              ButtonStyle="ButtonStyle.Light"
+                              Shade="Shade.Lighter"
+                              Click="@ExportPdf" />
+                <RadzenButton Icon="file_download"
+                              Text="Export Excel"
+                              ButtonStyle="ButtonStyle.Light"
+                              Shade="Shade.Lighter"
+                              Click="@ExportToExcel" />
+                <RadzenButton Icon="print"
+                              Text="Print"
+                              ButtonStyle="ButtonStyle.Light"
+                              Shade="Shade.Lighter"
+                              Click="@PrintReport" />
+            </div>
+        </div>
+    </div>
+
+    <div class="grid-4">
+        <div class="content-section metric-card">
+            <span class="metric-label">Total History</span>
+            <span class="metric-value">@allTickets.Count</span>
+        </div>
+        <div class="content-section metric-card">
+            <span class="metric-label">Total Cost</span>
+            <span class="metric-value">@totalCost.ToString("N2")</span>
+        </div>
+        <div class="content-section metric-card">
+            <span class="metric-label">Avg Cost/Ticket</span>
+            <span class="metric-value">@avgCost.ToString("N2")</span>
+        </div>
+        <div class="content-section metric-card">
+            <span class="metric-label">Avg Resolution Days</span>
+            <span class="metric-value">@avgResolutionDays.ToString("F1")</span>
+        </div>
+    </div>
+
+    <div class="page-content">
+        <div class="content-section">
+            <div class="page-toolbar">
+                <div class="toolbar-group">
+                    <span class="toolbar-label">Search</span>
+                    <div class="search-box">
+                        <input type="text"
+                               placeholder="Search issue, asset, resolution..."
+                               value="@searchText"
+                               @oninput="OnSearchChanged" />
+                    </div>
+                </div>
+                <div class="toolbar-group">
+                    <span class="toolbar-label">Priority</span>
+                    <select class="filter-select" value="@priorityFilter" @onchange="OnPriorityFilterChanged">
+                        <option value="">All Priorities</option>
+                        @foreach (var p in TicketPriority.All)
+                        {
+                            <option value="@p">@p</option>
+                        }
+                    </select>
+                </div>
+                <div class="toolbar-group toolbar-group-end">
+                    <RadzenButton Icon="refresh"
+                                  Text="Refresh"
+                                  ButtonStyle="ButtonStyle.Light"
+                                  Shade="Shade.Lighter"
+                                  Click="@ReloadAsync" />
+                </div>
+            </div>
+
+            @if (isLoading)
+            {
+                <div class="content-placeholder loading">
+                    <RadzenIcon Icon="history" Style="font-size: 42px;" />
+                    <h2>Loading maintenance history...</h2>
+                </div>
+            }
+            else if (filteredTickets.Count == 0)
+            {
+                <div class="content-placeholder">
+                    <RadzenIcon Icon="search_off" Style="font-size: 42px;" />
+                    <h2>No history found</h2>
+                    <p>No closed tickets match your criteria.</p>
+                </div>
+            }
+            else
+            {
+                <RadzenDataGrid Data="@filteredTickets"
+                                TItem="TicketHistoryRow"
+                                AllowPaging="true"
+                                AllowSorting="true"
+                                PageSize="15"
+                                Responsive="true"
+                                Class="inventory-grid">
+                    <Columns>
+                        <RadzenDataGridColumn TItem="TicketHistoryRow" Title="Ticket #" Sortable="true" Property="Ticket.Id">
+                            <Template Context="row">#@row.Ticket.Id</Template>
+                        </RadzenDataGridColumn>
+                        <RadzenDataGridColumn TItem="TicketHistoryRow" Title="Asset" Sortable="true">
+                            <Template Context="row">@row.MaterielName</Template>
+                        </RadzenDataGridColumn>
+                        <RadzenDataGridColumn TItem="TicketHistoryRow" Title="Issue" Sortable="true">
+                            <Template Context="row">@row.Ticket.ProblemDescription</Template>
+                        </RadzenDataGridColumn>
+                        <RadzenDataGridColumn TItem="TicketHistoryRow" Title="Priority" Sortable="true">
+                            <Template Context="row">
+                                <span class="badge @PriorityBadge(row.Ticket.Priority)">@row.Ticket.Priority</span>
+                            </Template>
+                        </RadzenDataGridColumn>
+                        <RadzenDataGridColumn TItem="TicketHistoryRow" Title="Cost" Sortable="true">
+                            <Template Context="row">@((row.Ticket.Cost ?? 0).ToString("N2"))</Template>
+                        </RadzenDataGridColumn>
+                        <RadzenDataGridColumn TItem="TicketHistoryRow" Title="Reported" Sortable="true" Property="Ticket.ReportedAt">
+                            <Template Context="row">@row.Ticket.ReportedAt.ToString("yyyy-MM-dd")</Template>
+                        </RadzenDataGridColumn>
+                        <RadzenDataGridColumn TItem="TicketHistoryRow" Title="Resolved" Sortable="true" Property="Ticket.ResolvedAt">
+                            <Template Context="row">@(row.Ticket.ResolvedAt?.ToString("yyyy-MM-dd") ?? "—")</Template>
+                        </RadzenDataGridColumn>
+                        <RadzenDataGridColumn TItem="TicketHistoryRow" Title="Duration" Sortable="true">
+                            <Template Context="row">
+                                @if (row.Ticket.ResolvedAt.HasValue)
+                                {
+                                    var days = (row.Ticket.ResolvedAt.Value - row.Ticket.ReportedAt).Days;
+                                    <span>@days days</span>
+                                }
+                            </Template>
+                        </RadzenDataGridColumn>
+                        <RadzenDataGridColumn TItem="TicketHistoryRow" Title="Resolution" Filterable="false">
+                            <Template Context="row">@row.Ticket.Resolution</Template>
+                        </RadzenDataGridColumn>
+                    </Columns>
+                </RadzenDataGrid>
+            }
+        </div>
+    </div>
+</div>
+
+@code {
+    private List<TicketHistoryRow> allTickets = [];
+    private List<TicketHistoryRow> filteredTickets = [];
+    private List<Materiel> materiels = [];
+    private List<Employee> employees = [];
+    private bool isLoading = true;
+    private string searchText = string.Empty;
+    private string priorityFilter = string.Empty;
+    private decimal totalCost;
+    private decimal avgCost;
+    private double avgResolutionDays;
+
+    [Inject] private IJSRuntime JS { get; set; } = default!;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await ReloadAsync();
+    }
+
+    private async Task ReloadAsync()
+    {
+        isLoading = true;
+        try
+        {
+            var tickets = (await MaintenanceService.GetAllTicketsAsync())
+                .Where(t => string.Equals(t.Status, MaintenanceTicketStatus.Closed, StringComparison.OrdinalIgnoreCase))
+                .ToList();
+
+            materiels = (await MaterielService.GetMateriels()).ToList();
+            employees = (await EmployeeService.GetEmployeesList()).ToList();
+
+            allTickets = tickets.Select(t => new TicketHistoryRow(
+                t,
+                ResolveMaterielName(t.MaterielId),
+                ResolveEmployeeName(t.ReportedByEmployeeId)
+            )).OrderByDescending(r => r.Ticket.ResolvedAt).ToList();
+
+            totalCost = allTickets.Sum(t => t.Ticket.Cost ?? 0);
+            avgCost = allTickets.Count > 0 ? totalCost / allTickets.Count : 0;
+            avgResolutionDays = allTickets
+                .Where(t => t.Ticket.ResolvedAt.HasValue)
+                .Select(t => (t.Ticket.ResolvedAt!.Value - t.Ticket.ReportedAt).TotalDays)
+                .DefaultIfEmpty(0)
+                .Average();
+
+            ApplyFilters();
+        }
+        catch (Exception ex)
+        {
+            NotificationService.Notify(new NotificationMessage
+            {
+                Severity = NotificationSeverity.Error,
+                Summary = "Load failed",
+                Detail = ex.Message,
+                Duration = 5000
+            });
+        }
+        finally
+        {
+            isLoading = false;
+        }
+    }
+
+    private void OnSearchChanged(ChangeEventArgs args)
+    {
+        searchText = args.Value?.ToString() ?? string.Empty;
+        ApplyFilters();
+    }
+
+    private void OnPriorityFilterChanged(ChangeEventArgs args)
+    {
+        priorityFilter = args.Value?.ToString() ?? string.Empty;
+        ApplyFilters();
+    }
+
+    private void ApplyFilters()
+    {
+        IEnumerable<TicketHistoryRow> query = allTickets;
+        var term = searchText.Trim();
+
+        if (!string.IsNullOrWhiteSpace(term))
+        {
+            query = query.Where(r =>
+                Contains(r.Ticket.ProblemDescription, term) ||
+                Contains(r.Ticket.Resolution, term) ||
+                Contains(r.MaterielName, term) ||
+                Contains(r.ReportedByName, term));
+        }
+
+        if (!string.IsNullOrWhiteSpace(priorityFilter))
+        {
+            query = query.Where(r => string.Equals(r.Ticket.Priority, priorityFilter, StringComparison.OrdinalIgnoreCase));
+        }
+
+        filteredTickets = query.ToList();
+    }
+
+    private string ResolveMaterielName(int materielId)
+    {
+        var m = materiels.FirstOrDefault(x => x.Id == materielId);
+        return m?.MaterielName ?? $"Asset #{materielId}";
+    }
+
+    private string ResolveEmployeeName(int? employeeId)
+    {
+        if (!employeeId.HasValue) return "Unknown";
+        var e = employees.FirstOrDefault(x => x.Id == employeeId.Value);
+        return e?.FullName ?? $"Employee #{employeeId.Value}";
+    }
+
+    private static string PriorityBadge(string? priority) => priority switch
+    {
+        TicketPriority.Critical => "badge-critical",
+        TicketPriority.High => "badge-high",
+        TicketPriority.Medium => "badge-medium",
+        TicketPriority.Low => "badge-low",
+        _ => "badge-medium"
+    };
+
+    private static bool Contains(string? source, string term) =>
+        !string.IsNullOrWhiteSpace(source) &&
+        source.Contains(term, StringComparison.OrdinalIgnoreCase);
+
+    private async Task ExportToExcel()
+    {
+        try
+        {
+            var tickets = filteredTickets.Select(r => r.Ticket).ToList();
+            var data = ExcelExportService.ExportMaintenanceTickets(tickets, materiels, employees);
+            var base64 = Convert.ToBase64String(data);
+            await JS.InvokeVoidAsync("downloadFileFromBase64", "MaintenanceHistory.xlsx", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", base64);
+            NotificationService.Notify(new NotificationMessage { Severity = NotificationSeverity.Success, Summary = "Exported", Detail = "Excel file downloaded.", Duration = 3000 });
+        }
+        catch (Exception ex)
+        {
+            NotificationService.Notify(new NotificationMessage { Severity = NotificationSeverity.Error, Summary = "Export failed", Detail = ex.Message, Duration = 5000 });
+        }
+    }
+
+    private async Task ExportPdf()
+    {
+        try
+        {
+            var pdfBytes = GeneratePdf();
+            var base64 = Convert.ToBase64String(pdfBytes);
+            await JS.InvokeVoidAsync("downloadFileFromBase64", "MaintenanceHistory.pdf", "application/pdf", base64);
+            NotificationService.Notify(new NotificationMessage { Severity = NotificationSeverity.Success, Summary = "Exported", Detail = "PDF report downloaded.", Duration = 3000 });
+        }
+        catch (Exception ex)
+        {
+            NotificationService.Notify(new NotificationMessage { Severity = NotificationSeverity.Error, Summary = "Export failed", Detail = ex.Message, Duration = 5000 });
+        }
+    }
+
+    private async Task PrintReport()
+    {
+        await JS.InvokeVoidAsync("window.print");
+    }
+
+    private byte[] GeneratePdf()
+    {
+        using var ms = new MemoryStream();
+        QuestPDF.Fluent.Document.Create(container =>
+        {
+            container.Page(page =>
+            {
+                page.Size(QuestPDF.Infrastructure.PageSizes.A4.Landscape());
+                page.Margin(20);
+                page.DefaultTextStyle(x => x.FontSize(9));
+
+                page.Header().Row(row =>
+                {
+                    row.RelativeItem().Column(col =>
+                    {
+                        col.Item().Text("Maintenance History Report").Bold().FontSize(16);
+                        col.Item().Text($"Generated: {DateTime.Now:yyyy-MM-dd HH:mm}").FontSize(8).FontColor(QuestPDF.Helpers.Colors.Grey.Medium);
+                    });
+                });
+
+                page.Content().Table(table =>
+                {
+                    table.ColumnsDefinition(cols =>
+                    {
+                        cols.RelativeColumn();
+                        cols.RelativeColumn(2);
+                        cols.RelativeColumn(3);
+                        cols.RelativeColumn();
+                        cols.RelativeColumn();
+                        cols.RelativeColumn();
+                        cols.RelativeColumn();
+                        cols.RelativeColumn();
+                    });
+
+                    table.Header(header =>
+                    {
+                        header.Cell().Background("#2D3A4A").Padding(4).Text("Ticket #").FontColor("#fff").Bold();
+                        header.Cell().Background("#2D3A4A").Padding(4).Text("Asset").FontColor("#fff").Bold();
+                        header.Cell().Background("#2D3A4A").Padding(4).Text("Issue").FontColor("#fff").Bold();
+                        header.Cell().Background("#2D3A4A").Padding(4).Text("Priority").FontColor("#fff").Bold();
+                        header.Cell().Background("#2D3A4A").Padding(4).Text("Cost").FontColor("#fff").Bold();
+                        header.Cell().Background("#2D3A4A").Padding(4).Text("Reported").FontColor("#fff").Bold();
+                        header.Cell().Background("#2D3A4A").Padding(4).Text("Resolved").FontColor("#fff").Bold();
+                        header.Cell().Background("#2D3A4A").Padding(4).Text("Resolution").FontColor("#fff").Bold();
+                    });
+
+                    foreach (var ticket in filteredTickets)
+                    {
+                        table.Cell().Padding(3).Text($"#{ticket.Ticket.Id}");
+                        table.Cell().Padding(3).Text(ticket.MaterielName);
+                        table.Cell().Padding(3).Text(ticket.Ticket.ProblemDescription ?? "");
+                        table.Cell().Padding(3).Text(ticket.Ticket.Priority ?? "");
+                        table.Cell().Padding(3).Text((ticket.Ticket.Cost ?? 0).ToString("N2"));
+                        table.Cell().Padding(3).Text(ticket.Ticket.ReportedAt.ToString("yyyy-MM-dd"));
+                        table.Cell().Padding(3).Text(ticket.Ticket.ResolvedAt?.ToString("yyyy-MM-dd") ?? "");
+                        table.Cell().Padding(3).Text(ticket.Ticket.Resolution ?? "");
+                    }
+                });
+
+                page.Footer().AlignCenter().Text(x =>
+                {
+                    x.Span("Page ").FontSize(8);
+                    x.CurrentPageNumber().FontSize(8);
+                    x.Span(" of ").FontSize(8);
+                    x.TotalPages().FontSize(8);
+                });
+            });
+        }).GeneratePdf(ms);
+
+        return ms.ToArray();
+    }
+
+    private sealed record TicketHistoryRow(MaintenanceTicket Ticket, string MaterielName, string ReportedByName);
+}

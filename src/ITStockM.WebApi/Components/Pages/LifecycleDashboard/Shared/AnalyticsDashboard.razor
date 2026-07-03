@@ -1,0 +1,183 @@
+@using ITStockM.Application.Common.DTOs.LifecycleDashboard
+@using MudBlazor
+
+<MudStack Spacing="3" Class="py-4">
+    <MudGrid Spacing="3">
+        <!-- Lifecycle Distribution Donut -->
+        <MudItem xs="12" sm="6" md="6">
+            <MudCard Elevation="1">
+                <MudCardHeader>
+                    <CardHeaderContent>
+                        <MudText Typo="Typo.h6" Class="font-weight-bold">
+                            Lifecycle Distribution
+                        </MudText>
+                        <MudText Typo="Typo.caption" Class="mud-text-secondary">
+                            Assets by stage
+                        </MudText>
+                    </CardHeaderContent>
+                </MudCardHeader>
+                <MudCardContent>
+                    @if (LifecycleDistribution != null && LifecycleDistribution.Count > 0)
+                    {
+                        <MudChart ChartType="ChartType.Donut" 
+                                 InputData="@GetLifecycleChartData()"
+                                 InputLabels="@GetLifecycleLabels()"
+                                 ChartOptions="@_chartOptions"
+                                 Width="100%"
+                                 Height="300px" />
+                        
+                        <MudStack Spacing="1" Class="mt-4">
+                            @foreach (var item in LifecycleDistribution)
+                            {
+                                <MudStack Row="true" Spacing="1" AlignItems="AlignItems.Center" Class="justify-space-between">
+                                    <MudStack Row="true" Spacing="1" AlignItems="AlignItems.Center">
+                                        <div style="@($"width: 12px; height: 12px; background-color: {item.Color}; border-radius: 2px;")"></div>
+                                        <MudText Typo="Typo.caption">@item.Stage</MudText>
+                                    </MudStack>
+                                    <MudStack Row="true" Spacing="2">
+                                        <MudText Typo="Typo.caption" Class="font-weight-bold">@item.Count</MudText>
+                                        <MudText Typo="Typo.caption" Class="mud-text-secondary">
+                                            @item.Percentage.ToString("F1")%
+                                        </MudText>
+                                    </MudStack>
+                                </MudStack>
+                            }
+                        </MudStack>
+                    }
+                    else
+                    {
+                        <MudText Typo="Typo.caption" Class="mud-text-secondary">
+                            No data available
+                        </MudText>
+                    }
+                </MudCardContent>
+            </MudCard>
+        </MudItem>
+
+        <!-- Health Distribution -->
+        <MudItem xs="12" sm="6" md="6">
+            <MudCard Elevation="1">
+                <MudCardHeader>
+                    <CardHeaderContent>
+                        <MudText Typo="Typo.h6" Class="font-weight-bold">
+                            Health Score Distribution
+                        </MudText>
+                        <MudText Typo="Typo.caption" Class="mud-text-secondary">
+                            Assets by health level
+                        </MudText>
+                    </CardHeaderContent>
+                </MudCardHeader>
+                <MudCardContent>
+                    @if (HealthDistribution != null && HealthDistribution.Count > 0)
+                    {
+                        <MudChart ChartType="ChartType.Bar"
+                                 InputData="@GetHealthChartData()"
+                                 InputLabels="@GetHealthLabels()"
+                                 ChartOptions="@_chartOptions"
+                                 Width="100%"
+                                 Height="300px" />
+                    }
+                    else
+                    {
+                        <MudText Typo="Typo.caption" Class="mud-text-secondary">
+                            No data available
+                        </MudText>
+                    }
+                </MudCardContent>
+            </MudCard>
+        </MudItem>
+
+        <!-- Budget Forecast -->
+        <MudItem xs="12" md="12">
+            <MudCard Elevation="1">
+                <MudCardHeader>
+                    <CardHeaderContent>
+                        <MudText Typo="Typo.h6" Class="font-weight-bold">
+                            Budget Forecast
+                        </MudText>
+                        <MudText Typo="Typo.caption" Class="mud-text-secondary">
+                            Maintenance vs Replacement costs
+                        </MudText>
+                    </CardHeaderContent>
+                </MudCardHeader>
+                <MudCardContent>
+                    @if (BudgetForecast != null && BudgetForecast.Count > 0)
+                    {
+                        <MudChart ChartType="ChartType.Line"
+                                 ChartSeries="@GetBudgetSeries()"
+                                 XAxisLabels="@GetBudgetLabels()"
+                                 ChartOptions="@_chartOptions"
+                                 Width="100%"
+                                 Height="300px" />
+                    }
+                    else
+                    {
+                        <MudText Typo="Typo.caption" Class="mud-text-secondary">
+                            No data available
+                        </MudText>
+                    }
+                </MudCardContent>
+            </MudCard>
+        </MudItem>
+
+        <!-- Risk Matrix -->
+        <MudItem xs="12" md="12">
+            <RiskMatrix RiskData="@RiskMatrixData" />
+        </MudItem>
+    </MudGrid>
+</MudStack>
+
+@code {
+    [Parameter]
+    public List<LifecycleDistributionDto>? LifecycleDistribution { get; set; }
+
+    [Parameter]
+    public List<HealthDistributionDto>? HealthDistribution { get; set; }
+
+    [Parameter]
+    public List<RiskMatrixDataDto>? RiskMatrixData { get; set; }
+
+    [Parameter]
+    public List<BudgetForecastDto>? BudgetForecast { get; set; }
+
+    private ChartOptions _chartOptions = new()
+    {
+        LineStrokeWidth = 3,
+        YAxisTicks = 10
+    };
+
+    private double[] GetLifecycleChartData()
+    {
+        return LifecycleDistribution?.Select(x => (double)x.Count).ToArray() ?? Array.Empty<double>();
+    }
+
+    private string[] GetLifecycleLabels()
+    {
+        return LifecycleDistribution?.Select(x => $"{x.Stage} ({x.Count})").ToArray() ?? Array.Empty<string>();
+    }
+
+    private double[] GetHealthChartData()
+    {
+        return HealthDistribution?.Select(x => (double)x.Count).ToArray() ?? Array.Empty<double>();
+    }
+
+    private string[] GetHealthLabels()
+    {
+        return HealthDistribution?.Select(x => x.Category).ToArray() ?? Array.Empty<string>();
+    }
+
+    private List<ChartSeries> GetBudgetSeries()
+    {
+        return new List<ChartSeries>
+        {
+            new ChartSeries { Name = "Maintenance Cost", Data = BudgetForecast?.Select(x => (double)x.MaintenanceCost).ToArray() ?? Array.Empty<double>() },
+            new ChartSeries { Name = "Replacement Cost", Data = BudgetForecast?.Select(x => (double)x.ReplacementCost).ToArray() ?? Array.Empty<double>() },
+            new ChartSeries { Name = "Savings", Data = BudgetForecast?.Select(x => (double)x.SavingsFromPredictiveMaintenance).ToArray() ?? Array.Empty<double>() }
+        };
+    }
+
+    private string[] GetBudgetLabels()
+    {
+        return BudgetForecast?.Select(x => x.Period).ToArray() ?? Array.Empty<string>();
+    }
+}

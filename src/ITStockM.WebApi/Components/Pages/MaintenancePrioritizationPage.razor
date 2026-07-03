@@ -1,0 +1,323 @@
+@page "/maintenance-prioritization"
+@using ITStockM.Domain.Entities
+@using ITStockM.Domain.Enums
+@using ITStockM.Services.Employees
+@using ITStockM.Services.Interfaces
+@using ITStockM.Services.Materiels
+@using ITStockM.Application.Common.Interfaces
+@using Microsoft.AspNetCore.Authorization
+@using ITStockM.Services
+@inject IMaintenanceService MaintenanceService
+@inject IMaterielService MaterielService
+@inject IEmployeeService EmployeeService
+@inject ITicketPriorityPredictor PriorityPredictor
+@inject NotificationService NotificationService
+@attribute [Authorize(Roles = "Admin,IT,Infrastructure")]
+
+<PageTitle>Maintenance Prioritization - IT Stock Management</PageTitle>
+
+<div class="page-container">
+    <div class="page-header">
+        <div class="flex-between page-header-wrap">
+            <div>
+                <h1>Maintenance Prioritization</h1>
+                <p class="page-subtitle">ML.NET-powered priority prediction for open maintenance tickets.</p>
+            </div>
+            <div class="toolbar-group">
+                <RadzenButton Icon="model_training"
+                              Text="Train Model"
+                              ButtonStyle="ButtonStyle.Light"
+                              Shade="Shade.Lighter"
+                              Click="@TrainModelAsync" />
+                <RadzenButton Icon="refresh"
+                              Text="Refresh"
+                              ButtonStyle="ButtonStyle.Primary"
+                              Shade="Shade.Lighter"
+                              Click="@ReloadAsync" />
+            </div>
+        </div>
+    </div>
+
+    <div class="grid-4">
+        <div class="content-section metric-card">
+            <span class="metric-label">Open Tickets</span>
+            <span class="metric-value text-warning">@openTickets.Count</span>
+        </div>
+        <div class="content-section metric-card">
+            <span class="metric-label">ML Model</span>
+            <span class="metric-value @(modelTrained ? "health-excellent" : "health-critical")" style="font-size:0.9rem">
+                @(modelTrained ? "Trained" : "Not Trained")
+            </span>
+            <span class="metric-detail">@(modelTrained ? "SDCA Maximum Entropy" : "Train to enable predictions")</span>
+        </div>
+        <div class="content-section metric-card">
+            <span class="metric-label">Predicted Critical</span>
+            <span class="metric-value health-critical">@predictedCriticalCount</span>
+        </div>
+        <div class="content-section metric-card">
+            <span class="metric-label">Predicted High</span>
+            <span class="metric-value health-poor">@predictedHighCount</span>
+        </div>
+    </div>
+
+    <div class="page-content">
+        <div class="content-section">
+            @if (isTraining)
+            {
+                <div class="content-placeholder loading">
+                    <RadzenIcon Icon="model_training" Style="font-size: 42px;" />
+                    <h2>Training ML model...</h2>
+                    <p>This may take a moment.</p>
+                </div>
+            }
+            else if (isLoading)
+            {
+                <div class="content-placeholder loading">
+                    <RadzenIcon Icon="priority_high" Style="font-size: 42px;" />
+                    <h2>Analyzing tickets...</h2>
+                </div>
+            }
+            else if (openTickets.Count == 0)
+            {
+                <div class="content-placeholder">
+                    <RadzenIcon Icon="check_circle" Style="font-size: 42px; color: var(--app-success);" />
+                    <h2>No open tickets</h2>
+                    <p>All maintenance tickets are resolved.</p>
+                </div>
+            }
+            else
+            {
+                <RadzenDataGrid Data="@openTickets"
+                                TItem="PrioritizedTicket"
+                                AllowPaging="true"
+                                AllowSorting="true"
+                                PageSize="20"
+                                Responsive="true"
+                                Class="inventory-grid">
+                    <Columns>
+                        <RadzenDataGridColumn TItem="PrioritizedTicket" Title="Ticket #" Sortable="true" Property="Ticket.Id">
+                            <Template Context="row">#@row.Ticket.Id</Template>
+                        </RadzenDataGridColumn>
+                        <RadzenDataGridColumn TItem="PrioritizedTicket" Title="Asset" Sortable="true">
+                            <Template Context="row">@row.MaterielName</Template>
+                        </RadzenDataGridColumn>
+                        <RadzenDataGridColumn TItem="PrioritizedTicket" Title="Issue" Sortable="true">
+                            <Template Context="row" Style="max-width:250px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">
+                                @row.Ticket.ProblemDescription
+                            </Template>
+                        </RadzenDataGridColumn>
+                        <RadzenDataGridColumn TItem="PrioritizedTicket" Title="Days Open" Sortable="true">
+                            <Template Context="row">@((int)(DateTime.UtcNow - row.Ticket.ReportedAt).TotalDays) days</Template>
+                        </RadzenDataGridColumn>
+                        <RadzenDataGridColumn TItem="PrioritizedTicket" Title="Current Priority" Sortable="true">
+                            <Template Context="row">
+                                <span class="badge @PriorityBadge(row.Ticket.Priority)">@row.Ticket.Priority</span>
+                            </Template>
+                        </RadzenDataGridColumn>
+                        <RadzenDataGridColumn TItem="PrioritizedTicket" Title="ML Predicted" Sortable="true" Property="PredictedPriority">
+                            <Template Context="row">
+                                @if (row.PredictedPriority != null)
+                                {
+                                    <span class="badge @PriorityBadge(row.PredictedPriority)">
+                                        @row.PredictedPriority
+                                        @if (row.Confidence > 0)
+                                        {
+                                            <text>(@(row.Confidence.ToString("P0")) confidence)</text>
+                                        }
+                                    </span>
+                                }
+                                else
+                                {
+                                    <span class="badge badge-medium">Pending</span>
+                                }
+                            </Template>
+                        </RadzenDataGridColumn>
+                        <RadzenDataGridColumn TItem="PrioritizedTicket" Title="Actions" Filterable="false" Sortable="false" Width="200px">
+                            <Template Context="row">
+                                <div class="table-actions">
+                                    <RadzenButton Icon="check_circle"
+                                                  Size="ButtonSize.Small"
+                                                  ButtonStyle="ButtonStyle.Success"
+                                                  Shade="Shade.Lighter"
+                                                  disabled="@(!string.Equals(row.Ticket.Status, MaintenanceTicketStatus.Open, StringComparison.OrdinalIgnoreCase))"
+                                                  Click="@(() => StartProgress(row.Ticket.Id))" />
+                                    <RadzenButton Icon="trending_up"
+                                                  Size="ButtonSize.Small"
+                                                  ButtonStyle="ButtonStyle.Light"
+                                                  Shade="Shade.Lighter"
+                                                  Click="@(() => ApplyPrediction(row))" />
+                                </div>
+                            </Template>
+                        </RadzenDataGridColumn>
+                    </Columns>
+                </RadzenDataGrid>
+            }
+        </div>
+    </div>
+</div>
+
+@code {
+    private List<PrioritizedTicket> openTickets = [];
+    private List<Materiel> materiels = [];
+    private List<Employee> employees = [];
+    private bool isLoading = true;
+    private bool isTraining;
+    private bool modelTrained;
+    private int predictedCriticalCount;
+    private int predictedHighCount;
+
+    [Inject] private IJSRuntime JS { get; set; } = default!;
+
+    protected override async Task OnInitializedAsync()
+    {
+        modelTrained = PriorityPredictor.IsModelTrained;
+        await ReloadAsync();
+    }
+
+    private async Task ReloadAsync()
+    {
+        isLoading = true;
+        try
+        {
+            var tickets = (await MaintenanceService.GetAllTicketsAsync())
+                .Where(t => !string.Equals(t.Status, MaintenanceTicketStatus.Closed, StringComparison.OrdinalIgnoreCase))
+                .ToList();
+
+            materiels = (await MaterielService.GetMateriels()).ToList();
+            employees = (await EmployeeService.GetEmployeesList()).ToList();
+
+            openTickets = [];
+            predictedCriticalCount = 0;
+            predictedHighCount = 0;
+
+            foreach (var t in tickets)
+            {
+                var daysOpen = (int)(DateTime.UtcNow - t.ReportedAt).TotalDays;
+                string? predicted = null;
+                float confidence = 0;
+
+                if (modelTrained)
+                {
+                    try
+                    {
+                        predicted = await PriorityPredictor.PredictPriorityAsync(
+                            t.MaterielId, t.ProblemDescription ?? "", t.Status ?? "", daysOpen);
+
+                        if (string.Equals(predicted, TicketPriority.Critical, StringComparison.OrdinalIgnoreCase))
+                            predictedCriticalCount++;
+                        else if (string.Equals(predicted, TicketPriority.High, StringComparison.OrdinalIgnoreCase))
+                            predictedHighCount++;
+                    }
+                    catch { predicted = null; }
+                }
+
+                openTickets.Add(new PrioritizedTicket(
+                    t,
+                    ResolveMaterielName(t.MaterielId),
+                    ResolveEmployeeName(t.ReportedByEmployeeId),
+                    predicted,
+                    confidence
+                ));
+            }
+
+            openTickets = openTickets.OrderByDescending(t =>
+            {
+                return t.PredictedPriority switch
+                {
+                    TicketPriority.Critical => 4,
+                    TicketPriority.High => 3,
+                    TicketPriority.Medium => 2,
+                    TicketPriority.Low => 1,
+                    _ => 0
+                };
+            }).ThenByDescending(t => (DateTime.UtcNow - t.Ticket.ReportedAt).TotalDays).ToList();
+        }
+        catch (Exception ex)
+        {
+            NotificationService.Notify(new NotificationMessage { Severity = NotificationSeverity.Error, Summary = "Load failed", Detail = ex.Message, Duration = 5000 });
+        }
+        finally
+        {
+            isLoading = false;
+        }
+    }
+
+    private async Task TrainModelAsync()
+    {
+        isTraining = true;
+        try
+        {
+            await PriorityPredictor.TrainModelAsync();
+            modelTrained = PriorityPredictor.IsModelTrained;
+            NotificationService.Notify(new NotificationMessage { Severity = NotificationSeverity.Success, Summary = "Model trained", Detail = "ML model trained successfully.", Duration = 3000 });
+            await ReloadAsync();
+        }
+        catch (Exception ex)
+        {
+            NotificationService.Notify(new NotificationMessage { Severity = NotificationSeverity.Error, Summary = "Training failed", Detail = ex.Message, Duration = 5000 });
+        }
+        finally
+        {
+            isTraining = false;
+        }
+    }
+
+    private async Task StartProgress(int ticketId)
+    {
+        try
+        {
+            var ticket = await MaintenanceService.GetTicketByIdAsync(ticketId);
+            if (ticket != null)
+            {
+                ticket.Status = MaintenanceTicketStatus.InProgress;
+                await MaintenanceService.UpdateTicketAsync(ticketId, ticket);
+                NotificationService.Notify(new NotificationMessage { Severity = NotificationSeverity.Success, Summary = "In Progress", Detail = $"Ticket #{ticketId} moved to In Progress.", Duration = 3000 });
+                await ReloadAsync();
+            }
+        }
+        catch (Exception ex)
+        {
+            NotificationService.Notify(new NotificationMessage { Severity = NotificationSeverity.Error, Summary = "Failed", Detail = ex.Message, Duration = 5000 });
+        }
+    }
+
+    private async Task ApplyPrediction(PrioritizedTicket row)
+    {
+        if (row.PredictedPriority == null) return;
+        try
+        {
+            row.Ticket.Priority = row.PredictedPriority;
+            await MaintenanceService.UpdateTicketAsync(row.Ticket.Id, row.Ticket);
+            NotificationService.Notify(new NotificationMessage { Severity = NotificationSeverity.Success, Summary = "Priority updated", Detail = $"Ticket #{row.Ticket.Id} priority set to {row.PredictedPriority}.", Duration = 3000 });
+            await ReloadAsync();
+        }
+        catch (Exception ex)
+        {
+            NotificationService.Notify(new NotificationMessage { Severity = NotificationSeverity.Error, Summary = "Failed", Detail = ex.Message, Duration = 5000 });
+        }
+    }
+
+    private string ResolveMaterielName(int materielId)
+    {
+        var m = materiels.FirstOrDefault(x => x.Id == materielId);
+        return m?.MaterielName ?? $"Asset #{materielId}";
+    }
+
+    private string ResolveEmployeeName(int? employeeId)
+    {
+        if (!employeeId.HasValue) return "Unknown";
+        var e = employees.FirstOrDefault(x => x.Id == employeeId.Value);
+        return e?.FullName ?? $"Employee #{employeeId.Value}";
+    }
+
+    private static string PriorityBadge(string? priority) => priority switch
+    {
+        TicketPriority.Critical => "badge-critical",
+        TicketPriority.High => "badge-high",
+        TicketPriority.Medium => "badge-medium",
+        TicketPriority.Low => "badge-low",
+        _ => "badge-medium"
+    };
+
+    private sealed record PrioritizedTicket(MaintenanceTicket Ticket, string MaterielName, string ReportedByName, string? PredictedPriority, float Confidence);
+}
