@@ -441,54 +441,6 @@ docker-compose ps | tail -2
 
 ---
 
-## 🐛 Troubleshooting
-
-### Port Already in Use
-```bash
-# Check what's using port 8080
-lsof -i :8080
-
-# Change port in docker-compose.yml
-# ports:
-#   - "9080:8080"  # Change from 8080 to 9080
-```
-
-### Containers Not Starting
-```bash
-# Check logs
-docker-compose logs app
-
-# Rebuild image
-docker-compose build --no-cache
-
-# Restart
-docker-compose up -d
-```
-
-### API Not Responding
-```bash
-# Verify container is running
-docker-compose ps
-
-# Check application logs
-docker-compose logs app --tail 50
-
-# Test connectivity
-curl -v http://localhost:8080/health
-```
-
-### Database Issues
-```bash
-# Check database file
-docker exec itstockm-app ls -la /app/data/
-
-# Reset database
-docker-compose down -v
-docker-compose up -d
-```
-
----
-
 ## 📈 Performance Monitoring
 
 ### Monitor Application

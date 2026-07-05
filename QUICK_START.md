@@ -135,42 +135,6 @@ itstockm-smtpdev   ... Up (healthy)
 
 ---
 
-## 🆘 Troubleshooting
-
-**Port already in use?**
-```bash
-# Check what's using the port
-lsof -i :8080
-
-# Change port in docker-compose.yml
-# ports:
-#   - "9080:8080"
-```
-
-**Services not starting?**
-```bash
-# Check logs
-docker-compose logs app
-
-# Rebuild image
-docker-compose build --no-cache
-
-# Start fresh
-docker-compose down -v
-docker-compose up -d
-```
-
-**Can't access endpoints?**
-```bash
-# Verify container is running
-docker-compose ps
-
-# Check firewall
-curl -v http://localhost:8080/health
-```
-
----
-
 ## 🔗 Key URLs
 
 | Purpose | URL |

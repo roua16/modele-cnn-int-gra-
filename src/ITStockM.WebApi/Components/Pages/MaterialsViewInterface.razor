@@ -7,6 +7,7 @@
 @attribute [Authorize(Roles = "Admin,Purchasing,IT")]
 @inject IMaterielService MaterielService
 @inject ISupplierService SupplierService
+@inject ISupplierRecommendationService SupplierRecommendationService
 @inject IQrCodeService QrCodeService
 @inject NotificationService ISnackbar
 @inject NavigationManager Navigation
@@ -266,13 +267,198 @@
                             <option value="@s.Id">@s.SupplierName</option>
                         }
                     </select>
-                    <RadzenButton type="button"
-                            class="btn-link-inline"
-                            style="margin-top:0.35rem;font-size:0.82rem;"
-                            @onclick="ToggleNewSupplierForm">
-                        <RadzenIcon Icon="@(showNewSupplierForm ? "expand_less" : "add_circle_outline")" Style="font-size:1rem;vertical-align:middle;" />
-                        @(showNewSupplierForm ? "Hide" : "Add new supplier")
-                    </RadzenButton>
+
+                    <div class="supplier-actions" style="margin-top:0.35rem;">
+                        <RadzenButton class="btn-link-inline"
+                                style="font-size:0.82rem;"
+                                Click="@LoadRecommendationsAsync">
+                            <RadzenIcon Icon="auto_awesome" Style="font-size:1rem;vertical-align:middle;" />
+                            Find recommended suppliers
+                        </RadzenButton>
+                        <RadzenButton class="btn-link-inline"
+                                style="font-size:0.82rem;"
+                                Click="@ToggleNewSupplierForm">
+                            <RadzenIcon Icon="add_circle_outline" Style="font-size:1rem;vertical-align:middle;" />
+                            Or add manually
+                        </RadzenButton>
+                    </div>
+
+                    @if (showRecommendations)
+                    {
+                        <div class="supplier-recommendations">
+                            @if (isLoadingRecommendations)
+                            {
+                                <div class="recommend-loading">
+                                    <div class="recommend-loading-spinner">
+                                        <div class="spinner-ring"></div>
+                                        <div class="spinner-ring spinner-ring-inner"></div>
+                                    </div>
+                                    <div class="recommend-loading-text">
+                                        Analyzing suppliers
+                                        <span class="loading-dots">
+                                            <span class="dot"></span>
+                                            <span class="dot"></span>
+                                            <span class="dot"></span>
+                                        </span>
+                                    </div>
+                                    <p class="recommend-loading-hint">ML.NET is computing the best matches...</p>
+                                </div>
+                                <div class="reco-skeleton-row">
+                                    <div class="reco-skeleton-card">
+                                        <div class="reco-skeleton-header">
+                                            <div class="reco-skeleton-header-left">
+                                                <div class="reco-skeleton-line short"></div>
+                                                <div class="reco-skeleton-line medium"></div>
+                                            </div>
+                                            <div class="reco-skeleton-line circle"></div>
+                                        </div>
+                                        <div class="reco-skeleton-line block"></div>
+                                        <div class="reco-skeleton-line long"></div>
+                                        <div class="reco-skeleton-line medium"></div>
+                                    </div>
+                                    <div class="reco-skeleton-card">
+                                        <div class="reco-skeleton-header">
+                                            <div class="reco-skeleton-header-left">
+                                                <div class="reco-skeleton-line short"></div>
+                                                <div class="reco-skeleton-line medium"></div>
+                                            </div>
+                                            <div class="reco-skeleton-line circle"></div>
+                                        </div>
+                                        <div class="reco-skeleton-line block"></div>
+                                        <div class="reco-skeleton-line long"></div>
+                                        <div class="reco-skeleton-line medium"></div>
+                                    </div>
+                                    <div class="reco-skeleton-card">
+                                        <div class="reco-skeleton-header">
+                                            <div class="reco-skeleton-header-left">
+                                                <div class="reco-skeleton-line short"></div>
+                                                <div class="reco-skeleton-line medium"></div>
+                                            </div>
+                                            <div class="reco-skeleton-line circle"></div>
+                                        </div>
+                                        <div class="reco-skeleton-line block"></div>
+                                        <div class="reco-skeleton-line long"></div>
+                                        <div class="reco-skeleton-line medium"></div>
+                                    </div>
+                                </div>
+                            }
+                            else if (recommendationError != null)
+                            {
+                                <div class="recommend-error">
+                                    <RadzenIcon Icon="error" />
+                                    <p>@recommendationError</p>
+                                </div>
+                            }
+                            else if (recommendedSuppliers.Count == 0)
+                            {
+                                <div class="recommend-empty">
+                                    <RadzenIcon Icon="search_off" />
+                                    <p>No supplier recommendations available at this time.</p>
+                                </div>
+                            }
+                            else
+                            {
+                                <div class="reco-cards-row">
+                                    @for (int i = 0; i < recommendedSuppliers.Count; i++)
+                                    {
+                                        var rec = recommendedSuppliers[i];
+                                        var index = i;
+                                        var scoreClass = rec.Score >= 70 ? "score-high" : rec.Score >= 40 ? "score-medium" : "score-low";
+                                        var rankClass = i == 0 ? "gold" : i == 1 ? "silver" : i == 2 ? "bronze" : "default";
+                                        var circumference = 125.6;
+                                        var offset = circumference - (rec.Score / 100.0 * circumference);
+                                        var rankIcon = i == 0 ? "emoji_events" : i == 1 ? "workspace_premium" : i == 2 ? "military_tech" : "tag";
+
+                                        <div class="reco-card" style="--card-index: @index; --score-offset: @offset" data-rank="@index">
+                                            <div class="reco-card-rank">
+                                                <span class="reco-rank-badge @rankClass">
+                                                    <RadzenIcon Icon="@rankIcon" Style="font-size:0.8rem;" />
+                                                </span>
+                                                <span>#@(i + 1) Recommendation</span>
+                                            </div>
+
+                                            <div class="reco-card-header">
+                                                <div class="reco-card-name-area">
+                                                    <div class="reco-card-name">@rec.SupplierName</div>
+                                                    <div class="reco-card-subtitle">Recommended supplier</div>
+                                                </div>
+
+                                                <div class="reco-score-ring">
+                                                    <svg viewBox="0 0 44 44">
+                                                        <circle class="ring-bg" cx="22" cy="22" r="20" />
+                                                        <circle class="ring-fg @scoreClass" cx="22" cy="22" r="20" />
+                                                    </svg>
+                                                    <div class="score-text">
+                                                        <span class="score-value @scoreClass">@((int)rec.Score)</span>
+                                                        <span class="score-label">pts</span>
+                                                    </div>
+                                                </div>
+                                            </div>
+
+                                            <div class="reco-card-details">
+                                                <div class="reco-detail">
+                                                    <span class="detail-icon">
+                                                        <RadzenIcon Icon="email" />
+                                                    </span>
+                                                    <span>@rec.Email</span>
+                                                </div>
+                                                <div class="reco-detail">
+                                                    <span class="detail-icon">
+                                                        <RadzenIcon Icon="phone" />
+                                                    </span>
+                                                    <span>@rec.PhoneNumber</span>
+                                                </div>
+                                                <div class="reco-detail">
+                                                    <span class="detail-icon">
+                                                        <RadzenIcon Icon="location_on" />
+                                                    </span>
+                                                    <span>@rec.Address</span>
+                                                </div>
+                                            </div>
+
+                                            <div class="reco-card-phrase">
+                                                <span class="phrase-quote-icon">
+                                                    <RadzenIcon Icon="format_quote" />
+                                                </span>
+                                                <span>@rec.RecommendationPhrase</span>
+                                            </div>
+
+                                            <div class="reco-card-actions">
+                                                <RadzenButton Icon="check_circle"
+                                                        Text="Select"
+                                                        ButtonStyle="ButtonStyle.Success"
+                                                        Size="ButtonSize.Small"
+                                                        Shade="Shade.Lighter"
+                                                        Click="@(() => SelectRecommendedSupplier(rec.SupplierId))" />
+                                                <RadzenButton Icon="cancel"
+                                                        Text="Dismiss"
+                                                        ButtonStyle="ButtonStyle.Light"
+                                                        Size="ButtonSize.Small"
+                                                        Shade="Shade.Lighter"
+                                                        Click="@(() => DismissRecommendedSupplier(rec.SupplierId))" />
+                                            </div>
+
+                                            <div class="reco-card-feedback">
+                                                <span class="feedback-label">Helpful?</span>
+                                                <div class="feedback-buttons">
+                                                    <RadzenButton Icon="thumb_up"
+                                                            Size="ButtonSize.Small"
+                                                            ButtonStyle="ButtonStyle.Light"
+                                                            Shade="Shade.Lighter"
+                                                            Click="@(() => GiveFeedback(rec.SupplierId, true))" />
+                                                    <RadzenButton Icon="thumb_down"
+                                                            Size="ButtonSize.Small"
+                                                            ButtonStyle="ButtonStyle.Light"
+                                                            Shade="Shade.Lighter"
+                                                            Click="@(() => GiveFeedback(rec.SupplierId, false))" />
+                                                </div>
+                                            </div>
+                                        </div>
+                                    }
+                                </div>
+                            }
+                        </div>
+                    }
 
                     @if (showNewSupplierForm)
                     {
@@ -426,6 +612,12 @@
     private bool showQrModal;
     private string qrCodeBase64 = "";
 
+    private bool showRecommendations;
+    private bool isLoadingRecommendations;
+    private string? recommendationError;
+    private List<SupplierRecommendationDto> recommendedSuppliers = [];
+    private HashSet<int> dismissedSupplierIds = [];
+
 
 
     protected override async Task OnInitializedAsync()
@@ -515,6 +707,11 @@
         editingMaterielId = null;
         formError = null;
         showNewSupplierForm = false;
+        showRecommendations = false;
+        isLoadingRecommendations = false;
+        recommendationError = null;
+        recommendedSuppliers = [];
+        dismissedSupplierIds = [];
         newSupplierModel = new();
         editorModel = CreateDefaultMateriel();
         showEditorModal = true;
@@ -526,6 +723,11 @@
         editingMaterielId = materiel.Id;
         formError = null;
         showNewSupplierForm = false;
+        showRecommendations = false;
+        isLoadingRecommendations = false;
+        recommendationError = null;
+        recommendedSuppliers = [];
+        dismissedSupplierIds = [];
         newSupplierModel = new();
         editorModel = CloneMateriel(materiel);
         showEditorModal = true;
@@ -542,6 +744,11 @@
         showEditorModal = false;
         formError = null;
         showNewSupplierForm = false;
+        showRecommendations = false;
+        isLoadingRecommendations = false;
+        recommendationError = null;
+        recommendedSuppliers = [];
+        dismissedSupplierIds = [];
     }
 
     private void CloseDeleteModal()
@@ -643,8 +850,103 @@
     private void ToggleNewSupplierForm()
     {
         showNewSupplierForm = !showNewSupplierForm;
+        showRecommendations = false;
         supplierFormError = null;
         if (showNewSupplierForm) newSupplierModel = new();
+    }
+
+    private async Task LoadRecommendationsAsync()
+    {
+        showRecommendations = true;
+        showNewSupplierForm = false;
+        isLoadingRecommendations = true;
+        recommendationError = null;
+        recommendedSuppliers = [];
+
+        try
+        {
+            var materialName = editorModel.MaterielName;
+            var materialType = editorModel.Type;
+
+            if (string.IsNullOrWhiteSpace(materialName) || string.IsNullOrWhiteSpace(materialType))
+            {
+                recommendationError = "Please fill in the material name and type first to get relevant supplier recommendations.";
+                isLoadingRecommendations = false;
+                return;
+            }
+
+            var results = await SupplierRecommendationService
+                .GetTopRecommendedSuppliersAsync(materialName, materialType, 3);
+
+            recommendedSuppliers = results
+                .Where(r => !dismissedSupplierIds.Contains(r.SupplierId))
+                .ToList();
+
+            if (recommendedSuppliers.Count == 0)
+            {
+                recommendationError = "No recommended suppliers found. Try adding one manually.";
+            }
+        }
+        catch (Exception ex)
+        {
+            recommendationError = $"Failed to load recommendations: {ex.Message}";
+        }
+        finally
+        {
+            isLoadingRecommendations = false;
+        }
+    }
+
+    private void SelectRecommendedSupplier(int supplierId)
+    {
+        var supplier = allSuppliers.FirstOrDefault(s => s.Id == supplierId);
+        if (supplier != null)
+        {
+            editorModel.SupplierId = supplierId;
+            showRecommendations = false;
+            ISnackbar.Notify(new NotificationMessage
+            {
+                Severity = NotificationSeverity.Success,
+                Summary = "Supplier selected",
+                Detail = $"{supplier.SupplierName} has been assigned to this material.",
+                Duration = 3000
+            });
+        }
+    }
+
+    private void DismissRecommendedSupplier(int supplierId)
+    {
+        dismissedSupplierIds.Add(supplierId);
+        recommendedSuppliers = recommendedSuppliers
+            .Where(r => r.SupplierId != supplierId)
+            .ToList();
+
+        if (recommendedSuppliers.Count == 0)
+        {
+            showRecommendations = false;
+        }
+    }
+
+    private void GiveFeedback(int supplierId, bool isPositive)
+    {
+        var feedback = new SupplierFeedbackDto
+        {
+            SupplierId = supplierId,
+            IsPositive = isPositive,
+            FeedbackText = isPositive
+                ? "User found this recommendation useful"
+                : "User dismissed this recommendation"
+        };
+
+        SupplierRecommendationService.RecordFeedback(feedback);
+
+        ISnackbar.Notify(new NotificationMessage
+        {
+            Severity = NotificationSeverity.Success,
+            Summary = "Feedback recorded",
+            Detail = "Thank you! Your feedback helps improve future recommendations.",
+            Duration = 2000
+        });
     }
 
     private async Task CreateNewSupplierAsync()

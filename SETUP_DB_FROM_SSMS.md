@@ -139,19 +139,5 @@ If you need a fresh database state:
 
 ---
 
-## Troubleshooting
 
-### App says it can’t connect to SQL Server
-
-- Verify SQL Server is reachable from the machine/container:
-  - Port: typically **1433** (or update `Server=...,PORT`)
-- Ensure login/password are correct.
-- If `Server=localhost,1433` fails, replace `localhost` with your host IP.
-
-### Seeding didn’t happen
-
-- Check logs for `Applying EF Core migrations` / `EnsureCreated` / `Database seeding complete`.
-- If you need to re-seed, you can:
-  - set `Seed__ClearOldData=true` (dev only; destructive)
-  - or recreate DBs in SSMS.
 

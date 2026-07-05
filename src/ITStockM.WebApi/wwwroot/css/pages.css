@@ -1979,10 +1979,206 @@
 }
 
 /* Responsive */
-@@media (max-width: 768px) {
+@media (max-width: 768px) {
     .recommend-cards-row {
         grid-template-columns: 1fr;
     }
+}
+
+/* ===== Standby - Mode Toggle ===== */
+.mode-toggle-group {
+    display: flex;
+    gap: 0.35rem;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid var(--app-border);
+    border-radius: 0.75rem;
+    padding: 0.25rem;
+}
+
+.mode-toggle-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.5rem 1rem;
+    border: none;
+    border-radius: 0.55rem;
+    background: transparent;
+    color: var(--app-muted);
+    font-size: 0.82rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    font-family: inherit;
+}
+
+.mode-toggle-btn:hover {
+    color: var(--app-text);
+    background: rgba(255, 255, 255, 0.04);
+}
+
+.mode-toggle-active {
+    background: var(--app-primary) !important;
+    color: #fff !important;
+    box-shadow: 0 2px 8px rgba(99, 102, 241, 0.3);
+}
+
+.mode-toggle-btn .material-icons {
+    font-size: 1.1rem;
+}
+
+/* ===== Ticket Selection Modal ===== */
+.ticket-modal {
+    background: var(--app-surface);
+    border: 1px solid var(--app-border);
+    border-radius: 1.25rem;
+    max-width: 680px;
+    width: 100%;
+    max-height: 85vh;
+    overflow-y: auto;
+    box-shadow: var(--app-shadow-lg);
+    animation: modalSlideUp 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.ticket-list-body {
+    padding: 1.25rem 1.75rem;
+}
+
+.ticket-list-desc {
+    margin: 0 0 1rem;
+    font-size: 0.88rem;
+    color: var(--app-muted);
+}
+
+.ticket-card {
+    display: flex;
+    align-items: flex-start;
+    gap: 1rem;
+    padding: 1rem;
+    border: 1px solid var(--app-border);
+    border-radius: 0.85rem;
+    margin-bottom: 0.65rem;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.02), transparent);
+}
+
+.ticket-card:hover {
+    border-color: rgba(99, 102, 241, 0.25);
+    background: rgba(99, 102, 241, 0.04);
+    transform: translateX(4px);
+}
+
+.ticket-card-left {
+    flex-shrink: 0;
+    padding-top: 0.15rem;
+}
+
+.ticket-status-badge {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.1rem;
+}
+
+.ticket-status-open {
+    background: rgba(251, 113, 133, 0.15);
+    color: #fb7185;
+}
+
+.ticket-status-progress {
+    background: rgba(59, 130, 246, 0.15);
+    color: #60a5fa;
+}
+
+.ticket-status-closed {
+    background: rgba(16, 185, 129, 0.15);
+    color: #34d399;
+}
+
+.ticket-card-main {
+    flex: 1;
+    min-width: 0;
+}
+
+.ticket-card-header {
+    display: flex;
+    align-items: baseline;
+    gap: 0.5rem;
+    margin-bottom: 0.25rem;
+}
+
+.ticket-card-materiel {
+    font-size: 0.95rem;
+    color: var(--app-text);
+}
+
+.ticket-card-id {
+    font-size: 0.72rem;
+    color: var(--app-muted);
+    font-weight: 600;
+}
+
+.ticket-card-desc {
+    margin: 0 0 0.5rem;
+    font-size: 0.82rem;
+    color: var(--app-muted);
+    line-height: 1.4;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+.ticket-card-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+}
+
+.ticket-meta-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    font-size: 0.72rem;
+    color: var(--app-muted);
+}
+
+.ticket-meta-item .material-icons {
+    font-size: 0.85rem;
+}
+
+.ticket-card-action {
+    flex-shrink: 0;
+    align-self: center;
+}
+
+.btn-ticket-recommend {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.5rem 0.85rem;
+    border: none;
+    border-radius: 0.55rem;
+    background: linear-gradient(135deg, var(--app-primary), #818cf8);
+    color: #fff;
+    font-size: 0.8rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    font-family: inherit;
+    white-space: nowrap;
+}
+
+.btn-ticket-recommend:hover {
+    box-shadow: 0 4px 14px rgba(99, 102, 241, 0.35);
+    transform: translateY(-1px);
+}
+
+.btn-ticket-recommend .material-icons {
+    font-size: 0.95rem;
 }
 
 /* ===== Purchase Page Tabs ===== */
@@ -3696,8 +3892,630 @@
         justify-content: flex-start;
         padding-left: 2.75rem;
     }
+}
 
-    .recommend-cards-row {
+/* ==========================================
+   SUPPLIER RECOMMENDATION CARDS
+   ========================================== */
+
+.supplier-actions {
+    display: flex;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+}
+
+.supplier-recommendations {
+    margin-top: 0.75rem;
+    animation: recoFadeSlideUp 0.4s ease-out;
+}
+
+.reco-cards-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1rem;
+}
+
+/* ==========================================
+   SUPPLIER RECOMMENDATION CARDS - PROFESSIONAL
+   ========================================== */
+
+.reco-card {
+    position: relative;
+    border-radius: 1.25rem;
+    padding: 1.25rem 1.25rem 1rem;
+    background: var(--app-surface);
+    border: 1px solid var(--app-border);
+    box-shadow: var(--app-shadow-sm);
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    animation: recoCardSpringIn 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+    animation-delay: calc(var(--card-index, 0) * 0.12s);
+    transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1),
+                box-shadow 0.35s ease,
+                border-color 0.3s ease;
+    overflow: hidden;
+    --card-accent: var(--app-primary);
+}
+
+/* Glass highlight overlay */
+.reco-card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: linear-gradient(135deg,
+        rgba(255, 255, 255, 0.04) 0%,
+        transparent 50%,
+        rgba(255, 255, 255, 0.01) 100%);
+    pointer-events: none;
+    z-index: 1;
+}
+
+/* Gradient accent border (top edge glow) */
+.reco-card::after {
+    content: '';
+    position: absolute;
+    top: -1px;
+    left: 2rem;
+    right: 2rem;
+    height: 2px;
+    background: linear-gradient(90deg,
+        transparent 0%,
+        var(--card-accent) 50%,
+        transparent 100%);
+    border-radius: 1px;
+    opacity: 0.6;
+    transition: opacity 0.3s ease, left 0.3s ease, right 0.3s ease;
+}
+
+/* Rank-based accent colors */
+.reco-card[data-rank="0"] { --card-accent: #f59e0b; }
+.reco-card[data-rank="1"] { --card-accent: #94a3b8; }
+.reco-card[data-rank="2"] { --card-accent: #b45309; }
+
+.reco-card:hover {
+    transform: translateY(-4px) scale(1.01);
+    box-shadow: 0 20px 40px -8px rgba(0, 0, 0, 0.3),
+                0 0 0 1px rgba(99, 102, 241, 0.1);
+    border-color: rgba(99, 102, 241, 0.2);
+}
+
+.reco-card:hover::after {
+    opacity: 1;
+    left: 1rem;
+    right: 1rem;
+}
+
+@keyframes recoCardSpringIn {
+    0% {
+        opacity: 0;
+        transform: translateY(24px) scale(0.92);
+        filter: blur(4px);
+    }
+    60% {
+        transform: translateY(-4px) scale(1.01);
+    }
+    100% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+        filter: blur(0);
+    }
+}
+
+/* Top ranked badge */
+.reco-card-rank {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: 0.65rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--app-muted);
+}
+
+.reco-rank-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.5rem;
+    height: 1.5rem;
+    border-radius: 50%;
+    font-size: 0.7rem;
+    font-weight: 800;
+    flex-shrink: 0;
+}
+
+.reco-rank-badge.gold {
+    background: linear-gradient(135deg, #f59e0b, #d97706);
+    color: #fff;
+    box-shadow: 0 2px 8px rgba(245, 158, 11, 0.4);
+    animation: recoBadgePulse 2s ease-in-out infinite;
+}
+
+.reco-rank-badge.silver {
+    background: linear-gradient(135deg, #94a3b8, #64748b);
+    color: #fff;
+    box-shadow: 0 2px 8px rgba(148, 163, 184, 0.3);
+}
+
+.reco-rank-badge.bronze {
+    background: linear-gradient(135deg, #b45309, #92400e);
+    color: #fff;
+    box-shadow: 0 2px 8px rgba(180, 83, 9, 0.3);
+}
+
+.reco-rank-badge.default {
+    background: var(--app-surface-soft);
+    color: var(--app-muted);
+    border: 1px solid var(--app-border);
+}
+
+@keyframes recoBadgePulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.08); }
+}
+
+/* Header: name + score ring */
+.reco-card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    z-index: 2;
+}
+
+.reco-card-name-area {
+    flex: 1;
+    min-width: 0;
+}
+
+.reco-card-name {
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--app-text);
+    line-height: 1.3;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+.reco-card-subtitle {
+    font-size: 0.65rem;
+    color: var(--app-muted);
+    margin-top: 0.15rem;
+    font-weight: 500;
+}
+
+/* Score ring */
+.reco-score-ring {
+    position: relative;
+    width: 52px;
+    height: 52px;
+    flex-shrink: 0;
+}
+
+.reco-score-ring svg {
+    transform: rotate(-90deg);
+    width: 52px;
+    height: 52px;
+}
+
+.reco-score-ring .ring-bg {
+    fill: none;
+    stroke: var(--app-border);
+    stroke-width: 4;
+}
+
+.reco-score-ring .ring-fg {
+    fill: none;
+    stroke-width: 4;
+    stroke-linecap: round;
+    stroke-dasharray: 125.6;
+    stroke-dashoffset: 125.6;
+    animation: recoScoreFill 1s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    animation-delay: calc(var(--card-index, 0) * 0.12s + 0.3s);
+}
+
+.reco-score-ring .ring-fg.score-high { stroke: #34d399; }
+.reco-score-ring .ring-fg.score-medium { stroke: #fbbf24; }
+.reco-score-ring .ring-fg.score-low { stroke: #fb7185; }
+
+@keyframes recoScoreFill {
+    to { stroke-dashoffset: var(--score-offset); }
+}
+
+.reco-score-ring .score-text {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    line-height: 1;
+}
+
+.reco-score-ring .score-value {
+    font-size: 0.85rem;
+    font-weight: 800;
+    color: var(--app-text);
+}
+
+.reco-score-ring .score-value.score-high { color: #34d399; }
+.reco-score-ring .score-value.score-medium { color: #fbbf24; }
+.reco-score-ring .score-value.score-low { color: #fb7185; }
+
+.reco-score-ring .score-label {
+    font-size: 0.45rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--app-muted);
+    margin-top: -1px;
+}
+
+/* Details section */
+.reco-card-details {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 0.35rem;
+    padding: 0.65rem 0.75rem;
+    border-radius: 0.75rem;
+    background: color-mix(in srgb, var(--card-accent) 4%, transparent);
+    border: 1px solid color-mix(in srgb, var(--card-accent) 8%, var(--app-border));
+    transition: background 0.3s ease, border-color 0.3s ease;
+    z-index: 2;
+}
+
+.reco-card:hover .reco-card-details {
+    background: color-mix(in srgb, var(--card-accent) 7%, transparent);
+    border-color: color-mix(in srgb, var(--card-accent) 15%, var(--app-border));
+}
+
+.reco-detail {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    font-size: 0.75rem;
+    color: var(--app-muted);
+    transition: color 0.2s ease;
+}
+
+.reco-detail:hover {
+    color: var(--app-text);
+}
+
+.reco-detail .detail-icon {
+    width: 1.25rem;
+    height: 1.25rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    border-radius: 0.35rem;
+    background: color-mix(in srgb, var(--card-accent) 10%, transparent);
+    color: var(--card-accent);
+}
+
+.reco-detail .detail-icon .material-icons {
+    font-size: 0.75rem;
+}
+
+.reco-detail span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* Recommendation phrase */
+.reco-card-phrase {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.5rem;
+    padding: 0.6rem 0.75rem;
+    border-radius: 0.75rem;
+    background: color-mix(in srgb, var(--card-accent) 5%, transparent);
+    border: 1px solid color-mix(in srgb, var(--card-accent) 10%, transparent);
+    font-size: 0.73rem;
+    color: var(--app-text);
+    line-height: 1.45;
+    font-style: italic;
+    transition: background 0.3s ease, border-color 0.3s ease;
+    z-index: 2;
+}
+
+.reco-card:hover .reco-card-phrase {
+    background: color-mix(in srgb, var(--card-accent) 8%, transparent);
+    border-color: color-mix(in srgb, var(--card-accent) 16%, transparent);
+}
+
+.reco-card-phrase .phrase-quote-icon {
+    flex-shrink: 0;
+    margin-top: 0.05rem;
+    opacity: 0.5;
+    color: var(--card-accent);
+}
+
+.reco-card-phrase .phrase-quote-icon .material-icons {
+    font-size: 0.9rem;
+}
+
+/* Actions */
+.reco-card-actions {
+    display: flex;
+    gap: 0.5rem;
+    justify-content: center;
+    z-index: 2;
+}
+
+.reco-card-actions .rz-button {
+    transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1) !important;
+}
+
+.reco-card-actions .rz-button:hover {
+    transform: scale(1.04);
+}
+
+/* Feedback section */
+.reco-card-feedback {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.6rem;
+    padding-top: 0.5rem;
+    margin-top: 0.25rem;
+    border-top: 1px solid var(--app-border);
+    opacity: 0.7;
+    transition: opacity 0.25s ease;
+    z-index: 2;
+}
+
+.reco-card:hover .reco-card-feedback {
+    opacity: 1;
+}
+
+.feedback-label {
+    font-size: 0.65rem;
+    color: var(--app-muted);
+    font-weight: 500;
+}
+
+.feedback-buttons {
+    display: flex;
+    gap: 0.3rem;
+}
+
+.feedback-buttons .rz-button {
+    transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1) !important;
+}
+
+.feedback-buttons .rz-button:hover {
+    transform: scale(1.12);
+}
+
+.feedback-buttons .rz-button:first-child:hover {
+    color: #34d399 !important;
+}
+
+.feedback-buttons .rz-button:last-child:hover {
+    color: #fb7185 !important;
+}
+
+/* ==========================================
+   LOADING STATE
+   ========================================== */
+
+.recommend-loading {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1rem;
+    padding: 2.5rem 1.5rem;
+    color: var(--app-muted);
+}
+
+.recommend-loading-spinner {
+    position: relative;
+    width: 52px;
+    height: 52px;
+}
+
+.spinner-ring {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    border: 3px solid transparent;
+    border-top-color: var(--app-primary);
+    animation: spin 1s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
+}
+
+.spinner-ring-inner {
+    inset: 8px;
+    border-top-color: #818cf8;
+    animation-duration: 0.7s;
+    animation-direction: reverse;
+}
+
+@keyframes spin {
+    to { transform: rotate(360deg); }
+}
+
+.recommend-loading-text {
+    display: flex;
+    align-items: center;
+    gap: 0.3rem;
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: var(--app-text);
+}
+
+.loading-dots {
+    display: inline-flex;
+    gap: 3px;
+}
+
+.dot {
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: var(--app-primary);
+    animation: dotBounce 1.4s ease infinite;
+}
+
+.dot:nth-child(2) { animation-delay: 0.2s; }
+.dot:nth-child(3) { animation-delay: 0.4s; }
+
+@keyframes dotBounce {
+    0%, 80%, 100% { transform: scale(0.6); opacity: 0.4; }
+    40% { transform: scale(1); opacity: 1; }
+}
+
+.recommend-loading-hint {
+    margin: 0;
+    font-size: 0.8rem;
+    color: var(--app-muted);
+    opacity: 0.7;
+}
+
+/* Skeleton loading cards */
+.reco-skeleton-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1rem;
+}
+
+.reco-skeleton-card {
+    border-radius: 1.25rem;
+    padding: 1.25rem;
+    background: var(--app-surface);
+    border: 1px solid var(--app-border);
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+}
+
+.reco-skeleton-line {
+    height: 0.75rem;
+    border-radius: 0.375rem;
+    background: var(--app-border);
+    position: relative;
+    overflow: hidden;
+}
+
+.reco-skeleton-line::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg,
+        transparent 0%,
+        rgba(255, 255, 255, 0.06) 50%,
+        transparent 100%);
+    animation: skeletonShimmer 1.5s ease infinite;
+}
+
+.reco-skeleton-line.short { width: 40%; }
+.reco-skeleton-line.medium { width: 65%; }
+.reco-skeleton-line.long { width: 85%; }
+.reco-skeleton-line.block { height: 3rem; }
+.reco-skeleton-line.circle {
+    width: 3rem;
+    height: 3rem;
+    border-radius: 50%;
+}
+
+.reco-skeleton-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+}
+
+.reco-skeleton-header-left {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+    flex: 1;
+}
+
+@keyframes skeletonShimmer {
+    0% { transform: translateX(-100%); }
+    100% { transform: translateX(100%); }
+}
+
+/* ==========================================
+   ERROR & EMPTY STATES
+   ========================================== */
+
+.recommend-error {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 1rem 1.25rem;
+    border-radius: 0.75rem;
+    background: color-mix(in srgb, var(--app-danger) 8%, transparent);
+    border: 1px solid color-mix(in srgb, var(--app-danger) 15%, transparent);
+    color: var(--app-danger);
+    animation: recoFadeSlideUp 0.3s ease;
+}
+
+.recommend-error p {
+    margin: 0;
+    font-size: 0.85rem;
+}
+
+.recommend-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 2.5rem 1.5rem;
+    color: var(--app-muted);
+    text-align: center;
+    border: 1px dashed var(--app-border);
+    border-radius: 1rem;
+    animation: recoFadeSlideUp 0.3s ease;
+}
+
+.recommend-empty p {
+    margin: 0;
+    font-size: 0.9rem;
+}
+
+@keyframes recoFadeSlideUp {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+@media (max-width: 1024px) {
+    .reco-cards-row,
+    .reco-skeleton-row {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (max-width: 640px) {
+    .reco-cards-row,
+    .reco-skeleton-row {
         grid-template-columns: 1fr;
     }
+}
+
+/* ==========================================
+   NEW SUPPLIER FORM
+   ========================================== */
+
+.new-supplier-form {
+    margin-top: 0.5rem;
+    padding: 1rem;
+    border: 1px solid var(--app-border);
+    border-radius: 0.75rem;
+    background: rgba(255, 255, 255, 0.02);
+    animation: fadeIn 0.25s ease-out;
+}
+
+.form-error-text {
+    color: var(--app-danger);
+    font-size: 0.85rem;
+    margin: 0 0 0.5rem 0;
 }

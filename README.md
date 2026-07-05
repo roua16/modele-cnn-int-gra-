@@ -223,31 +223,6 @@ Additional docs:
 4. Ensure 95%+ tests passing
 5. Submit pull request
 
-## Troubleshooting
-
-### Database Connection Failed
-```bash
-# Check connection string in appsettings.json
-# For SQL Server: Server=localhost;Database=ITStockM;Integrated Security=true;
-
-# Update database
-dotnet ef database update
-```
-
-### Port Already in Use
-```bash
-# Change port in launchSettings.json
-# Or run on different port: dotnet run --urls "http://localhost:5001"
-```
-
-### Test Failures
-```bash
-# Clean and rebuild
-dotnet clean
-dotnet build
-dotnet test
-```
-
 ## Support
 
 For issues or questions:

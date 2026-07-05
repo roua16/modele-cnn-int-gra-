@@ -169,7 +169,7 @@ services:
       Serilog__MinimumLevel: "Information"
       
     ports:
-      - "9090:8080"
+      - "9092:8080"
     volumes:
       - itstockm-dpkeys:/root/.aspnet/DataProtection-Keys
     healthcheck:

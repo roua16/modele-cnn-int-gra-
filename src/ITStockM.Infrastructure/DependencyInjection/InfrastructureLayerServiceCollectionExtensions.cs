@@ -111,9 +111,9 @@ public static class InfrastructureLayerServiceCollectionExtensions
         services.AddHostedService<WeeklyReportBackgroundService>();
 
         services.AddScoped<ITicketPriorityPredictor, TicketPriorityPredictor>();
-        services.AddScoped<IMaterielRecommender, MaterielRecommender>();
         services.AddScoped<IStockRecommendationService, StockRecommendationService>();
         services.AddScoped<IMatrixFactorizationService, MatrixFactorizationService>();
+        services.AddScoped<ISupplierRecommendationService, SupplierRecommendationService>();
 
         services.AddScoped<IQrCodeService, QrCodeService>();
         services.AddScoped<IAnomalyDetectionService, AnomalyDetectionService>();

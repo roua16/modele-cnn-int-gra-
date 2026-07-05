@@ -86,10 +86,6 @@ If you previously had a mismatched `AspNetUsers` table, run the provided fixer s
 /opt/homebrew/bin/sqlcmd -S localhost,1433 -U sa -P 'AsteelFlash@2026' -d ITStockM -i scripts/fix_AspNetUsers.sql
 ```
 
-Troubleshooting
-- If migrations fail, check that the connection string is correct and the SQL Server container is running (`docker ps`).
-- If `dotnet ef` cannot connect when creating migrations, ensure `ConnectionStrings__ITStockManagmentConnection` env var is set, or pass `--startup-project` to `dotnet ef` as done by the helper script.
-
 Security note
 - The `sa` password is for development only. Do not use this in production.
 
