@@ -30,12 +30,12 @@
     <div class="purchase-tabs">
         <RadzenButton type="button"
                 class="@(purchaseTab == "new" ? "purchase-tab purchase-tab-active" : "purchase-tab")"
-                @onclick="@(() => purchaseTab = "new")">
+                Click="@(() => { purchaseTab = "new"; })">
             <RadzenIcon Icon="add_circle" /> New Request
         </RadzenButton>
         <RadzenButton type="button"
                 class="@(purchaseTab == "list" ? "purchase-tab purchase-tab-active" : "purchase-tab")"
-                @onclick="@(() => purchaseTab = "list")">
+                Click="@(() => { purchaseTab = "list"; })">
             <RadzenIcon Icon="list_alt" /> View &amp; Accept Requests
         </RadzenButton>
     </div>

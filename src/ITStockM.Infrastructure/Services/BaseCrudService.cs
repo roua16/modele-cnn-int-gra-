@@ -94,33 +94,51 @@ namespace ITStockM.Services
         /// <summary>
         /// Updates an existing entity.
         /// </summary>
-public virtual async Task<TEntity> Update(int id, TEntity updateDto)
-{
-    if (updateDto == null)
-        throw new ArgumentNullException(nameof(updateDto));
+        public virtual async Task<TEntity> Update(int id, TEntity updateDto)
+        {
+            if (updateDto == null)
+                throw new ArgumentNullException(nameof(updateDto));
 
-    var existing = await Repository.GetByIdAsync(id);
-    if (existing == null)
-        throw new EntityNotFoundException(typeof(TEntity).Name, id);
+            var existing = await Repository.GetByIdAsync(id);
+            if (existing == null)
+                throw new EntityNotFoundException(typeof(TEntity).Name, id);
 
-    // Copy properties from DTO to existing entity (avoids tracking conflicts)
-    if (updateDto != existing)
-    {
-        typeof(TEntity).GetProperties()
-            .Where(p => p.CanRead && p.CanWrite && p.Name != nameof(BaseEntity.Id))
-            .ToList()
-            .ForEach(p => p.SetValue(existing, p.GetValue(updateDto)));
-    }
+            // Copy properties from DTO to existing entity (avoids tracking conflicts)
+            if (updateDto != existing)
+            {
+                var createdAt = existing.CreatedAt;
 
-    existing.UpdatedAt = DateTime.UtcNow;
+                foreach (var p in typeof(TEntity).GetProperties()
+                    .Where(p => p.CanRead && p.CanWrite && p.Name != nameof(BaseEntity.Id)))
+                {
+                    var newValue = p.GetValue(updateDto);
+                    var existingValue = p.GetValue(existing);
 
-    Repository.Update(existing);
-    await Repository.SaveChangesAsync();
+                    // Skip null navigation/collection properties to avoid overwriting
+                    // loaded relationships during partial updates (e.g., status change).
+                    if (newValue == null && existingValue != null
+                        && p.PropertyType.IsClass
+                        && p.PropertyType != typeof(string)
+                        && p.PropertyType != typeof(byte[]))
+                    {
+                        continue;
+                    }
 
-    await OnEntityUpdated(existing);
+                    p.SetValue(existing, newValue);
+                }
 
-    return existing;
-}
+                existing.CreatedAt = createdAt;
+            }
+
+            existing.UpdatedAt = DateTime.UtcNow;
+
+            Repository.Update(existing);
+            await Repository.SaveChangesAsync();
+
+            await OnEntityUpdated(existing);
+
+            return existing;
+        }
 
         /// <summary>
         /// Deletes an entity (soft delete).
